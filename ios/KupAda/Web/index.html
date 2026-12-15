@@ -364,6 +364,13 @@
   #idea button { padding: 10px 14px; min-width: 52px; min-height: 44px; border-radius: 10px; border: 2px solid #0a1417; background: #f2c94c; color: #1a1a1a; font: 800 15px var(--font-display); cursor: pointer; }
   #idea button.x { background: #24424a; color: #fff; }
   #idea button[disabled] { opacity: 0.45; cursor: default; }
+  #idea .id-album { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  #idea.album .id-album { display: grid; } #idea.album .id-ic, #idea.album .id-tx, #idea.album .id-sub, #idea.album #id-roll, #idea.album #id-go, #idea.album #id-done { display: none; }
+  #idea .id-album figure { margin: 0; background: #24424a; border: 2px solid #0a1417; border-radius: 8px; overflow: hidden; }
+  #idea .id-album img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  #idea .id-album figcaption { padding: 3px 4px; font: 600 11px var(--font-body); line-height: 1.25; }
+  #idea .id-album p { grid-column: 1 / -1; margin: 6px 0; font: 600 14px var(--font-body); color: var(--muted); }
+  body.kid #idea .id-album figcaption { display: none; }
   body.kid #idea button span { display: none; } body.kid #idea button { font-size: 26px; min-width: 64px; } body.kid #idea .id-sub { display: none; }
   @media (orientation: landscape) and (max-height: 500px) { #idea .id-ic { font-size: 44px; } #idea .id-tx { font-size: 17px; } #idea .id-panel { padding: 8px 12px; gap: 5px; } }
   #pages { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.72); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); -webkit-user-select: none; user-select: none; }
@@ -7713,8 +7720,39 @@
     ['Nota bloklu', 0], ['Kendi boyadığın bloklarla', 0], ['Camdan', 0], ['Çok minik', 0], ['Kocaman', 0], ['Bir tepenin üstünde', 0], ['Çiçeklerle süslü', 1], ['Işıklı, gece parlayan', 0], ['Kapısı olan', 0], ['Havai fişekli', 0]];
   var IDEA_NEED = 12;
   var ideaEl = document.createElement('div'); ideaEl.id = 'idea'; ideaEl.setAttribute('role', 'dialog'); ideaEl.setAttribute('aria-label', 'Fikir kutusu');
-  ideaEl.innerHTML = '<div class="id-panel"><div class="id-ic" id="id-ic"></div><p class="id-tx" id="id-tx"></p><p class="id-sub" id="id-sub"></p><div class="id-row"><button id="id-roll" type="button" class="x" aria-label="Başka fikir">🎲<span> Başka fikir</span></button><button id="id-go" type="button" aria-label="Başla">▶<span> Başla</span></button><button id="id-done" type="button" aria-label="Yaptım">✅<span> Yaptım!</span></button><button id="id-close" type="button" class="x" aria-label="Kapat">✕</button></div></div>';
+  ideaEl.innerHTML = '<div class="id-panel"><div class="id-ic" id="id-ic"></div><p class="id-tx" id="id-tx"></p><p class="id-sub" id="id-sub"></p><div class="id-album" id="id-album"></div><div class="id-row"><button id="id-alb" type="button" class="x" aria-label="Eserlerim">🖼️<span> Eserlerim</span></button><button id="id-roll" type="button" class="x" aria-label="Başka fikir">🎲<span> Başka fikir</span></button><button id="id-go" type="button" aria-label="Başla">▶<span> Başla</span></button><button id="id-done" type="button" aria-label="Yaptım">✅<span> Yaptım!</span></button><button id="id-close" type="button" class="x" aria-label="Kapat">✕</button></div></div>';
   document.body.appendChild(ideaEl);
+  // Album: a small picture of each finished idea, kept on this device only
+  var album = [];
+  try { var keptAlbum = JSON.parse(localStorage.getItem('kupada.album.v1') || '[]'); if (Array.isArray(keptAlbum)) album = keptAlbum.filter(function (a) { return a && typeof a.d === 'string' && a.d.indexOf('data:image/jpeg') === 0 && typeof a.t === 'string'; }).slice(-9); } catch (e) {}
+  function albumKeep() {
+    for (var n = 0; n < 9; n++) { try { localStorage.setItem('kupada.album.v1', JSON.stringify(album)); return; } catch (e) { if (!album.length) return; album.shift(); } } // no room: the oldest goes
+  }
+  function albumSnap(text) {
+    try {
+      var pc = document.createElement('canvas'), g = pc.getContext('2d'); pc.width = 320; pc.height = 180;
+      var av = arm.visible, gv = ghost.visible, hv = highlight.visible;
+      arm.visible = false; ghost.visible = false; highlight.visible = false;
+      renderer.render(scene, camera); // read in the same tick it was drawn
+      var cw = canvas.width, chh = canvas.height, sw = Math.min(cw, chh * 16 / 9), sh = sw * 9 / 16;
+      g.drawImage(canvas, (cw - sw) / 2, (chh - sh) / 2, sw, sh, 0, 0, 320, 180);
+      arm.visible = av; ghost.visible = gv; highlight.visible = hv;
+      var d = pc.toDataURL('image/jpeg', 0.6);
+      if (d.indexOf('data:image/jpeg') !== 0 || d.length > 60000) return;
+      album.push({ t: text.slice(0, 80), d: d }); if (album.length > 9) album.shift();
+      albumKeep();
+    } catch (e) {}
+  }
+  function albumDraw() {
+    var el = document.getElementById('id-album'); el.textContent = '';
+    if (!album.length) { var p = document.createElement('p'); p.textContent = 'Henüz resim yok. Bir fikri bitirince eserinin resmi buraya gelir.'; el.appendChild(p); }
+    for (var i = album.length - 1; i >= 0; i--) {
+      var f = document.createElement('figure'), im = document.createElement('img'), c = document.createElement('figcaption');
+      im.src = album[i].d; im.alt = album[i].t; c.textContent = album[i].t; f.appendChild(im); f.appendChild(c); el.appendChild(f);
+    }
+    document.getElementById('id-alb').firstChild.nodeValue = ideaEl.classList.contains('album') ? '💡' : '🖼️';
+    document.getElementById('id-alb').querySelector('span').textContent = ideaEl.classList.contains('album') ? ' Fikre dön' : ' Eserlerim' + (album.length ? ' (' + album.length + ')' : '');
+  }
   function ideaText() {
     if (!prog.ideaS) return '';
     var w = IDEA_WHAT[(prog.ideaS - 1) % IDEA_WHAT.length], h = IDEA_HOW[(prog.ideaT - 1) % IDEA_HOW.length];
@@ -7731,7 +7769,7 @@
     var w = IDEA_WHAT[(prog.ideaS - 1) % IDEA_WHAT.length], left = ideaLeft();
     document.getElementById('id-ic').textContent = w[0];
     document.getElementById('id-tx').textContent = ideaText();
-    document.getElementById('id-sub').textContent = left ? 'İstediğin gibi kur. Bitince buraya dön. (' + (IDEA_NEED - left) + '/' + IDEA_NEED + ' blok)' : 'Bitti mi? "Yaptım"a bas. Acelesi yok.';
+    document.getElementById('id-sub').textContent = left ? 'İstediğin gibi kur. Bitince eserine bak ve buraya dön. (' + (IDEA_NEED - left) + '/' + IDEA_NEED + ' blok)' : 'Bitti mi? "Yaptım"a bas: baktığın yerin resmi albüme girer.';
     document.getElementById('id-done').disabled = left > 0;
     if (kid && sayIt) speak(ideaText() + (left ? '' : ' Bitti mi? Yeşil düğmeye bas.'), true);
   }
@@ -7739,7 +7777,7 @@
     if (!playing || bagOn || build.on || ideaEl.classList.contains('open')) return;
     bagOn = true; for (var k in keys) keys[k] = false; endMove(); mine.on = false; mine.held = false; if (document.pointerLockElement === canvas) document.exitPointerLock();
     if (!prog.ideaS) ideaRoll();
-    ideaEl.classList.add('open'); ideaDraw(true);
+    ideaEl.classList.remove('album'); ideaEl.classList.add('open'); ideaDraw(true); albumDraw();
   }
   function closeIdea() {
     if (!ideaEl.classList.contains('open')) return;
@@ -7751,6 +7789,7 @@
   function ideaDone() {
     if (!prog.ideaS || ideaLeft() > 0) return;
     var was = ideaText();
+    albumSnap(was.replace(' yap.', ''));
     prog.ideas++; prog.ideaS = 0; prog.ideaT = 0; prog.ideaP = 0; keepProg(); jobEvent('idea', 0);
     closeIdea(); fireworks(); addXp(15);
     for (var ni = 0; ni < nbs.length; ni++) if (Math.hypot(nbs[ni].x - player.x, nbs[ni].z - player.z) < 30) nbs[ni].cheer = 2.4; // whoever is near claps
@@ -7762,6 +7801,7 @@
   document.getElementById('id-roll').addEventListener('click', function (e) { e.stopPropagation(); ideaRoll(); ideaDraw(true); });
   document.getElementById('id-go').addEventListener('click', function (e) { e.stopPropagation(); closeIdea(); if (!kid) say('💡 ' + ideaText() + ' Bitince defterdeki 💡 kartına dön.'); });
   document.getElementById('id-done').addEventListener('click', function (e) { e.stopPropagation(); ideaDone(); });
+  document.getElementById('id-alb').addEventListener('click', function (e) { e.stopPropagation(); ideaEl.classList.toggle('album'); albumDraw(); if (kid) speak(ideaEl.classList.contains('album') ? (album.length ? 'Senin eserlerin.' : 'Henüz resim yok.') : ideaText(), true); });
   document.addEventListener('keydown', function (e) { if (ideaEl.classList.contains('open') && (e.key === 'Escape' || e.code === 'Tab')) { e.preventDefault(); e.stopPropagation(); closeIdea(); } }, true);
 
   // ---------- Page picker: every hotbar page as a picture, one tap away ----------
