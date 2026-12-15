@@ -8473,7 +8473,10 @@
   }
   function boardFill() {
     var changed = false;
-    for (var i = 0; i < 3; i++) if (!jobOk(prog.board[i])) { prog.board[i] = makeJob(i); changed = true; }
+    var made = [false, false, false];
+    for (var i = 0; i < 3; i++) if (!jobOk(prog.board[i])) { prog.board[i] = makeJob(i); changed = true; made[i] = true; }
+    // not the same job twice: the middle one is drawn again if it is new or untouched
+    for (var tries = 0; changed && tries < 6 && prog.board[1] && prog.board[2] && prog.board[1].t === prog.board[2].t && prog.board[1].a === prog.board[2].a && (made[1] || !(prog.board[1].v > 0)); tries++) { var on0 = jobOn; prog.board[1] = makeJob(1); jobOn = on0; made[1] = true; }
     if (changed) keepProg();
   }
   function boardActive() { return playing && !kid; }
