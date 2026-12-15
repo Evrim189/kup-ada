@@ -344,13 +344,14 @@
   body.kid #book .bk-card .ic { font-size: 34px; }
   body.kid #book .bk-card .nm, body.kid #book .bk-card .pr, body.kid #book .bk-foot p { display: none; }
   @media (orientation: landscape) and (max-height: 500px) { #book .bk-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; } #book .bk-card .ic { font-size: 22px; } #book .bk-card { padding: 4px 2px; font-size: 11px; } #book .bk-panel { width: min(780px, 100%); padding: 8px; gap: 6px; } }
-  #btn-undo, #btn-bucket { position: fixed; bottom: 122px; width: 48px; height: 48px; border-radius: 14px; font-size: 22px; line-height: 1; border: 2px solid #7ac850; background: var(--panel); color: #fff; cursor: pointer; display: none; padding: 0; }
+  #btn-undo, #btn-bucket, #btn-mirror { position: fixed; bottom: 122px; width: 48px; height: 48px; border-radius: 14px; font-size: 22px; line-height: 1; border: 2px solid #7ac850; background: var(--panel); color: #fff; cursor: pointer; display: none; padding: 0; }
   #btn-undo { left: 192px; } #btn-bucket { left: 248px; }
-  body.playing.tools:not(.building) #btn-undo, body.playing.tools:not(.building) #btn-bucket { display: block; }
-  #btn-bucket.on { background: #7ac850; border-color: #fff; }
+  body.playing.tools:not(.building) #btn-undo, body.playing.tools:not(.building) #btn-bucket, body.playing.tools:not(.building) #btn-mirror { display: block; }
+  #btn-mirror { left: 304px; } body.touch #btn-mirror { left: calc(max(10px, env(safe-area-inset-left)) + 288px); }
+  #btn-mirror.on, #btn-bucket.on { background: #7ac850; border-color: #fff; }
   body.touch #btn-undo { left: calc(max(10px, env(safe-area-inset-left)) + 176px); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 232px); }
-  @media (orientation: landscape) and (max-height: 500px) { #btn-undo, #btn-bucket { bottom: 96px; width: 40px; height: 40px; font-size: 18px; } body.touch #btn-undo { left: calc(max(10px, env(safe-area-inset-left)) + 152px); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 200px); } }
-  @media (max-width: 600px) and (orientation: portrait) { #btn-undo, #btn-bucket { bottom: 178px; } body.touch #btn-undo { left: max(10px, env(safe-area-inset-left)); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 56px); } body.mypage #btn-undo, body.mypage #btn-bucket { bottom: 226px; } }
+  @media (orientation: landscape) and (max-height: 500px) { #btn-undo, #btn-bucket, #btn-mirror { bottom: 96px; width: 40px; height: 40px; font-size: 18px; } body.touch #btn-undo { left: calc(max(10px, env(safe-area-inset-left)) + 152px); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 200px); } body.touch #btn-mirror { left: calc(max(10px, env(safe-area-inset-left)) + 248px); } }
+  @media (max-width: 600px) and (orientation: portrait) { #btn-undo, #btn-bucket, #btn-mirror { bottom: 178px; } body.touch #btn-undo { left: max(10px, env(safe-area-inset-left)); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 56px); } body.touch #btn-mirror { left: calc(max(10px, env(safe-area-inset-left)) + 112px); } body.mypage #btn-undo, body.mypage #btn-bucket, body.mypage #btn-mirror { bottom: 226px; } }
   #pages { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.72); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); -webkit-user-select: none; user-select: none; }
   #pages.open { display: flex; }
   #pages .pg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(640px, 100%); max-height: 100%; overflow-y: auto; padding: 10px; background: #16292e; border: 3px solid #0a1417; border-radius: 8px; }
@@ -955,6 +956,7 @@
 <button id="btn-map" type="button" aria-label="Harita" title="Harita (Y)">🗺️</button>
 <button id="btn-undo" type="button" aria-label="Geri al" title="Geri al (Backspace)">↶</button>
 <button id="btn-bucket" type="button" aria-label="Boya kovası" title="Boya kovası (G)">🪣</button>
+<button id="btn-mirror" type="button" aria-label="Ayna" title="Ayna: koyduğun karşıya da konur (0)">🦋</button>
 <button id="btn-book" type="button" aria-label="Etkinlik defteri" title="Etkinlik defteri (Tab)">📒</button>
 <div id="citybar" role="toolbar" aria-label="Yapı tasarımları" hidden>
   <button id="cb-prev" type="button" aria-label="Önceki tasarım">◀</button>
@@ -1052,6 +1054,7 @@
       <dt><kbd>Y</kbd></dt><dd>Harita: dokun, bayrak koy</dd>
       <dt><kbd>Backspace</kbd></dt><dd>Son yaptığını geri al (Serbest mod)</dd>
       <dt><kbd>G</kbd></dt><dd>Boya kovası: dokunan aynı blokları elindeki bloğa çevirir (Serbest mod)</dd>
+      <dt><kbd>0</kbd></dt><dd>Ayna: durduğun yerden bir ayna çizgisi geçer, koyduğun ve kırdığın her blok karşı tarafta da olur (Serbest mod)</dd>
       <dt>Sağ tık basılı</dt><dd>Baktığın yere art arda blok koy</dd>
       <dt><kbd>Tab</kbd></dt><dd>Etkinlik defteri: neler yapılır, yıldızlar</dd>
       <dt><kbd>N</kbd></dt><dd>Bu dünyanın yeni haritasını üret</dd>
@@ -2353,6 +2356,7 @@
     if (kidHard(got)) { speak('Bu ' + kidName(got) + '. Çok sert. Kırmak için kazma gerek.', true); return; }
     var special = toyBreak(got, target.x, target.y, target.z);
     editBlock(target.x, target.y, target.z, got === BERRY ? BUSH : AIR); // a picked berry bush stays and fruits again
+    if (got !== BERRY) mirrorDo(target.x, target.y, target.z, AIR, got);
     if (got === BERRY) { bushKeep.k = keyOf(target.x, target.y, target.z); bushKeep.t = performance.now() + 1200; }
     if (got === CROP || got === BERRY) harvested(got, target.x, target.y, target.z);
     crumbs(target.x, target.y, target.z, got);
@@ -2395,6 +2399,7 @@
       inv[put]--; keepBag();
     }
     editBlock(x, y, z, put);
+    mirrorDo(x, y, z, put, AIR);
     tut.placed = true;
     discover('b' + put);
     bump('placed', 1);
@@ -2666,7 +2671,7 @@
       recipesEl.appendChild(row);
     });
   }
-  function setMode(m) { mode = m; keepBag(); renderBag(); renderProgHud(); }
+  function setMode(m) { if (m !== mode) { undoList.length = 0; undoCur = null; } mode = m; keepBag(); renderBag(); renderProgHud(); }
   document.getElementById('mode-free').addEventListener('click', function () { setMode('free'); });
   document.getElementById('mode-gather').addEventListener('click', function () { setMode('gather'); });
   var nameTimer = 0;
@@ -2865,6 +2870,7 @@
     if (e.code.indexOf('Digit') === 0) {
       var n = parseInt(e.code.slice(5), 10);
       if (n >= 1 && n <= HOTBAR.length) { selectSlot(n - 1); kidSayBlock(); }
+      else if (n === 0 && !build.on) setMirror(!mirror);
     } else if (e.code === 'KeyE') placeBlock();
     else if (e.code === 'KeyM') setMuted(!muted);
     else if (e.code === 'KeyQ') { if (build.on) buildStep(1); else setPage(page + 1); }
@@ -7365,10 +7371,15 @@
   // ---------- Building helpers: undo, keep placing while held, a paint bucket (free building only) ----------
   function undoMark() {
     if (undoing) return;
-    if (undoCur && !undoCur.c.length) undoList.pop(); // nothing came of the last one
+    undoClose();
+    if (mode !== 'free') return; // adventure keeps what it costs
     undoCur = { w: world.id + ':' + seed, c: [] };
     undoList.push(undoCur);
     if (undoList.length > 40) undoList.shift();
+  }
+  function undoClose() { // one press is one step: nothing later may slip into it
+    if (undoCur && !undoCur.c.length && undoList[undoList.length - 1] === undoCur) undoList.pop();
+    undoCur = null;
   }
   function undoLast() {
     if (!playing || bagOn || build.on) return;
@@ -7394,7 +7405,8 @@
   function bucketFill() {
     var put = HOTBAR[slot], from = blocks[idx(target.x, target.y, target.z)];
     if (mode !== 'free') { setBucket(false); return; }
-    if (PASSABLE[put] || USABLE[put] || GROWS[put] || put === CHEST) { flashName('Kova bu blokla boyamaz: düz bir blok seç'); return; }
+    if (PASSABLE[put] || USABLE[put] || GROWS[put] || put === CHEST) { if (kid) speak('Kova bununla boyamaz. Düz bir blok seç.'); else flashName('Kova bu blokla boyamaz: düz bir blok seç'); return; }
+    if (PASSABLE[from] || USABLE[from] || GROWS[from] || PLANT[from] || from === CHEST || (from >= TRAMP && from <= CONFETTI)) { if (kid) speak('Kova bunu boyamaz. Düz bir blok seç.'); else flashName('Kova bunu boyamaz'); return; }
     if (kidLocked(put) || from === put || from === AIR || target.y < 1) return;
     var todo = [[target.x, target.y, target.z]], seen = {}, n = 0, D6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
     seen[keyOf(target.x, target.y, target.z)] = 1;
@@ -7409,12 +7421,47 @@
         seen[k] = 1; todo.push([x, y, z]);
       }
     }
-    bump('placed', n); armSwing('');
+    bump('placed', 1); armSwing(''); // one press, one block's worth
     burst(target.x + 0.5, target.y + 0.8, target.z + 0.5, 0x7ac850, 14, 3, 0.8);
     if (!kid) flashName(n + ' blok boyandı' + (n >= 200 ? ' (en çok 200)' : ''));
   }
+  // The mirror: a line through where the player stands. What is put or broken on one side happens on the other.
+  var mirror = null, mirrorBtn = document.getElementById('btn-mirror');
+  var mirrorMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  mirrorMesh.visible = false; mirrorMesh.renderOrder = 3; scene.add(mirrorMesh);
+  function setMirror(on) {
+    if (on && mode !== 'free') { flashName('Ayna yalnız Serbest modda'); on = false; }
+    if (on && playing) {
+      var d = new THREE.Vector3(); camera.getWorldDirection(d);
+      var alongX = Math.abs(d.x) > Math.abs(d.z); // the line runs the way the player looks, so left and right match
+      mirror = { ax: alongX ? 'z' : 'x', c: Math.floor(alongX ? player.z : player.x), w: world.id + ':' + seed, x: player.x, z: player.z };
+      mirrorMesh.position.set(alongX ? player.x : mirror.c + 0.5, player.y + 5, alongX ? mirror.c + 0.5 : player.z);
+      mirrorMesh.rotation.y = alongX ? 0 : Math.PI / 2;
+      if (kid) speak('Ayna açık. Koyduğun her blok karşıya da konur.'); else flashName('Ayna açık: koyduğun ve kırdığın karşı tarafta da olur');
+    } else mirror = null;
+    mirrorMesh.visible = !!mirror;
+    mirrorBtn.classList.toggle('on', !!mirror);
+  }
+  function mirrorCell(x, z) { return mirror.ax === 'x' ? [2 * mirror.c - x, z] : [x, 2 * mirror.c - z]; }
+  function mirrorDo(x, y, z, to, want) {
+    if (!mirror || mode !== 'free' || undoing) return;
+    var m = mirrorCell(x, z), mx = m[0], mz = m[1];
+    if ((mx === x && mz === z) || !loadedAt(mx, mz) || blocks[idx(mx, y, mz)] !== want) return;
+    if (to === AIR) {
+      if (y === 0 || want === CHEST || (y + 1 < H && PLANT[blocks[idx(mx, y + 1, mz)]])) return; // a full chest and a planted bed are not emptied from afar
+      editBlock(mx, y, mz, AIR); crumbs(mx, y, mz, want);
+      return;
+    }
+    if (mx + 1 > player.x - HALF && mx < player.x + HALF && mz + 1 > player.z - HALF && mz < player.z + HALF && y + 1 > player.y && y < player.y + BODY) return;
+    if (GROWS[to] && !soilAt(mx, y - 1, mz)) return;
+    editBlock(mx, y, mz, to);
+    if (GROWS[to]) planted(to);
+    if (to === FIREWORK) fwLaunch(mx, y, mz);
+  }
+  mirrorBtn.addEventListener('click', function (e) { e.stopPropagation(); setMirror(!mirror); canvas.focus(); });
   var toolT = 0;
   function toolTick(dt) {
+    undoClose();
     if (placeHeld) {
       if (!playing || bagOn || build.on || bucketOn) placeHeld = false;
       else { placeT += dt; if (placeT > 0.42) { placeT = 0.2; if (target && !USABLE[blocks[idx(target.x, target.y, target.z)]]) placeBlock(); } } // a door is not opened and shut by a held button
@@ -7423,6 +7470,7 @@
     toolT = 0.3;
     document.body.classList.toggle('tools', mode === 'free');
     if (bucketOn && (mode !== 'free' || !playing)) setBucket(false);
+    if (mirror && (mode !== 'free' || mirror.w !== world.id + ':' + seed || Math.abs(player.x - mirror.x) + Math.abs(player.z - mirror.z) > 48)) { setMirror(false); if (!kid) flashName('Ayna kapandı'); }
   }
   document.getElementById('btn-undo').addEventListener('click', function (e) { e.stopPropagation(); undoLast(); canvas.focus(); });
   bucketBtn.addEventListener('click', function (e) { e.stopPropagation(); setBucket(!bucketOn); canvas.focus(); });
