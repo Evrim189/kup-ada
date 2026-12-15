@@ -20,6 +20,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Web/index.html,
+				Web/three.min.js,
 			);
 			target = A10000000000000000000006 /* KupAda */;
 		};

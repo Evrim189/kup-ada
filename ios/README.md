@@ -36,3 +36,7 @@ Oyun, three.js kütüphanesini internetten (cdnjs) yükler. Bu yüzden **ilk aç
 - Açıklama, yaş sınırı, destek adresi gibi mağaza bilgileri.
 - Not: Apple, sadece bir web sitesini saran uygulamalara bazen itiraz eder (kural 4.2). Oyun çevrimdışı da çalışırsa (three.js içeride) bu risk azalır.
 - Oyunun bazı köşe paneller iPhone'un kamera çentiğinin (Dynamic Island) altında kalabilir; gerekirse oyunda düzeltilmeli.
+
+## three.js
+
+`KupAda/Web/three.min.js` three.js r128 dosyasının cdnjs kopyasıdır (MIT lisansı, sağlama değeri cdnjs ile doğrulandı). `sync.sh` oyun sayfasını kopyalarken adresi bu yerel dosyaya çevirir; uygulama internetsiz açılır.
