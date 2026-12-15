@@ -609,7 +609,10 @@
   }
 
   // ---------- World constants ----------
-  var W = 512, D = 512, H = 48, CH = 16, AREA = (W * D) / (208 * 208);
+  var W = 512, D = 512, H = 48, CH = 16, MASK = W - 1;
+  // The world has no edge. Blocks live in a ring buffer of W x D columns that follows the player:
+  // a column is stored at its coordinates modulo the buffer size. Every world starts at ORG, far from zero.
+  var ORG = 1048576, KSPAN = 2097152;
   var SEA = 14, BASE = 4, waterY = 13.85;
   var AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, SAND = 4, LOG = 5, LEAVES = 6, PLANKS = 7, BRICK = 8;
   var COBBLE = 9, WHITE = 10, ROOF = 11, GLASS = 12, BLUE = 13, WOOL = 14, REDWOOL = 15, YELLOW = 16;
@@ -687,18 +690,22 @@
   var TILE = 16, TILE_COUNT = 66;
 
   var blocks = new Uint8Array(W * H * D);
-  function idx(x, y, z) { return (y * D + z) * W + x; }
-  function inside(x, y, z) { return x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < D; }
-  // For meshing: outside is air, below the floor is solid.
+  function idx(x, y, z) { return (y * D + (z & MASK)) * W + (x & MASK); }
+  function inside(x, y, z) { return y >= 0 && y < H; }
+  // A block's lasting name: its world coordinates in one number. Saves and messages use it.
+  function keyOf(x, y, z) { return (z * KSPAN + x) * 64 + y; }
+  function keyY(k) { return k % 64; }
+  function keyX(k) { return Math.floor(k / 64) % KSPAN; }
+  function keyZ(k) { return Math.floor(k / (64 * KSPAN)); }
+  function keyOk(k) { return Number.isInteger(k) && k > 0 && k < 64 * KSPAN * KSPAN && k % 64 >= 1 && k % 64 < H; }
+  // For meshing: above the top is air, below the floor is solid.
   function getBlock(x, y, z) {
     if (y < 0) return STONE;
-    if (x < 0 || x >= W || z < 0 || z >= D || y >= H) return AIR;
+    if (y >= H) return AIR;
     return blocks[idx(x, y, z)];
   }
-  // For physics: the world edge is an invisible wall.
   function solidAt(x, y, z) {
     if (y < 0) return true;
-    if (x < 0 || x >= W || z < 0 || z >= D) return true;
     if (y >= H) return false;
     var b = blocks[idx(x, y, z)];
     return b !== AIR && !PASSABLE[b];
@@ -779,11 +786,23 @@
   function knownWorld(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(WORLD_BY_ID, id); }
 
   // ---------- Terrain generation ----------
+  // Terrain is made one chunk at a time, when the player comes near, and is the same every time: every
+  // height, tree, house and cave is worked out from its own coordinates and the world's seed, never from
+  // what was made before. A thing that straddles a chunk border is drawn once from each side, clipped.
   var heights = new Int16Array(W * D);
+  function hIdx(x, z) { return (z & MASK) * W + (x & MASK); }
+  var clip = null; // while a chunk is being made: [x0, z0, x1, z1]; writes outside it are dropped
   function put(x, y, z, id, onlyAir) {
-    if (!inside(x, y, z)) return;
-    if (onlyAir && blocks[idx(x, y, z)] !== AIR) return;
-    blocks[idx(x, y, z)] = id;
+    if (y < 0 || y >= H) return;
+    if (clip && (x < clip[0] || x > clip[2] || z < clip[1] || z > clip[3])) return;
+    var i = idx(x, y, z);
+    if (onlyAir && blocks[i] !== AIR) return;
+    blocks[i] = id;
+  }
+  function setH(x, z, v) {
+    if (clip && (x < clip[0] || x > clip[2] || z < clip[1] || z > clip[3])) return;
+    var i = hIdx(x, z);
+    if (v > heights[i]) heights[i] = v;
   }
   function growTree(x, z, h, P, rand) {
     var y, lx, lz, ly, r;
@@ -810,30 +829,30 @@
       }
     }
   }
-  function growSpire(x, z, rand) {
+  function growSpire(x, z, rand, bh) {
     var r = rand() < 0.5 ? 1 : 2, ht = 5 + Math.floor(rand() * 7);
-    var base = heights[z * W + x], lx, lz, y;
+    var base = bh(x, z), lx, lz, y;
     for (lz = -r; lz <= r; lz++) for (lx = -r; lx <= r; lx++) {
       var d = Math.abs(lx) + Math.abs(lz);
       if (d > r) continue;
       var cx = x + lx, cz = z + lz;
       var colTop = base + (d < r ? ht : Math.floor(ht * 0.55));
-      for (y = heights[cz * W + cx]; y < colTop; y++) put(cx, y, cz, STONE, false);
+      for (y = bh(cx, cz); y < colTop; y++) put(cx, y, cz, STONE, false);
       put(cx, base + ht, cz, DIRT, false);
       if (d < r) put(cx, base + ht + 1, cz, DIRT, false);
-      heights[cz * W + cx] = Math.max(heights[cz * W + cx], base + ht + 2);
+      setH(cx, cz, base + ht + 2);
     }
   }
   // Buildings: each world has its own style (walls, roof, accents), placed on flat ground.
-  function house(x0, z0, w, d, base, B, tower) {
+  function house(x0, z0, w, d, base, B, tower, bh) {
     var h = tower ? 9 : B.h, x, z, y, k, win = B.window === undefined ? GLASS : B.window;
     for (z = z0; z < z0 + d; z++) for (x = x0; x < x0 + w; x++) {
-      for (y = heights[z * W + x]; y < base; y++) put(x, y, z, COBBLE, false);
+      for (y = bh(x, z); y < base; y++) put(x, y, z, COBBLE, false);
       put(x, base - 1, z, B.floor, false);
       for (y = base; y < base + h + 4; y++) put(x, y, z, AIR, false);
       var ex = x === x0 || x === x0 + w - 1, ez = z === z0 || z === z0 + d - 1;
       if (ex || ez) for (y = base; y < base + h; y++) put(x, y, z, (ex && ez && B.corner) ? B.corner : B.wall, false);
-      heights[z * W + x] = base + h + 4;
+      setH(x, z, base + h + 4);
     }
     var mx = x0 + Math.floor(w / 2), mz = z0 + Math.floor(d / 2);
     put(mx, base, z0, AIR, false); put(mx, base + 1, z0, AIR, false); put(mx, base + 2, z0, B.accent, false);
@@ -875,139 +894,181 @@
       if (dx !== 0 && dz !== 0) { put(cx + dx, cy - 4, cz + dz, LOG, true); put(cx + dx, cy - 3, cz + dz, LOG, true); }
     }
   }
-  function buildStructures(P, rand) {
-    var B = P.build, placed = [], tries = 0, i, x, z;
-    var wantCount = Math.round(B.count * AREA), wantTowers = Math.round((B.towers || 0) * AREA);
-    while (placed.length < wantCount && tries++ < 6000 * AREA) {
-      var tower = placed.length < wantTowers;
-      var w = tower ? 5 : 5 + Math.floor(rand() * 3), d = tower ? 5 : 5 + Math.floor(rand() * 2);
-      var x0 = 6 + Math.floor(rand() * (W - 12 - w)), z0 = 6 + Math.floor(rand() * (D - 12 - d));
-      if (Math.abs(x0 + w / 2 - W / 2) < 9 && Math.abs(z0 + d / 2 - D / 2) < 9) continue;
-      var clash = false;
-      for (i = 0; i < placed.length; i++) {
-        var r = placed[i];
-        if (x0 - 3 < r.x + r.w && x0 + w + 3 > r.x && z0 - 3 < r.z + r.d && z0 + d + 3 > r.z) clash = true;
-      }
-      if (clash) continue;
-      var mn = 99, mx = 0;
-      for (z = z0; z < z0 + d; z++) for (x = x0; x < x0 + w; x++) {
-        mn = Math.min(mn, heights[z * W + x]); mx = Math.max(mx, heights[z * W + x]);
-      }
-      if (mx - mn > 3 || mx > 33 || (P.water !== null && mn <= SEA + 1)) continue;
-      house(x0, z0, w, d, mx, B, tower);
-      placed.push({ x: x0, z: z0, w: w, d: d });
-    }
-    P.built = placed.length;
-    for (i = 0; i < (B.balloons || 0); i++) {
-      balloon(14 + Math.floor(rand() * (W - 28)), 38 + Math.floor(rand() * 4), 14 + Math.floor(rand() * (D - 28)));
-    }
-  }
-  function generate(seed, P) {
-    blocks.fill(0);
+  function makeGen(seed, P) {
     var fbm = makeNoise(seed);
-    var rand = mulberry32(seed * 7919 + 13);
-    var x, y, z, h;
-    var island = P.shape === 'island', plateau = P.shape === 'plateau', moon = P.shape === 'moon';
-    for (z = 0; z < D; z++) {
-      for (x = 0; x < W; x++) {
-        var dx = (x - W / 2 + 0.5) / (W / 2), dz = (z - D / 2 + 0.5) / (D / 2);
-        var dist = Math.sqrt(dx * dx + dz * dz);
-        var wobble = fbm(x * 0.05 + 40, z * 0.05 + 40) * 0.3;
-        var n = fbm(x * 0.035, z * 0.035);
-        var m = Math.min(1, Math.max(0, (n - 0.25) * 2));
-        var mask, rise;
-        if (island) { mask = 1 - smoothstep(0.3, 0.95, dist + wobble - 0.15); rise = 12 + n * n * 34; }
-        else {
-          mask = 1 - smoothstep(0.78, 1.02, dist + wobble * 0.4 - 0.06);
-          rise = plateau ? 8 + m * 10 : moon ? 9 + m * 12 : 7 + Math.pow(m, 1.2) * 30;
+    var island = P.shape === 'island', plateau = P.shape === 'plateau', moon = P.shape === 'moon', B = P.build;
+    function hsh(x, z, salt) {
+      var h = Math.imul(x, 73856093) ^ Math.imul(z, 19349663) ^ Math.imul(seed + salt * 977, 83492791);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    }
+    function hshInt(x, z, salt) { return (hsh(x, z, salt) * 4294967296) | 0; }
+    function nearSpawn(px, pz) { return Math.abs(px - ORG) < 5 && Math.abs(pz - ORG) < 5; }
+    // island worlds are an endless sea of islands, with one island always under the starting point
+    function landMask(x, z) {
+      if (!island) return 1;
+      var c = fbm(x * 0.007 + 11, z * 0.007 + 17), wob = fbm(x * 0.05 + 40, z * 0.05 + 40);
+      var m = smoothstep(0.45, 0.6, c + (wob - 0.5) * 0.12);
+      var home = 1 - smoothstep(30, 74, Math.sqrt((x - ORG) * (x - ORG) + (z - ORG) * (z - ORG)) + (wob - 0.5) * 18);
+      return Math.max(m, home);
+    }
+    function baseH(x, z) {
+      var n = fbm(x * 0.035, z * 0.035), m = Math.min(1, Math.max(0, (n - 0.25) * 2));
+      var mask = landMask(x, z), rise, h;
+      if (island) rise = 12 + n * n * 34;
+      else if (plateau) rise = 8 + m * 10;
+      else if (moon) rise = 9 + m * 12;
+      // highlands: a slow noise makes whole regions low and rolling or high and steep
+      else rise = 7 + Math.pow(m, 1.3) * 30 * (0.45 + 0.75 * fbm(x * 0.006 + 300, z * 0.006 + 500));
+      if (P.water === null) h = Math.floor(9 + mask * rise);
+      else h = Math.floor(BASE + mask * rise + (1 - mask) * fbm(x * 0.09 + 200, z * 0.09 + 200) * 5);
+      if (moon) {
+        // craters: bowls with a raised rim
+        var crater = fbm(x * 0.05 + 900, z * 0.05 + 900);
+        if (crater > 0.6) h -= Math.min(6, Math.floor((crater - 0.6) * 45)); else if (crater > 0.575) h += 1;
+      }
+      return Math.max(4, Math.min(H - 12, h));
+    }
+    // heights around the chunk being made are worked out once
+    var HC = 64, hc = new Int16Array(HC * HC), hcX = 0, hcZ = 0;
+    function bh(x, z) {
+      var lx = x - hcX, lz = z - hcZ;
+      if (lx < 0 || lz < 0 || lx >= HC || lz >= HC) return baseH(x, z);
+      var v = hc[lz * HC + lx];
+      if (v < 0) { v = baseH(x, z); hc[lz * HC + lx] = v; }
+      return v;
+    }
+    // the top block of a column and what lies under it, as top * 256 + sub
+    function surface(x, z, h) {
+      if (moon) return MOONROCK * 256 + MOONROCK;
+      if (plateau) return (fbm(x * 0.08 + 100, z * 0.08 + 100) > 0.52 ? GRASS : SAND) * 256 + SAND;
+      if (h <= SEA - 4 && fbm(x * 0.09 + 200, z * 0.09 + 200) > 0.66) return BASALT * 256 + BASALT;
+      if (h <= SEA + 1) return SAND * 256 + SAND;
+      if (!island && h > SEA + 20) return SNOW * 256 + STONE;
+      if (h > SEA + (island ? 15 : 19)) return STONE * 256 + STONE;
+      return GRASS * 256 + DIRT;
+    }
+    // winding tunnels through the hills, above the water line: the floor height of the tunnel, or -1
+    function caveAt(x, z, h) {
+      if (!P.caves || nearSpawn(x, z)) return -1;
+      if (Math.abs(fbm(x * 0.06 + 500, z * 0.06 + 500) - 0.5) > 0.028) return -1;
+      var cy = SEA + 2 + Math.floor(fbm(x * 0.025 + 700, z * 0.025 + 700) * 7);
+      return h <= cy + 1 ? -1 : cy;
+    }
+    // Houses stand on lots of a street grid; a slow noise decides where the villages are.
+    var LOT = 24, lots = {}, lotN = 0;
+    function lotHouse(lx, lz) {
+      var k = lx + '_' + lz, got = lots[k];
+      if (got !== undefined) return got;
+      if (lotN++ > 3000) { lots = {}; lotN = 0; }
+      var r = mulberry32(hshInt(lx, lz, 31)), out = null;
+      var town = fbm(lx * 0.13 + 900, lz * 0.13 + 900);
+      var p = (town > 0.54 ? 0.9 : town > 0.47 ? 0.22 : 0.03) * Math.min(1.2, B.count / 20);
+      if (Math.abs(lx * LOT - ORG) < 60 && Math.abs(lz * LOT - ORG) < 60) p = Math.max(p, 0.6); // a village by the starting point
+      if (r() < p) {
+        var tower = !!B.towers && r() < B.towers / B.count;
+        var w = tower ? 5 : 5 + Math.floor(r() * 3), d = tower ? 5 : 5 + Math.floor(r() * 2);
+        var x0 = lx * LOT + 3 + Math.floor(r() * (LOT - 6 - w)), z0 = lz * LOT + 3 + Math.floor(r() * (LOT - 6 - d));
+        if (!(Math.abs(x0 + w / 2 - ORG) < 9 && Math.abs(z0 + d / 2 - ORG) < 9)) {
+          var mn = 99, mx = 0, x, z;
+          for (z = z0; z < z0 + d; z++) for (x = x0; x < x0 + w; x++) { var hh = baseH(x, z); if (hh < mn) mn = hh; if (hh > mx) mx = hh; }
+          if (!(mx - mn > 3 || mx > 33 || (P.water !== null && mn <= SEA + 1))) out = { x: x0, z: z0, w: w, d: d, base: mx, tower: tower };
         }
-        // the sea floor rolls a little; a world without water keeps its old flat rim
-        var bedN = fbm(x * 0.09 + 200, z * 0.09 + 200);
-        h = P.water === null ? Math.floor(9 + mask * rise) : Math.floor(BASE + mask * rise + (1 - mask) * bedN * 5);
-        if (moon) {
-          // craters: bowls with a raised rim
-          var crater = fbm(x * 0.05 + 900, z * 0.05 + 900);
-          if (crater > 0.6) h -= Math.min(6, Math.floor((crater - 0.6) * 45)); else if (crater > 0.575) h += 1;
-        }
-        h = Math.max(4, Math.min(H - 12, h));
-        heights[z * W + x] = h;
-        var top, sub;
-        if (moon) { top = MOONROCK; sub = MOONROCK; }
-        else if (plateau) { top = fbm(x * 0.08 + 100, z * 0.08 + 100) > 0.52 ? GRASS : SAND; sub = SAND; }
-        else if (h <= SEA - 4 && bedN > 0.66) { top = BASALT; sub = BASALT; }
-        else if (h <= SEA + 1) { top = SAND; sub = SAND; }
-        else if (!island && h > SEA + 20) { top = SNOW; sub = STONE; }
-        else if (h > SEA + (island ? 15 : 19)) { top = STONE; sub = STONE; }
-        else { top = GRASS; sub = DIRT; }
+      }
+      lots[k] = out;
+      return out;
+    }
+    function inHouse(x, z, pad) {
+      for (var a = -1; a <= 1; a += 2) for (var b = -1; b <= 1; b += 2) {
+        var hs = lotHouse(Math.floor((x + a * pad) / LOT), Math.floor((z + b * pad) / LOT));
+        if (hs && x >= hs.x - pad && x < hs.x + hs.w + pad && z >= hs.z - pad && z < hs.z + hs.d + pad) return true;
+      }
+      return false;
+    }
+    function spireAt(x, z) { return hsh(x, z, 11) < 0.007 && !nearSpawn(x, z); }
+    function chunk(cx, cz) {
+      var x0 = cx * CH, z0 = cz * CH, x1 = x0 + CH - 1, z1 = z0 + CH - 1, x, y, z, h, i, q;
+      clip = [x0, z0, x1, z1];
+      hcX = x0 - 24; hcZ = z0 - 24; hc.fill(-1);
+      // 1. the ground, its ores, its caves
+      for (z = z0; z <= z1; z++) for (x = x0; x <= x1; x++) {
+        h = bh(x, z);
+        var sf = surface(x, z, h), top = sf >> 8, sub = sf & 255;
         for (y = 0; y < h; y++) {
-          var depth = h - 1 - y;
-          var bid;
-          if (depth === 0) bid = (top === STONE && !island && !plateau && rand() < 0.4) ? MOSS : top;
+          var depth = h - 1 - y, bid;
+          if (depth === 0) bid = (top === STONE && !island && !plateau && hsh(x, z, 3) < 0.4) ? MOSS : top;
           else if (depth < 4) bid = sub;
           else {
-            var o = rand();
+            var o = hsh(x + y * 7919, z - y * 104729, 5);
             bid = o < 0.012 ? COAL : o < 0.02 ? IRON : (o < 0.024 && depth > 8) ? GOLD : (o < 0.027 && depth > 10) ? CRYSTAL : STONE;
           }
           blocks[idx(x, y, z)] = bid;
         }
+        var cy = caveAt(x, z, h);
+        if (cy >= 0) {
+          var open = h - (cy + 4) <= 1;
+          for (y = cy; y < (open ? h : cy + 4); y++) blocks[idx(x, y, z)] = AIR;
+          if (open) h = cy;
+          if (hsh(x, z, 7) < 0.006) blocks[idx(x, cy, z)] = LAMP; // an old hearth still glows
+        }
+        heights[hIdx(x, z)] = h;
       }
-    }
-    function nearSpawn(px, pz) { return Math.abs(px - W / 2) < 5 && Math.abs(pz - D / 2) < 5; }
-    if (P.caves) {
-      // winding tunnels through the hills, above the water line; where the roof is thin it falls in and makes a mouth
-      for (z = 3; z < D - 3; z++) for (x = 3; x < W - 3; x++) {
-        if (nearSpawn(x, z) || Math.abs(fbm(x * 0.06 + 500, z * 0.06 + 500) - 0.5) > 0.028) continue;
-        var cy = SEA + 2 + Math.floor(fbm(x * 0.025 + 700, z * 0.025 + 700) * 7);
-        h = heights[z * W + x];
-        if (h <= cy + 1) continue;
-        var open = h - (cy + 4) <= 1;
-        for (y = cy; y < (open ? h : cy + 4); y++) blocks[idx(x, y, z)] = AIR;
-        if (open) heights[z * W + x] = cy;
-        var cq = rand();
-        if (cq < 0.006) blocks[idx(x, cy, z)] = LAMP; // an old hearth still glows
-        else if (cq < 0.09) {
-          // paintings on the wall beside the tunnel
-          var side = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(rand() * 4)], wi = idx(x + side[0], cy + 1, z + side[1]);
-          if (blocks[wi] === STONE || blocks[wi] === DIRT) blocks[wi] = CAVEART;
+      // paintings on the walls beside the tunnels
+      if (P.caves) for (z = z0 - 1; z <= z1 + 1; z++) for (x = x0 - 1; x <= x1 + 1; x++) {
+        q = hsh(x, z, 7);
+        if (q < 0.006 || q >= 0.09) continue;
+        var ccy = caveAt(x, z, bh(x, z));
+        if (ccy < 0) continue;
+        var side = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(hsh(x, z, 8) * 4)], wx = x + side[0], wz = z + side[1];
+        if (wx < x0 || wx > x1 || wz < z0 || wz > z1) continue;
+        i = idx(wx, ccy + 1, wz);
+        if (blocks[i] === STONE || blocks[i] === DIRT) blocks[i] = CAVEART;
+      }
+      if (P.spires) for (z = z0 - 2; z <= z1 + 2; z++) for (x = x0 - 2; x <= x1 + 2; x++) {
+        if (spireAt(x, z)) growSpire(x, z, mulberry32(hshInt(x, z, 12)), bh);
+      }
+      // 2. houses, and balloons in the sky
+      if (B) {
+        for (var lz = Math.floor((z0 - 2) / LOT); lz <= Math.floor((z1 + 2) / LOT); lz++) for (var lx = Math.floor((x0 - 2) / LOT); lx <= Math.floor((x1 + 2) / LOT); lx++) {
+          var hs = lotHouse(lx, lz);
+          if (hs) house(hs.x, hs.z, hs.w, hs.d, hs.base, B, hs.tower, bh);
+        }
+        if (B.balloons) for (var bz = Math.floor((z0 - 4) / 64); bz <= Math.floor((z1 + 4) / 64); bz++) for (var bx = Math.floor((x0 - 4) / 64); bx <= Math.floor((x1 + 4) / 64); bx++) {
+          var br = mulberry32(hshInt(bx, bz, 21));
+          if (br() < 0.45) balloon(bx * 64 + 8 + Math.floor(br() * 48), 38 + Math.floor(br() * 4), bz * 64 + 8 + Math.floor(br() * 48));
         }
       }
-    }
-    if (P.spires) {
-      for (z = 5; z < D - 5; z++) for (x = 5; x < W - 5; x++) {
-        if (rand() > 0.007 || nearSpawn(x, z)) continue;
-        growSpire(x, z, rand);
-      }
-    }
-    if (P.build) buildStructures(P, rand);
-    // sea floor life, lake ice and meadow flowers
-    for (z = 2; z < D - 2; z++) {
-      for (x = 2; x < W - 2; x++) {
-        h = heights[z * W + x];
-        var under = blocks[idx(x, h - 1, z)], q = rand();
-        if (blocks[idx(x, h, z)] !== AIR) continue;
+      // 3. sea floor life, lake ice and meadow flowers
+      for (z = z0; z <= z1; z++) for (x = x0; x <= x1; x++) {
+        h = heights[hIdx(x, z)];
+        if (h < 1 || h >= H - 1 || blocks[idx(x, h, z)] !== AIR) continue;
+        var under = blocks[idx(x, h - 1, z)];
+        q = hsh(x, z, 13);
         if (!island && !plateau && !moon && h <= SEA - 1 && h >= SEA - 4 && fbm(x * 0.06 + 300, z * 0.06 + 300) > 0.56) {
           if (blocks[idx(x, SEA - 1, z)] === AIR) blocks[idx(x, SEA - 1, z)] = ICE;
         } else if (P.water !== null && h <= SEA - 2 && under === SAND) {
-          if (q < 0.07) { var kh = 1 + Math.floor(rand() * 4); for (y = h; y < h + kh && y <= SEA - 2; y++) blocks[idx(x, y, z)] = KELP; }
-          else if (island && q < 0.1 && h <= SEA - 3) { blocks[idx(x, h, z)] = CORAL; if (rand() < 0.4) blocks[idx(x, h + 1, z)] = CORAL; }
+          if (q < 0.07) { var kh = 1 + Math.floor(hsh(x, z, 14) * 4); for (y = h; y < h + kh && y <= SEA - 2; y++) blocks[idx(x, y, z)] = KELP; }
+          else if (island && q < 0.1 && h <= SEA - 3) { blocks[idx(x, h, z)] = CORAL; if (hsh(x, z, 15) < 0.4) blocks[idx(x, h + 1, z)] = CORAL; }
           else if (island && q < 0.108) blocks[idx(x, h, z)] = SPONGE;
         } else if (under === GRASS && h > SEA && q < 0.03) {
           blocks[idx(x, h, z)] = q < 0.018 ? FLOWER : POPPY;
         }
       }
-    }
-    for (z = 3; z < D - 3; z++) {
-      for (x = 3; x < W - 3; x++) {
-        h = heights[z * W + x];
-        if (h < 1 || h >= H || blocks[idx(x, h - 1, z)] !== GRASS || blocks[idx(x, h, z)] !== AIR) continue;
-        if (rand() > P.density || nearSpawn(x, z)) continue;
-        // keep trees off the buildings
-        if (Math.abs(heights[z * W + x - 2] - h) > 5 || Math.abs(heights[z * W + x + 2] - h) > 5 ||
-            Math.abs(heights[(z - 2) * W + x] - h) > 5 || Math.abs(heights[(z + 2) * W + x] - h) > 5) continue;
-        growTree(x, z, h, P, rand);
+      // 4. trees: every tree whose crown can reach into this chunk
+      if (P.density > 0) for (z = z0 - 2; z <= z1 + 2; z++) for (x = x0 - 2; x <= x1 + 2; x++) {
+        if (hsh(x, z, 17) > P.density || nearSpawn(x, z)) continue;
+        h = bh(x, z);
+        if (caveAt(x, z, h) >= 0 || (surface(x, z, h) >> 8) !== GRASS) continue;
+        if (Math.abs(bh(x - 2, z) - h) > 5 || Math.abs(bh(x + 2, z) - h) > 5 || Math.abs(bh(x, z - 2) - h) > 5 || Math.abs(bh(x, z + 2) - h) > 5) continue;
+        if (B && inHouse(x, z, 2)) continue;
+        if (P.spires) { var blocked = false; for (var sz = -2; sz <= 2 && !blocked; sz++) for (var sx = -2; sx <= 2; sx++) if (spireAt(x + sx, z + sz)) { blocked = true; break; } if (blocked) continue; }
+        growTree(x, z, h, P, mulberry32(hshInt(x, z, 18)));
       }
+      clip = null;
     }
+    return { baseH: baseH, chunk: chunk };
   }
+  var gen = null;
 
   // ---------- Procedural texture atlas ----------
   var atlas = document.createElement('canvas');
@@ -1258,13 +1319,13 @@
     new THREE.PlaneGeometry(3000, 3000),
     new THREE.MeshBasicMaterial({ color: 0xcdb892 })
   );
-  seabed.rotation.x = -Math.PI / 2; seabed.position.set(W / 2, BASE - 0.02, D / 2);
+  seabed.rotation.x = -Math.PI / 2; seabed.position.set(ORG, BASE - 0.02, ORG);
   scene.add(seabed);
   var water = new THREE.Mesh(
     new THREE.PlaneGeometry(3000, 3000),
     new THREE.MeshBasicMaterial({ color: 0x1f8fa3, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false })
   );
-  water.rotation.x = -Math.PI / 2; water.position.set(W / 2, waterY, D / 2);
+  water.rotation.x = -Math.PI / 2; water.position.set(ORG, waterY, ORG);
   water.renderOrder = 2;
   scene.add(water);
 
@@ -1294,8 +1355,27 @@
     { dir: [0, 0, 1], light: 0.88, corners: [[0, 0, 1, 0, 0], [1, 0, 1, 1, 0], [0, 1, 1, 0, 1], [1, 1, 1, 1, 1]] }
   ];
   var AO_LEVELS = [0.52, 0.7, 0.86, 1];
-  var CX = W / CH, CZ = D / CH;
+  var CX = W / CH, CZ = D / CH, CMASK = CX - 1;
   var chunkMeshes = new Array(CX * CZ);
+  // which world chunk each slot of the ring buffer holds
+  var slotCx = new Int32Array(CX * CZ), slotCz = new Int32Array(CX * CZ), slotHas = new Uint8Array(CX * CZ);
+  function slotOf(cx, cz) { return (cz & CMASK) * CX + (cx & CMASK); }
+  function chunkLoaded(cx, cz) { var si = slotOf(cx, cz); return slotHas[si] === 1 && slotCx[si] === cx && slotCz[si] === cz; }
+  function loadedAt(x, z) { return chunkLoaded(Math.floor(x / CH), Math.floor(z / CH)); }
+  var chunkEdits = {}; // what players changed, by chunk: put back whenever the chunk is made again
+  function loadChunk(cx, cz) {
+    var si = slotOf(cx, cz), x0 = cx * CH, z0 = cz * CH, x, y, z;
+    dropChunk(si);
+    for (y = 0; y < H; y++) for (z = z0; z < z0 + CH; z++) { var row = idx(x0, y, z); blocks.fill(0, row, row + CH); }
+    slotCx[si] = cx; slotCz[si] = cz; slotHas[si] = 1;
+    gen.chunk(cx, cz);
+    var mine = chunkEdits[cx + '_' + cz];
+    if (mine) for (var k in mine) { var kk = +k; blocks[idx(keyX(kk), keyY(kk), keyZ(kk))] = mine[k]; }
+  }
+  function loadAround(r) {
+    var pcx = Math.floor(player.x / CH), pcz = Math.floor(player.z / CH);
+    for (var dz = -r; dz <= r; dz++) for (var dx = -r; dx <= r; dx++) if (!chunkLoaded(pcx + dx, pcz + dz)) loadChunk(pcx + dx, pcz + dz);
+  }
   var UV_EPS = 0.02;
 
   function shades(b) { return b !== AIR && !TRANSP[b] ? 1 : 0; }
@@ -1314,7 +1394,7 @@
             var pt = def.tiles[1];
             for (var q = 0; q < 2; q++) {
               var pb = pos.length / 3, za = q ? 0.85 : 0.15, zb = q ? 0.15 : 0.85;
-              pos.push(x + 0.15, y, z + za, x + 0.85, y, z + zb, x + 0.15, y + 1, z + za, x + 0.85, y + 1, z + zb);
+              pos.push(x - x0 + 0.15, y, z - z0 + za, x - x0 + 0.85, y, z - z0 + zb, x - x0 + 0.15, y + 1, z - z0 + za, x - x0 + 0.85, y + 1, z - z0 + zb);
               col.push(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95);
               uv.push((pt + UV_EPS) / TILE_COUNT, UV_EPS, (pt + 1 - UV_EPS) / TILE_COUNT, UV_EPS,
                 (pt + UV_EPS) / TILE_COUNT, 1 - UV_EPS, (pt + 1 - UV_EPS) / TILE_COUNT, 1 - UV_EPS);
@@ -1340,7 +1420,7 @@
               var k = shades(getBlock(oc[0], oc[1], oc[2]));
               ao[c] = (a && b) ? 0 : 3 - (a + b + k);
               var l = face.light * AO_LEVELS[ao[c]];
-              pos.push(x + cr[0], y + cr[1], z + cr[2]);
+              pos.push(x - x0 + cr[0], y + cr[1], z - z0 + cr[2]);
               col.push(l, l, l);
               uv.push((t + (cr[3] ? 1 - UV_EPS : UV_EPS)) / TILE_COUNT, cr[4] ? 1 - UV_EPS : UV_EPS);
             }
@@ -1350,7 +1430,7 @@
         }
       }
     }
-    var ci = cz * CX + cx;
+    var ci = slotOf(cx, cz);
     var old = chunkMeshes[ci];
     if (old) { scene.remove(old); old.geometry.dispose(); }
     var geo = new THREE.BufferGeometry();
@@ -1360,28 +1440,34 @@
     geo.setIndex(index);
     geo.computeBoundingSphere();
     var mesh = new THREE.Mesh(geo, blockMat);
+    mesh.position.set(x0, 0, z0);
     chunkMeshes[ci] = mesh;
     scene.add(mesh);
   }
-  // Only the chunks around the player have meshes. They are made nearest first, a few each frame,
-  // and dropped again when the player has walked far away, so the world can be large.
+  // Around the player the ground is made first, then drawn: nearest first, a few chunks each frame.
+  // A chunk is drawn only when the chunks beside it exist, so that no face on a border is missing.
   function viewRadius() { return Math.max(4, Math.min(11, Math.ceil(scene.fog.far / CH) + 1)); }
-  function streamChunks(budget) {
-    var pcx = Math.floor(player.x / CH), pcz = Math.floor(player.z / CH), R = viewRadius(), made = 0;
-    for (var r = 0; r <= R && made < budget; r++) {
-      for (var dz = -r; dz <= r && made < budget; dz++) {
-        for (var dx = -r; dx <= r && made < budget; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-          var cx = pcx + dx, cz = pcz + dz;
-          if (cx < 0 || cz < 0 || cx >= CX || cz >= CZ || chunkMeshes[cz * CX + cx]) continue;
-          buildChunk(cx, cz); made++;
-        }
+  function streamWorld(genBudget, meshBudget) {
+    var pcx = Math.floor(player.x / CH), pcz = Math.floor(player.z / CH), R = viewRadius(), made = 0, drawn = 0, r, dx, dz, cx, cz;
+    for (r = 0; r <= R + 1 && made < genBudget; r++) {
+      for (dz = -r; dz <= r && made < genBudget; dz++) for (dx = -r; dx <= r && made < genBudget; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        if (!chunkLoaded(pcx + dx, pcz + dz)) { loadChunk(pcx + dx, pcz + dz); made++; }
       }
     }
-    if (made) return;
+    for (r = 0; r <= R && drawn < meshBudget; r++) {
+      for (dz = -r; dz <= r && drawn < meshBudget; dz++) for (dx = -r; dx <= r && drawn < meshBudget; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        cx = pcx + dx; cz = pcz + dz;
+        if (chunkMeshes[slotOf(cx, cz)] || !chunkLoaded(cx, cz)) continue;
+        if (!chunkLoaded(cx - 1, cz) || !chunkLoaded(cx + 1, cz) || !chunkLoaded(cx, cz - 1) || !chunkLoaded(cx, cz + 1) ||
+            !chunkLoaded(cx - 1, cz - 1) || !chunkLoaded(cx + 1, cz - 1) || !chunkLoaded(cx - 1, cz + 1) || !chunkLoaded(cx + 1, cz + 1)) continue;
+        buildChunk(cx, cz); drawn++;
+      }
+    }
+    if (made || drawn) return;
     for (var ci = 0; ci < chunkMeshes.length; ci++) {
-      if (!chunkMeshes[ci]) continue;
-      if (Math.max(Math.abs(ci % CX - pcx), Math.abs(Math.floor(ci / CX) - pcz)) > R + 2) dropChunk(ci);
+      if (chunkMeshes[ci] && Math.max(Math.abs(slotCx[ci] - pcx), Math.abs(slotCz[ci] - pcz)) > R + 2) dropChunk(ci);
     }
   }
   function dropChunk(ci) {
@@ -1390,7 +1476,7 @@
   }
   function buildAll() {
     for (var ci = 0; ci < chunkMeshes.length; ci++) dropChunk(ci);
-    streamChunks(49);
+    streamWorld(0, 49);
   }
   function dirtyChunks(x, z, set) {
     var cx = Math.floor(x / CH), cz = Math.floor(z / CH);
@@ -1401,13 +1487,12 @@
         if (dx === 1 && lx !== CH - 1) continue;
         if (dz === -1 && lz !== 0) continue;
         if (dz === 1 && lz !== CH - 1) continue;
-        var ax = cx + dx, az = cz + dz;
-        if (ax >= 0 && ax < CX && az >= 0 && az < CZ) set[az * CX + ax] = true;
+        set[(cx + dx) + '_' + (cz + dz)] = true;
       }
     }
   }
   function rebuildDirty(set) {
-    for (var k in set) { var n = +k; if (chunkMeshes[n]) buildChunk(n % CX, Math.floor(n / CX)); }
+    for (var k in set) { var p = k.split('_'), cx = +p[0], cz = +p[1]; if (chunkLoaded(cx, cz) && chunkMeshes[slotOf(cx, cz)]) buildChunk(cx, cz); }
   }
   function setBlock(x, y, z, id) {
     blocks[idx(x, y, z)] = id;
@@ -1421,8 +1506,17 @@
   var player = { x: 0, y: 0, z: 0, vy: 0, yaw: 0.6, pitch: -0.18, onGround: false };
 
   function spawn() {
-    var sx = Math.floor(W / 2) + Math.floor(Math.random() * 5) - 2;
-    var sz = Math.floor(D / 2) + Math.floor(Math.random() * 5) - 2, sy = H - 1;
+    var sx = ORG + Math.floor(Math.random() * 5) - 2, sz = ORG + Math.floor(Math.random() * 5) - 2, sy = H - 1;
+    // not in a lake: the nearest dry ground around the starting point
+    if (world.water !== null) {
+      for (var r = 0, dry = false; r <= 80 && !dry; r += 4) for (var a = 0; a < 8 && !dry; a++) {
+        var tx = ORG + Math.round(Math.cos(a * Math.PI / 4) * r), tz = ORG + Math.round(Math.sin(a * Math.PI / 4) * r);
+        var th = gen.baseH(tx, tz);
+        if (th > SEA + 1 && (th < SEA + 14 || r > 60)) { sx = tx; sz = tz; dry = true; }
+      }
+    }
+    player.x = sx + 0.5; player.z = sz + 0.5;
+    loadAround(4);
     while (sy > 0 && !solidAt(sx, sy, sz)) sy--;
     player.x = sx + 0.5; player.z = sz + 0.5; player.y = sy + 1.01; player.vy = 0;
   }
@@ -1459,8 +1553,7 @@
   function wetAt(x, z) {
     if (world.water === null) return false;
     var xi = Math.floor(x), zi = Math.floor(z);
-    if (xi < 0 || xi >= W || zi < 0 || zi >= D) return true;
-    return heights[zi * W + xi] < SEA;
+    return heights[hIdx(xi, zi)] < SEA;
   }
   var keys = {};
   var touchFwd = 0, touchSide = 0;
@@ -2074,26 +2167,29 @@
   var edits = new Map();
   // Outside Claude there is no shared store: what is built is kept in this browser, one entry per world.
   var standalone = !(window.claude && typeof window.claude.use === 'function'), localDirty = false;
-  var editsSet = edits.set.bind(edits);
-  edits.set = function (k, v) { localDirty = true; return editsSet(k, v); };
+  var editsSet = edits.set.bind(edits), editsClear = edits.clear.bind(edits);
+  function noteEdit(k, v) { var ck = chunkKeyOf(k); (chunkEdits[ck] || (chunkEdits[ck] = {}))[k] = v; }
+  edits.set = function (k, v) { localDirty = true; noteEdit(k, v); return editsSet(k, v); };
+  edits.clear = function () { chunkEdits = {}; return editsClear(); };
   function localSave() {
     if (!standalone || !localDirty || !world) return;
     localDirty = false;
     try {
       var cells = [];
       edits.forEach(function (id, i) { cells.push(i, id); });
-      localStorage.setItem('kupada.local.v2.' + world.id, JSON.stringify({ s: seed, c: cells }));
+      localStorage.setItem('kupada.local.v3.' + world.id, JSON.stringify({ s: seed, c: cells }));
     } catch (e) { klog('Tarayıcıya kaydedilemedi: ' + e.message); }
   }
   function localLoad() {
     if (!standalone) return;
     try {
-      var kept = JSON.parse(localStorage.getItem('kupada.local.v2.' + world.id) || 'null');
+      var kept = JSON.parse(localStorage.getItem('kupada.local.v3.' + world.id) || 'null');
       if (!kept || kept.s !== seed || !Array.isArray(kept.c)) return;
       for (var q = 0; q + 1 < kept.c.length; q += 2) {
         var i = kept.c[q], id = kept.c[q + 1];
-        if (!Number.isInteger(i) || !Number.isInteger(id) || i < W * D || i >= blocks.length || id < 0 || id >= BLOCKS.length) continue;
-        blocks[i] = id; editsSet(i, id);
+        if (!keyOk(i) || !Number.isInteger(id) || id < 0 || id >= BLOCKS.length) continue;
+        noteEdit(i, id); editsSet(i, id);
+        if (loadedAt(keyX(i), keyZ(i))) blocks[idx(keyX(i), keyY(i), keyZ(i))] = id;
       }
       klog('Tarayıcıdaki kayıt yüklendi: ' + (kept.c.length / 2) + ' blok');
     } catch (e) { klog('Tarayıcıdaki kayıt okunamadı: ' + e.message); }
@@ -2154,7 +2250,9 @@
     seabed.position.y = (world.water === null ? 9 : BASE) - 0.02;
     underNow = false;
     applyLight(nightAmount());
-    generate(seed, world);
+    gen = makeGen(seed, world);
+    slotHas.fill(0);
+    for (var mi = 0; mi < chunkMeshes.length; mi++) dropChunk(mi);
     localLoad();
     spawn();
     buildAll();
@@ -2233,7 +2331,7 @@
     setBlock(x, y, z, id);
     blip(id === AIR ? 'break' : 'place');
     if (epoch < 1) epoch = 1; // a world with something built in it outranks an untouched one
-    var i = idx(x, y, z);
+    var i = keyOf(x, y, z);
     edits.set(i, id);
     sendCells([[i, id]]);
     queueSave(i, id);
@@ -2249,10 +2347,12 @@
       var c = cells[k];
       if (!Array.isArray(c) || !Number.isInteger(c[0]) || !Number.isInteger(c[1])) continue;
       var i = c[0], id = c[1];
-      if (i < W * D || i >= blocks.length || id < 0 || id >= BLOCKS.length) continue; // y = 0 stays
-      blocks[i] = id;
+      if (!keyOk(i) || id < 0 || id >= BLOCKS.length) continue; // y = 0 stays
       edits.set(i, id);
-      dirtyChunks(i % W, Math.floor(i / W) % D, set);
+      var ex = keyX(i), ez = keyZ(i);
+      if (!loadedAt(ex, ez)) continue; // far away: it is put in place when that ground is made
+      blocks[idx(ex, keyY(i), ez)] = id;
+      dirtyChunks(ex, ez, set);
     }
     rebuildDirty(set);
     unstick();
@@ -4144,13 +4244,13 @@
   var CITY_LEVELS = [[0, 'Kamp'], [10, 'Köy'], [40, 'Kasaba'], [100, 'Şehir'], [220, 'Büyük şehir'], [450, 'Başkent']];
   var WORLD_STYLE = { ege: 0, kapadokya: 1, yayla: 2, pembe: 3, tasdevri: 5, uzay: 6 };
   try {
-    var keptCities = JSON.parse(localStorage.getItem('kupada.city.v2') || 'null');
+    var keptCities = JSON.parse(localStorage.getItem('kupada.city.v3') || 'null');
     if (keptCities && typeof keptCities === 'object') for (var ck0 in keptCities) {
       var kc = keptCities[ck0];
       if (kc && kc.n >= 0 && kc.pop >= 0 && Array.isArray(kc.b)) cities[ck0] = { n: Math.floor(kc.n), pop: Math.floor(kc.pop), name: typeof kc.name === 'string' ? kc.name.slice(0, 24) : '', b: kc.b.slice(0, 120).filter(function (q) { return finite(q, 3); }) };
     }
   } catch (e) {}
-  function keepCities() { try { localStorage.setItem('kupada.city.v2', JSON.stringify(cities)); } catch (e) {} }
+  function keepCities() { try { localStorage.setItem('kupada.city.v3', JSON.stringify(cities)); } catch (e) {} }
   // the city of the map being played (a new map of the same world starts a new city)
   function city(make) {
     if (!cities || !world) return { n: 0, pop: 0, name: '', b: [] };
@@ -4217,7 +4317,6 @@
   var ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0x7af0a0 }));
   ghost.visible = false; scene.add(ghost);
   function topAt(x, z, from) {
-    if (x < 2 || x >= W - 2 || z < 2 || z >= D - 2) return null;
     // trees do not count as ground: a design clears them
     for (var y = Math.min(H - 2, from); y >= 1; y--) { var b = blocks[idx(x, y, z)]; if (solidAt(x, y, z) && b !== LOG && b !== LEAVES) return y + 1; }
     return null;
@@ -4235,7 +4334,6 @@
     for (var i = 0; i < 4; i++) { xs.push(ox + r[0] * cs[i][0] + f[0] * cs[i][1]); zs.push(oz + r[1] * cs[i][0] + f[1] * cs[i][1]); }
     plan.minX = Math.min.apply(null, xs); plan.maxX = Math.max.apply(null, xs); plan.minZ = Math.min.apply(null, zs); plan.maxZ = Math.max.apply(null, zs);
     if (oy === null) { plan.oy = target.y + 1; plan.why = 'Burası haritanın kenarı'; return plan; }
-    if (plan.minX < 2 || plan.maxX >= W - 2 || plan.minZ < 2 || plan.maxZ >= D - 2) { plan.why = 'Burası haritanın kenarı'; return plan; }
     if (oy + g.y1 >= H - 1) { plan.why = 'Bu yapı için burası çok yüksek: daha alçak bir yer seç'; return plan; }
     if (world.water !== null && oy < waterY && wetAt(ox, oz)) { plan.why = 'Suya kurulamaz: kıyıya geç'; return plan; }
     for (i = 0; i < 4; i++) {
@@ -4266,16 +4364,16 @@
       c = g.cells[k];
       var x = plan.ox + plan.r[0] * c[0] + plan.f[0] * c[2], z = plan.oz + plan.r[1] * c[0] + plan.f[1] * c[2], y = plan.oy + c[1];
       if (c[1] === 0 && c[3] && !PASSABLE[c[3]]) cols[x + ',' + z] = [x, z];
-      list.push([idx(x, y, z), c[3]]);
+      list.push([keyOf(x, y, z), c[3]]);
     }
     // the site is levelled: foundations fill the gap under every ground-layer block, and the box above is cut clear
     var under = [];
-    for (k in cols) for (var fy = plan.oy - 1; fy >= Math.max(1, plan.oy - 8) && !solidAt(cols[k][0], fy, cols[k][1]); fy--) under.push([idx(cols[k][0], fy, cols[k][1]), COBBLE]);
+    for (k in cols) for (var fy = plan.oy - 1; fy >= Math.max(1, plan.oy - 8) && !solidAt(cols[k][0], fy, cols[k][1]); fy--) under.push([keyOf(cols[k][0], fy, cols[k][1]), COBBLE]);
     // whatever stands inside the design's box and is not part of it goes: a tree, a bump in the ground
     var have = {}, away = [];
     for (k = 0; k < list.length; k++) have[list[k][0]] = 1;
     for (var bz = plan.minZ; bz <= plan.maxZ; bz++) for (var bx = plan.minX; bx <= plan.maxX; bx++) for (var by = plan.oy; by <= H - 2; by++) {
-      var bi = idx(bx, by, bz), bb = blocks[bi];
+      var bi = keyOf(bx, by, bz), bb = blocks[idx(bx, by, bz)];
       if (bb !== AIR && !have[bi] && (by <= plan.oy + g.y1 + 2 || bb === LOG || bb === LEAVES)) away.push([bi, AIR]);
     }
     cityJobs.push({ cells: away.concat(under, list), at: 0, out: [], b: b, x: plan.ox, y: plan.oy, z: plan.oz, w: world.id, s: seed, tick: 0, paid: paid });
@@ -4467,10 +4565,10 @@
       var n = Math.max(4, Math.ceil(job.cells.length * dt / 1.6)), set = {};
       if (epoch < 1) epoch = 1;
       for (i = 0; i < n && job.at < job.cells.length; i++, job.at++) {
-        var c = job.cells[job.at], ci = c[0];
-        if (blocks[ci] === c[1]) continue;
-        blocks[ci] = c[1]; edits.set(ci, c[1]); queueSave(ci, c[1]); job.out.push(c);
-        dirtyChunks(ci % W, Math.floor(ci / W) % D, set);
+        var c = job.cells[job.at], ci = c[0], jx = keyX(ci), jz = keyZ(ci), bi = idx(jx, keyY(ci), jz);
+        if (blocks[bi] === c[1]) continue;
+        blocks[bi] = c[1]; edits.set(ci, c[1]); queueSave(ci, c[1]); job.out.push(c);
+        dirtyChunks(jx, jz, set);
       }
       rebuildDirty(set);
       if (++job.tick % 5 === 0) { blip('place'); burst(job.x + (Math.random() - 0.5) * 6, job.y + 0.3, job.z + (Math.random() - 0.5) * 6, 0xd8ccb0, 3, 1.6, 0.5); }
@@ -4766,19 +4864,17 @@
   function clearCreatures() { for (var id in creatures) removeCreature(id); }
   function groundAt(x, z, yRef) {
     var xi = Math.floor(x), zi = Math.floor(z);
-    if (xi < 1 || xi >= W - 1 || zi < 1 || zi >= D - 1) return null;
     for (var y = Math.min(H - 3, Math.floor(yRef) + 2); y >= 1; y--) {
       if (solidAt(xi, y, zi) && !solidAt(xi, y + 1, zi) && !solidAt(xi, y + 2, zi)) return y + 1;
     }
     return null;
   }
   function waterAt(x, y, z) {
-    if (y < 1 || y > waterY - 0.25 || x < 1 || x > W - 1 || z < 1 || z > D - 1) return false;
+    if (y < 1 || y > waterY - 0.25) return false;
     return !solidAt(Math.floor(x), Math.floor(y), Math.floor(z));
   }
   function seabedAt(x, z) {
     var xi = Math.floor(x), zi = Math.floor(z);
-    if (xi < 1 || xi >= W - 1 || zi < 1 || zi >= D - 1) return null;
     for (var y = Math.floor(waterY); y >= 0; y--) if (solidAt(xi, y, zi)) return y + 1;
     return null;
   }
@@ -5177,7 +5273,7 @@
   // Nothing is written before the store has answered in full, and only changed cells are sent.
   var db = null, dbWritable = true, store = null, flushTimer = 0;
   var saveEl = document.getElementById('save');
-  function chunkKeyOf(i) { return Math.floor((i % W) / CH) + '_' + Math.floor((Math.floor(i / W) % D) / CH); }
+  function chunkKeyOf(k) { return Math.floor(keyX(k) / CH) + '_' + Math.floor(keyZ(k) / CH); }
   function storeReady() { return !!store && store.seedKnown && store.chunksKnown; }
   function hasKeys(o) { for (var k in o) return true; return false; }
   function setSave() {
@@ -5214,7 +5310,7 @@
       scheduleFlush(200);
     }
     try {
-      st.unsubs.push(db.doc('w512/' + st.id).onSnapshot(function (snap) {
+      st.unsubs.push(db.doc('winf/' + st.id).onSnapshot(function (snap) {
         if (store !== st || snap.metadata.fromCache) return;
         var d = snap.exists ? snap.data() : null;
         st.storedSeed = d && Number.isInteger(d.s) ? d.s : null;
@@ -5227,7 +5323,7 @@
         }
         ready();
       }, storeLost));
-      st.unsubs.push(db.collection('w512/' + st.id + '/chunks').onSnapshot(function (snap) {
+      st.unsubs.push(db.collection('winf/' + st.id + '/chunks').onSnapshot(function (snap) {
         if (store !== st || snap.metadata.fromCache) return;
         st.docs = {};
         snap.docs.forEach(function (doc) {
@@ -5250,10 +5346,11 @@
       for (var key in d.c) {
         var i = +key, id = d.c[key];
         if (!Number.isInteger(i) || !Number.isInteger(id)) continue;
-        if (i < W * D || i >= blocks.length || id < 0 || id >= BLOCKS.length) continue;
+        if (!keyOk(i) || id < 0 || id >= BLOCKS.length) continue;
         var ck = chunkKeyOf(i);
         if ((st.pending[ck] && key in st.pending[ck]) || (st.flying[ck] && key in st.flying[ck])) continue;
-        if (blocks[i] !== id) { blocks[i] = id; dirtyChunks(i % W, Math.floor(i / W) % D, set); }
+        var ax = keyX(i), az = keyZ(i), ai = idx(ax, keyY(i), az);
+        if (loadedAt(ax, az) && blocks[ai] !== id) { blocks[ai] = id; dirtyChunks(ax, az, set); }
         edits.set(i, id);
       }
     }
@@ -5282,7 +5379,7 @@
       if ((st.storedSeed === null || st.claimSeed === seed) && !st.worldBusy) {
         var want = seed;
         st.worldBusy = true;
-        db.doc('w512/' + st.id).set({ s: want }).then(function () {
+        db.doc('winf/' + st.id).set({ s: want }).then(function () {
           if (store !== st) return;
           st.worldBusy = false; st.storedSeed = want;
           setSave(); flush();
@@ -5301,7 +5398,7 @@
       var cells = st.pending[k], at = seed;
       delete st.pending[k];
       st.flying[k] = cells; st.busy[k] = true;
-      var ref = db.doc('w512/' + st.id + '/chunks/' + k);
+      var ref = db.doc('winf/' + st.id + '/chunks/' + k);
       var write;
       if (st.known[k] === at) write = ref.update({ c: cells });
       else {
@@ -5465,9 +5562,10 @@
     coordTimer += dt;
     if (coordTimer > 0.2) {
       coordTimer = 0;
-      coordsEl.textContent = 'x ' + Math.floor(player.x) + '  y ' + Math.floor(player.y) + '  z ' + Math.floor(player.z) + (lastNight > 0.5 ? ' · gece' : ' · gündüz');
+      coordsEl.textContent = 'x ' + (Math.floor(player.x) - ORG) + '  y ' + Math.floor(player.y) + '  z ' + (Math.floor(player.z) - ORG) + (lastNight > 0.5 ? ' · gece' : ' · gündüz');
     }
-    guard('chunks', function () { streamChunks(2); });
+    guard('chunks', function () { streamWorld(3, 2); });
+    seabed.position.x = water.position.x = Math.floor(player.x); seabed.position.z = water.position.z = Math.floor(player.z);
     guard('goal', function () { goalTick(dt); });
     guard('tutor', function () { tutorCheck(); });
     guard('creatures', function () { updateCreatures(dt); });
@@ -5477,7 +5575,7 @@
     renderer.render(scene, camera);
     frames++;
     if (frames === 1) klog('İlk kare çizildi · tuval ' + canvas.width + 'x' + canvas.height + ' · sahnede ' + scene.children.length + ' parça');
-    if (now - beat > 10000) { klog('Çalışıyor · ' + Math.round((frames - beatFrames) / ((now - beat) / 1000)) + ' kare/sn · ' + (playing ? 'oyunda' : 'menüde') + ' · konum ' + Math.floor(player.x) + ',' + Math.floor(player.y) + ',' + Math.floor(player.z)); beat = now; beatFrames = frames; }
+    if (now - beat > 10000) { klog('Çalışıyor · ' + Math.round((frames - beatFrames) / ((now - beat) / 1000)) + ' kare/sn · ' + (playing ? 'oyunda' : 'menüde') + ' · konum ' + (Math.floor(player.x) - ORG) + ',' + Math.floor(player.y) + ',' + (Math.floor(player.z) - ORG)); beat = now; beatFrames = frames; }
   }
   var frames = 0, beat = 0, beatFrames = 0;
   // One failing part must never stop the picture: the frame is always asked for again and always drawn,
