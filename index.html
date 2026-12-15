@@ -3601,7 +3601,7 @@
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -7501,7 +7501,7 @@
     }
     if (mx + 1 > player.x - HALF && mx < player.x + HALF && mz + 1 > player.z - HALF && mz < player.z + HALF && y + 1 > player.y && y < player.y + BODY) return;
     if (GROWS[to] && !soilAt(mx, y - 1, mz)) return;
-    editBlock(mx, y, mz, to); prog.mirrored++;
+    editBlock(mx, y, mz, to); prog.mirrored++; jobEvent('mirror', 0);
     if (GROWS[to]) planted(to);
     if (to === FIREWORK) fwLaunch(mx, y, mz);
   }
@@ -7555,7 +7555,13 @@
     }
     toolT -= dt; if (toolT > 0) return;
     toolT = 0.3;
-    document.body.classList.toggle('tools', mode === 'free' && !tut.on); // not while the first lesson is on the screen
+    var toolsOn = mode === 'free' && !tut.on;
+    document.body.classList.toggle('tools', toolsOn); // not while the first lesson is on the screen
+    if (toolsOn && playing && !prog.toolsTip) { // said once, the first time the row is there
+      prog.toolsTip = 1; keepProg();
+      if (kid) speak('Yeni düğmeler var. Ok geri alır. Kelebek ayna demek. Dene!');
+      else say('🧰 Yapı araçları: ↶ geri al · 🪣 kova · 🦋 ayna · 🌈 renk sırası · 📐 kutu' + (touchMode ? '' : ' (Backspace, G, 0, 9 ve 0\'ın sağındaki tuş)'));
+    }
     if (bucketOn && (mode !== 'free' || !playing)) setBucket(false);
     if (rainbowOn && (mode !== 'free' || !playing)) setRainbow(false);
     if (boxOn && (mode !== 'free' || !playing)) setBox(false);
@@ -7740,7 +7746,7 @@
   function ideaDone() {
     if (!prog.ideaS || ideaLeft() > 0) return;
     var was = ideaText();
-    prog.ideas++; prog.ideaS = 0; prog.ideaT = 0; prog.ideaP = 0; keepProg();
+    prog.ideas++; prog.ideaS = 0; prog.ideaT = 0; prog.ideaP = 0; keepProg(); jobEvent('idea', 0);
     closeIdea(); fireworks(); addXp(15);
     for (var ni = 0; ni < nbs.length; ni++) if (Math.hypot(nbs[ni].x - player.x, nbs[ni].z - player.z) < 30) nbs[ni].cheer = 2.4; // whoever is near claps
     if (music) music.sfx('levelup');
@@ -8287,7 +8293,7 @@
   }
 
   // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
-  var JOB_ICON = { fw: '🎆', way: '🗺️', wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
+  var JOB_ICON = { mirror: '🦋', idea: '💡', fw: '🎆', way: '🗺️', wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
   var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
   var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
   var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
@@ -8362,14 +8368,14 @@
       else j = { t: 'place', n: Math.min(60, 20 + lv * 8) };
       j.xp = 8 + lv * 2;
     } else {
-      var TOUR = ['wish', 'grow', 'myb', 'way', 'bounce'];
+      var TOUR = ['wish', 'grow', 'myb', 'way', 'bounce', 'mirror', 'idea']; // new ones at the end: the save keeps how far the child got
       while (prog.tour < TOUR.length) { // once each, in order; one that cannot be done here is passed over
         var tt = TOUR[prog.tour];
         if (tt === 'wish' && !nbs.length) break; // waits until a neighbour is in sight
         prog.tour++;
-        if ((tt === 'grow' || tt === 'bounce') && adv) continue;
+        if ((tt === 'grow' || tt === 'bounce' || tt === 'mirror' || tt === 'idea') && adv) continue;
         jobOn = 2;
-        return { t: tt, n: tt === 'grow' ? 2 : tt === 'myb' ? 3 : tt === 'bounce' ? 3 : 1, xp: 14, v: 0, w: world.id };
+        return { t: tt, n: tt === 'grow' ? 2 : tt === 'myb' ? 3 : tt === 'bounce' ? 3 : tt === 'mirror' ? 8 : 1, xp: 14, v: 0, w: world.id };
       }
       var tr = Math.random(), toy = null;
       if (tr < 0.14) toy = { t: 'myb', n: 6 + lv };
@@ -8410,6 +8416,8 @@
     if (j.t === 'grow') return 'Tohum ya da çilek ek, büyüyünce topla ' + left;
     if (j.t === 'notes') return 'Nota bloklarına bas, müzik çal ' + left;
     if (j.t === 'bounce') return 'Zıpzıp koy, üstünde zıpla ' + left;
+    if (j.t === 'mirror') return (touchMode ? 'Aynayı aç (🦋), blok koy ' : 'Aynayı aç (0 tuşu), blok koy ') + left;
+    if (j.t === 'idea') return touchMode ? 'Defterden (📒) fikir çek, kur' : 'Defterden (Tab) 💡 bir fikir çek, kur, "Yaptım" de';
     if (j.t === 'fly') return (touchMode ? 'Uç düğmesiyle uç ' : 'Uç (Boşluk iki kez) ') + Math.floor(Math.min(j.v || 0, j.n)) + '/' + j.n;
     if (j.t === 'ride') return 'Bir hayvana bin, gez ' + Math.floor(Math.min(j.v || 0, j.n)) + '/' + j.n;
     if (j.t === 'brk') return BLOCKS[j.a].name + ' kır ' + left;
