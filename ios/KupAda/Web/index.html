@@ -7233,7 +7233,12 @@
     { ids: [GLASS], n: 2, icon: '🪟', ask: 'Bahçeme cam bir sera başlat. İki cam koyar mısın?' },
     { ids: [BED], n: 1, icon: '🛏️', ask: 'Misafirim gelecek. Bir yatak koyar mısın?', rich: true },
     { ids: [REDWOOL, YELLOW, WOOL], n: 3, icon: '🎪', ask: 'Bayram için süs istiyorum. Üç renkli kumaş koyar mısın?', rich: true },
-    { ids: [CONFETTI], n: 1, icon: '🎉', ask: 'Bugün doğum günüm! Bir konfeti kutusu koyar mısın?', rich: true }
+    { ids: [CONFETTI], n: 1, icon: '🎉', ask: 'Bugün doğum günüm! Bir konfeti kutusu koyar mısın?', rich: true },
+    // bigger ones, for a child who has the building helpers
+    { ids: [BRICK, COBBLE], n: 8, icon: '🧱', ask: 'Bahçeme küçük bir duvar örer misin? Sekiz tuğla ya da kırık taş yeter.' },
+    { ids: [REDWOOL, YELLOW, BLUE, WOOL, WHITE], n: 6, icon: '🌈', ask: 'Bahçeme renkli bir heykel yapar mısın? Altı renkli blok, nasıl istersen.', rich: true },
+    { ids: [PLANKS, LOG], n: 10, icon: '🛖', ask: 'Köpeğime bir kulübe lazım. On tahta ya da kütükle yapar mısın?' },
+    { ids: [ROOF], n: 6, icon: '🏠', ask: 'Kümesimin çatısı yok. Altı kiremit koyar mısın?', rich: true }
   ];
   var nbs = [], nbScanT = 0, nbCheckT = 0, nbWorld = '', nbSaid = 0, nbTried = {};
   function nbKey(lx, lz) { return world.id + ':' + seed + ':' + lx + '_' + lz; }
