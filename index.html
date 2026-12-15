@@ -1038,7 +1038,9 @@
       <dt><kbd>Sol tık</kbd></dt><dd>Bloğu kır (Macera modunda basılı tut), yaratığa vur</dd>
       <dt><kbd>Sağ tık</kbd> / <kbd>E</kbd></dt><dd>Blok koy</dd>
       <dt><kbd>1</kbd>–<kbd>8</kbd> / tekerlek</dt><dd>Blok seç</dd>
-      <dt><kbd>Q</kbd></dt><dd>Blok sayfasını değiştir (64 blok)</dd>
+      <dt><kbd>Q</kbd> / <kbd>U</kbd></dt><dd>Sıradaki blok sayfası / bütün sayfalar resimli</dd>
+      <dt><kbd>Y</kbd></dt><dd>Harita: dokun, bayrak koy</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Etkinlik defteri: neler yapılır, yıldızlar</dd>
       <dt><kbd>N</kbd></dt><dd>Bu dünyanın yeni haritasını üret</dd>
       <dt><kbd>F</kbd></dt><dd>Ye (Macera modu)</dd>
       <dt><kbd>I</kbd></dt><dd>Çanta ve üretim (Macera modu)</dd>
@@ -1161,6 +1163,7 @@
   PASSABLE[LADDER] = CROSS[LADDER] = TRANSP[LADDER] = true;
   [SEED, SPROUT, CROP, SAPLING, BUSH, BERRY].forEach(function (b) { PASSABLE[b] = CROSS[b] = TRANSP[b] = true; });
   PASSABLE[DOOR_OPEN] = TRANSP[DOOR_OPEN] = true;
+  var PLANT = []; [KELP, FLOWER, POPPY, SEED, SPROUT, CROP, SAPLING, BUSH, BERRY].forEach(function (b) { PLANT[b] = true; });
   var USABLE = []; USABLE[DOOR] = USABLE[DOOR_OPEN] = USABLE[BED] = USABLE[FIREWORK] = true;
   // GROWS: what a planted block turns into, and how many seconds that takes on average
   var GROWS = [];
@@ -2309,7 +2312,7 @@
     crumbs(target.x, target.y, target.z, got);
     // a plant standing on the broken block goes with it
     var above = [], ay = target.y + 1;
-    while (ay < H && PASSABLE[blocks[idx(target.x, ay, target.z)]]) { above.push(blocks[idx(target.x, ay, target.z)]); editBlock(target.x, ay, target.z, AIR); ay++; }
+    while (ay < H && PLANT[blocks[idx(target.x, ay, target.z)]]) { above.push(blocks[idx(target.x, ay, target.z)]); editBlock(target.x, ay, target.z, AIR); ay++; }
     tut.broke = true;
     if (mode === 'gather' && (got === COAL || got === IRON || got === GOLD || got === CRYSTAL)) prog.ores[got] = 1;
     discover('b' + got);
@@ -2351,7 +2354,8 @@
     if (put >= NOTE0 && put < NOTE0 + 8) { tone(put - NOTE0); jobEvent('notes', 0); prog.notes++; }
     if (put >= MY0 && put < MY0 + MYN) jobEvent('myb', 0);
     if (put === FIREWORK) fwLaunch(x, y, z);
-    if ((put === DOOR || put === BED || put === FIREWORK) && !prog.usedTip && !kid) { prog.usedTip = 1; say('🚪 Kapı, yatak ve havai fişek kullanılır: üstüne bakıp ' + (touchMode ? 'Koy düğmesine' : 'sağ tıka') + ' bas.'); }
+    if ((put === DOOR || put === BED || put === FIREWORK) && !prog.usedTip && !kid) { prog.usedTip = 1; say('🚪 Kapı, yatak ve havai fişek kullanılır: ' + (touchMode ? 'üstüne dokun. Kırmak için basılı tut.' : 'üstüne bakıp sağ tıka bas.')); }
+    if ((put === DOOR || put === BED) && kid && !kidUseSaid) { kidUseSaid = true; speak('Kullanmak için üstüne dokun.'); }
     if (GROWS[put]) planted(put);
     nbCheckT = 0;
     kidEvent('place', put);
@@ -2750,7 +2754,7 @@
       var t = e.changedTouches[i];
       if (moveTouch && t.identifier === moveTouch.id) endMove();
       else if (lookTouch && t.identifier === lookTouch.id) {
-        if (playing && e.type === 'touchend' && !lookTouch.hold && lookTouch.dist < 10 && performance.now() - lookTouch.time < 300) primaryAction();
+        if (playing && e.type === 'touchend' && !lookTouch.hold && lookTouch.dist < 10 && performance.now() - lookTouch.time < 300) primaryAction(true);
         if (lookTouch.hold) mine.held = false;
         lookTouch = null;
       }
@@ -2823,7 +2827,7 @@
     else if (e.code === 'KeyI') openBag();
     else if (e.code === 'KeyH') goHome();
     else if (e.code === 'KeyU') openPages();
-    else if (e.code === 'Tab') { e.preventDefault(); openBook(); }
+    else if (e.code === 'Tab') { if (playing) { e.preventDefault(); openBook(); } }
     else if (e.code === 'KeyY') openMap();
     else if (e.code === 'KeyV') friendAct();
     else if (e.code === 'KeyO') openPaint(page === MY_PAGE ? slot : -1);
@@ -3505,7 +3509,7 @@
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'flags', 'notes', 'bounces'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -5886,7 +5890,10 @@
     else if (room) room.emit('hit', { id: hit.id, d: dmg }).catch(function () {});
     return true;
   }
-  function primaryAction() { var fought = attack(); if (!fought) { if (mineSlow()) mineStart(); else breakBlock(); } armSwing(fought ? 'sword' : 'pick'); }
+  function primaryAction(tap) {
+    var fought = attack();
+    if (!fought && tap && target && USABLE[blocks[idx(target.x, target.y, target.z)]]) { useBlock(target.x, target.y, target.z); return; }
+    if (!fought) { if (mineSlow()) mineStart(); else breakBlock(); } armSwing(fought ? 'sword' : 'pick'); }
   function onHit(msg) {
     if (msg.sameTab || !isHost()) return;
     var d = msg.data;
@@ -7301,7 +7308,7 @@
   var sleepEl = document.createElement('div');
   sleepEl.style.cssText = 'position:fixed;inset:0;z-index:55;background:#050a18;opacity:0;pointer-events:none;transition:opacity 0.7s;display:flex;align-items:center;justify-content:center;font-size:64px';
   sleepEl.textContent = '🌙'; sleepEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(sleepEl);
-  var sleepT = 0, fwCd = 0;
+  var sleepT = 0, fwCd = 0, kidUseSaid = false;
   function doorToggle(x, y, z) {
     var from = blocks[idx(x, y, z)], to = from === DOOR ? DOOR_OPEN : DOOR, y0 = y, y1 = y, yy;
     while (y0 > 1 && blocks[idx(x, y0 - 1, z)] === from) y0--;
@@ -7391,16 +7398,16 @@
     bookBuild(); bookEl.classList.add('open');
     if (kid) speak('Etkinlik defteri. Bir resme dokun.');
   }
-  function closeBook() {
+  function closeBook(stay) {
     if (!bookEl.classList.contains('open')) return;
     bookEl.classList.remove('open');
     bagOn = false;
-    if (!playing) return;
+    if (!playing || stay) return;
     if (!touchMode && !dragMode) { try { var p = canvas.requestPointerLock(); if (p && typeof p.catch === 'function') p.catch(function () { setPlaying(false); }); } catch (e) { setPlaying(false); } }
   }
   bookEl.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === bookEl) closeBook(); });
   document.getElementById('bk-close').addEventListener('click', function (e) { e.stopPropagation(); closeBook(); });
-  document.getElementById('bk-go').addEventListener('click', function (e) { e.stopPropagation(); var c = CARDS[bookSel]; closeBook(); if (c.go) c.go(); });
+  document.getElementById('bk-go').addEventListener('click', function (e) { e.stopPropagation(); var c = CARDS[bookSel]; closeBook(true); if (c.go) c.go(); if (!bagOn) { bagOn = true; bookEl.classList.add('open'); closeBook(); } });
   bookBtn.addEventListener('click', function (e) { e.stopPropagation(); openBook(); });
   document.addEventListener('keydown', function (e) { if (bookEl.classList.contains('open') && (e.key === 'Escape' || e.code === 'Tab')) { e.preventDefault(); e.stopPropagation(); closeBook(); } }, true);
   // a new star: said once, with fireworks
@@ -7411,6 +7418,7 @@
     bookT = 1.5;
     var got = null;
     CARDS.forEach(function (c) { var t = cardTier(c); if (t > (prog.cards[c.id] || 0)) { prog.cards[c.id] = t; got = c; } });
+    if (!prog.keysTip && !touchMode && !kid) { prog.keysTip = 1; keepProg(); say('⌨️ Y: harita · U: blok sayfaları · Tab: etkinlik defteri · V: konuş, besle, bin'); }
     var stars = bookStars();
     if (stars !== bookShown) { bookShown = stars; bookBtn.textContent = '📒 ' + stars; }
     if (!got) return;
@@ -8035,6 +8043,7 @@
         if (tt === 'wish' && !nbs.length) break; // waits until a neighbour is in sight
         prog.tour++;
         if ((tt === 'grow' || tt === 'bounce') && adv) continue;
+        jobOn = 2;
         return { t: tt, n: tt === 'grow' ? 2 : tt === 'myb' ? 3 : tt === 'bounce' ? 3 : 1, xp: 14, v: 0, w: world.id };
       }
       var tr = Math.random(), toy = null;
