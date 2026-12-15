@@ -113,30 +113,40 @@
 
   #start {
     position: fixed; inset: 0; display: grid; place-items: center; padding: 16px;
-    background: rgba(20, 38, 43, 0.28); cursor: pointer; z-index: 6;
+    background: rgba(10, 20, 24, 0.45); cursor: pointer; z-index: 6;
   }
   #start.hidden { display: none; }
   .card {
-    width: min(430px, 100%); padding: 24px 26px; border-radius: 18px;
-    background: var(--panel); border: 1px solid var(--panel-line);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    width: min(560px, 100%); padding: 20px 22px 18px; border-radius: 6px;
+    background: #16292e; border: 3px solid #0a1417; box-shadow: 0 6px 0 #0a1417;
   }
   .card { max-height: 100%; overflow: auto; cursor: default; }
-  .worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
-  .world.locked { opacity: 0.62; border-style: dashed; }
+  .worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
   .world {
-    display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px;
-    border: 2px solid var(--panel-line); border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+    display: flex; flex-direction: column; gap: 0; padding: 0; text-align: center; overflow: hidden;
+    border: 3px solid #0a1417; border-radius: 5px; background: #20383e; box-shadow: 0 3px 0 #0a1417;
     color: var(--text); cursor: pointer; font-family: var(--font-body);
   }
-  .world strong { font: 700 14px var(--font-display); }
-  .world span { font-size: 11px; line-height: 1.35; color: var(--muted); }
-  .world.active { border-color: var(--accent); background: rgba(240, 138, 168, 0.16); }
+  .world canvas { display: block; width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; background: #2c4a52; }
+  .world strong { font: 700 13px var(--font-display); padding: 6px 4px 5px; }
+  .world span { display: none; font-size: 10px; line-height: 1.3; color: var(--muted); padding: 0 4px 6px; }
+  .world.locked span { display: block; }
+  .world.locked canvas { filter: grayscale(1) brightness(0.6); }
+  .world.active { border-color: var(--accent); box-shadow: 0 3px 0 #b0486a; background: #3a2a36; }
   .world:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .card h1 {
-    margin: 0 0 4px; font-family: var(--font-display); font-weight: 700;
-    font-size: 34px; letter-spacing: -0.02em; text-wrap: balance;
+    margin: 0 0 6px; font-family: var(--font-display); font-weight: 800;
+    font-size: 44px; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-align: center;
+    color: #fff; text-shadow: 0 4px 0 #b0486a, 0 8px 0 #0a1417;
   }
+  #intro { text-align: center; margin: 0 0 14px; font-size: 13px; }
+  h2.pick { margin: 0 0 6px; font: 700 11px var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  #who-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 8px; }
+  body.kid #who-row { grid-template-columns: 1fr; }
+  body.kid #mode-pick, #char-hint, #reader-hint { display: none; }
+  #more { margin-top: 4px; }
+  #more > summary { text-align: center; color: var(--muted); }
+  #more[open] > summary { margin-bottom: 10px; }
   .card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0 0 18px; font-size: 13px; }
   .keys dt { margin: 0; white-space: nowrap; }
@@ -148,17 +158,18 @@
     background: rgba(255, 255, 255, 0.08);
   }
   #play {
-    width: 100%; margin: 0 0 4px; padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer;
-    background: var(--accent); color: #3a1220;
-    font: 700 16px var(--font-display);
+    width: 100%; margin: 4px 0 8px; padding: 14px 16px; border: 3px solid #0a1417; border-radius: 6px; cursor: pointer;
+    background: var(--accent); color: #2a0c18; box-shadow: inset 0 -5px 0 #c2607f, 0 4px 0 #0a1417;
+    font: 800 22px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
   }
+  #play:active { transform: translateY(2px); box-shadow: inset 0 -3px 0 #c2607f, 0 2px 0 #0a1417; }
   #play:hover { filter: brightness(1.06); }
   #play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   #mode-note { margin: 8px 0 12px; font-size: 12px; color: var(--muted); min-height: 1.2em; }
   #error { color: #ffd2c9; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 8px; border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 8px; border: 3px solid #0a1417; border-radius: 5px; overflow: hidden; background: #20383e; }
   .seg button { padding: 9px 8px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font: 700 13px var(--font-display); }
-  .seg button.active { background: rgba(240, 138, 168, 0.22); color: var(--text); }
+  .seg button.active { background: var(--accent); color: #2a0c18; }
   .seg button:focus-visible, .ghost:focus-visible, .recipe button:focus-visible, #btn-menu:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   .card p.hint { font-size: 12px; margin: 0 0 14px; min-height: 1.4em; }
   #craft { margin: 0 0 14px; padding: 12px; border: 1px solid var(--panel-line); border-radius: 10px; }
@@ -316,8 +327,28 @@
     #cb-emoji { font-size: 24px; }
     #cb-style { font-size: 0; } #cb-style::first-letter { font-size: 16px; }
   }
-  #chars { grid-template-columns: repeat(8, 1fr); }
-  #chars button { font-size: 22px; padding: 6px 0; }
+  #chars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 0 0 14px; }
+  #chars button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 3px; min-width: 0; border: 3px solid #0a1417; border-radius: 5px; background: #20383e; box-shadow: 0 3px 0 #0a1417; color: var(--muted); cursor: pointer; font: 600 9px var(--font-body); }
+  #chars button canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+  #chars button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #chars button.active { border-color: var(--accent); box-shadow: 0 3px 0 #b0486a; background: #3a2a36; color: var(--text); }
+  #chars button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 520px) {
+    #chars { grid-template-columns: repeat(4, 1fr); }
+    .worlds { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 16px 14px; }
+    .card h1 { font-size: 36px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .card { width: min(720px, 100%); padding: 10px 14px; }
+    .card h1 { font-size: 26px; text-shadow: 0 3px 0 #b0486a; margin-bottom: 4px; }
+    #intro { display: none; }
+    .worlds { grid-template-columns: repeat(6, 1fr); margin-bottom: 8px; }
+    .world strong { font-size: 11px; padding: 4px 2px; }
+    #chars { margin-bottom: 8px; }
+    #chars button canvas { width: 34px; height: 34px; }
+    #play { padding: 9px 16px; font-size: 18px; }
+  }
   #rotate { position: fixed; left: 50%; bottom: 250px; transform: translateX(-50%); z-index: 5; display: none; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid #f2c94c; color: var(--text); font: 600 13px var(--font-body); white-space: nowrap; }
   #rotate .phone { font-size: 20px; line-height: 1; animation: turn-phone 1.8s ease-in-out infinite alternate; }
   #rotate p { margin: 0; }
@@ -361,7 +392,7 @@
   window.addEventListener('unhandledrejection', function (e) { klog('HATA (söz): ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
   function el(tag, css, text) { var n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; return n; }
   var btnCss = 'padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;';
-  var open = el('button', 'position:fixed;right:16px;top:64px;z-index:60;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(12,24,28,0.7);color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer;opacity:0.75;', 'Log');
+  var open = el('button', 'position:fixed;right:4px;bottom:4px;z-index:60;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(12,24,28,0.7);color:#fff;font:600 10px system-ui,sans-serif;cursor:pointer;opacity:0.6;', 'Log');
   open.type = 'button'; open.id = 'log-btn'; open.title = 'Hata kaydını göster (L)';
   box = el('div', 'display:none;position:fixed;left:5%;right:5%;top:8%;bottom:8%;z-index:61;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(8,16,20,0.96);border:1px solid rgba(255,255,255,0.3);color:#d8f0e0;');
   box.id = 'log-box';
@@ -443,32 +474,43 @@
 <div id="rotate" role="dialog" aria-label="Telefonu yan çevir"><div class="phone" aria-hidden="true">📱</div><p>Yan çevir, daha rahat</p><button id="rotate-skip" type="button" aria-label="Kapat">✕</button></div>
 <div id="start">
   <div class="card">
-    <h1>Küp Ada</h1>
-    <p>Tanıdık bir yer seç, blok kır, blok koy, istediğini inşa et. Sayfayı aynı anda açan arkadaşınla birlikte oynarsın.</p>
+    <h1 class="logo">Küp Ada</h1>
+    <p id="intro">Blok kır, blok koy, şehir kur.</p>
+    <h2 class="pick">Dünya</h2>
     <div class="worlds" id="worlds" role="group" aria-label="Dünya seç"></div>
-    <div class="seg" id="chars" role="group" aria-label="Karakter seç"></div>
+    <h2 class="pick">Karakter</h2>
+    <div id="chars" role="group" aria-label="Karakter seç"></div>
     <p id="char-hint" class="hint"></p>
-    <div id="city-row"><input id="city-name" type="text" maxlength="24" placeholder="Şehrinin adı" aria-label="Şehrinin adı"><button id="btn-photo" type="button" class="ghost">📷 Fotoğraf çek</button></div>
-    <div class="seg" id="readers" role="group" aria-label="Kim oynuyor">
-      <button id="reader-kid" type="button">🔊 Okuma bilmiyor</button>
-      <button id="reader-read" type="button">📖 Okuyabiliyor</button>
+    <div id="who-row">
+      <div>
+        <h2 class="pick">Kim oynuyor</h2>
+        <div class="seg" id="readers" role="group" aria-label="Kim oynuyor">
+          <button id="reader-kid" type="button">5–6 yaş</button>
+          <button id="reader-read" type="button">Okuyabilen</button>
+        </div>
+      </div>
+      <div id="mode-pick">
+        <h2 class="pick">Oyun</h2>
+        <div class="seg" id="modes" role="group" aria-label="Oyun modu">
+          <button id="mode-free" type="button">Serbest</button>
+          <button id="mode-gather" type="button">Macera</button>
+        </div>
+      </div>
     </div>
     <p id="reader-hint" class="hint"></p>
-    <div class="seg" id="modes" role="group" aria-label="Oyun modu">
-      <button id="mode-free" type="button">Serbest inşa</button>
-      <button id="mode-gather" type="button">Macera</button>
-    </div>
     <p id="mode-hint" class="hint"></p>
     <button id="play" type="button">Oyna</button>
     <p id="mode-note"></p>
-    <p id="card-level" class="hint"></p>
-    <details class="fold"><summary id="quests-title">Görevler</summary><div id="quests"></div></details>
-    <details class="fold"><summary id="journal-title">Keşif defteri</summary><div id="journal"></div></details>
     <div id="craft" hidden>
       <h2>Üretim</h2>
       <p id="bag-line"></p>
       <div id="recipes"></div>
     </div>
+    <details class="fold" id="more"><summary>Şehrim, görevler, ayarlar</summary>
+    <p id="card-level" class="hint"></p>
+    <div id="city-row"><input id="city-name" type="text" maxlength="24" placeholder="Şehrinin adı" aria-label="Şehrinin adı"><button id="btn-photo" type="button" class="ghost">Fotoğraf çek</button></div>
+    <details class="fold"><summary id="quests-title">Görevler</summary><div id="quests"></div></details>
+    <details class="fold"><summary id="journal-title">Keşif defteri</summary><div id="journal"></div></details>
     <button id="tutor-start" type="button" class="ghost">Öğreticiyi baştan başlat</button>
     <button id="sound" type="button" class="ghost">Ses: açık</button>
     <dl class="keys">
@@ -497,6 +539,7 @@
       <dt>Zıpla</dt><dd>Zıpla, suda yüz</dd>
       <dt>Menü</dt><dd>Duraklat, üretim ve dünya seçimi</dd>
     </dl>
+    </details>
   </div>
 </div>
 
@@ -1928,7 +1971,10 @@
     b.type = 'button'; b.className = 'world'; b.id = 'world-' + w.id;
     var n = document.createElement('strong'); n.textContent = w.name;
     var d = document.createElement('span'); d.textContent = w.desc;
-    b.appendChild(n); b.appendChild(d);
+    var th = document.createElement('canvas'); th.width = 160; th.height = 96;
+    try { drawWorldThumb(th, w); } catch (e) { klog('Dünya resmi çizilemedi: ' + e.message); }
+    b.title = w.desc;
+    b.appendChild(th); b.appendChild(n); b.appendChild(d);
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (worldLocked(w)) {
@@ -1945,7 +1991,7 @@
     WORLDS.forEach(function (w, i) {
       var locked = worldLocked(w), b = worldsEl.children[i];
       b.classList.toggle('locked', locked);
-      b.lastChild.textContent = locked ? '🔒 Roket rampası kurunca açılır' : w.desc;
+      b.lastChild.textContent = locked ? 'Kilitli: roket rampası kur' : w.desc;
     });
   }
   function loadWorld(id, newSeed, newEpoch) {
@@ -2090,6 +2136,192 @@
   }
   // ---------- Characters ----------
   // The chosen character is what the other player sees, and it colours your own arm on screen.
+  // ---------- Menu pictures: block portraits and world thumbnails ----------
+  function drawPortrait(canvas, ch) {
+    var g = canvas.getContext('2d'), S = Math.min(canvas.width, canvas.height);
+    var ox = (canvas.width - S) / 2, oy = (canvas.height - S) / 2, u = S / 32;
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.imageSmoothingEnabled = false;
+    var css = function (c, k) {
+      var r = (c >> 16) & 255, gg = (c >> 8) & 255, b = c & 255;
+      if (k > 1) { r += (255 - r) * (k - 1); gg += (255 - gg) * (k - 1); b += (255 - b) * (k - 1); }
+      else { r *= k; gg *= k; b *= k; }
+      return 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')';
+    };
+    var flat = function (x, y, w, h, c, k) {
+      var x0 = Math.round(ox + x * u), y0 = Math.round(oy + y * u);
+      var x1 = Math.round(ox + (x + w) * u), y1 = Math.round(oy + (y + h) * u);
+      g.fillStyle = css(c, k || 1); g.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+    };
+    var box = function (x, y, w, h, c) {
+      flat(x, y, w, h, c);
+      var s = Math.min(1.5, w * 0.22);
+      flat(x + w - s, y, s, h, c, 0.72);
+      flat(x, y, w - s, Math.min(0.8, h * 0.3), c, 1.22);
+    };
+    var DARK = 0x1c1a24, k = ch.kind;
+    var hair = k === 'crown' ? 0x8a4a22 : 0x5a3a22;
+    var headX = k === 'antenna' ? 9 : 10, headW = k === 'antenna' ? 14 : 12;
+    // legs, shoes
+    box(10, 25, 6, 6, ch.legs); box(16, 25, 6, 6, ch.legs);
+    flat(10, 30, 12, 1, ch.legs, 0.55); flat(15.8, 25, 0.4, 5, ch.legs, 0.6);
+    // arms + hands
+    var hand = k === 'helmet' ? ch.hat : ch.skin;
+    box(6, 17, 4, 6, ch.shirt); box(22, 17, 4, 6, ch.shirt);
+    box(6, 23, 4, 2, hand); box(22, 23, 4, 2, hand);
+    // torso
+    box(10, 17, 12, 8, ch.shirt);
+    if (k === 'cap') { flat(10, 17, 12, 1.5, 0xf8f8f8); flat(14, 18.5, 4, 1.5, 0xf8f8f8); flat(15, 20, 2, 1, 0xc83a3a); }
+    if (k === 'hair') { for (var i = 0; i < 6; i++) flat(10 + i * 2, 17 + i * 1.35, 2.2, 1.6, 0xe8dcc0); }
+    if (k === 'antenna') { flat(13, 19, 6, 3, ch.shirt, 0.6); flat(14, 20, 1, 1, ch.hat); flat(17, 20, 1, 1, 0xe04848); }
+    if (k === 'crown') { flat(10, 23.5, 12, 1.5, ch.legs); }
+    if (k === 'plume') { flat(10, 20.5, 12, 0.8, ch.shirt, 0.6); flat(15.6, 17, 0.8, 8, ch.shirt, 1.25); }
+    if (k === 'tall') { flat(10, 23, 12, 1, 0xe6c860); }
+    // long hair behind head (princess)
+    if (k === 'crown') { box(8.5, 7, 2, 13, hair); box(21.5, 7, 2, 13, hair); }
+    // head + face
+    box(headX, 7, headW, 10, ch.skin);
+    var eyes = function () { flat(12, 11, 2, 2, DARK); flat(18, 11, 2, 2, DARK); flat(12, 11, 1, 1, 0xffffff); flat(18, 11, 1, 1, 0xffffff); };
+    if (k !== 'antenna' && k !== 'helmet') { eyes(); flat(14.5, 14.5, 3, 1, 0x7a2a2a); }
+    if (k === 'brim' || k === 'cap' || k === 'tall') flat(10, 7, 12, 2, hair);
+    if (k === 'brim') {
+      box(11.5, 2, 9, 5, ch.hat); flat(11.5, 5, 9, 1.2, 0xb04a2a);
+      box(5, 6.2, 22, 2, ch.hat); flat(5, 7.6, 22, 0.6, ch.hat, 0.6);
+    } else if (k === 'tall') {
+      flat(10, 13.5, 12, 5.5, 0xf2f2f2); flat(12, 18.5, 8, 2.5, 0xf2f2f2); flat(14, 20.5, 4, 1.5, 0xf2f2f2);
+      flat(20.5, 13.5, 1.5, 5.5, 0xc8c8d0); flat(14, 14.5, 4, 1, 0x9a9aa8);
+      box(17, 0, 2, 1.5, ch.hat); box(15.5, 1.3, 3.5, 1.6, ch.hat); box(14, 2.7, 5, 1.6, ch.hat); box(12, 4.1, 8, 1.7, ch.hat);
+      flat(12, 4.6, 8, 0.9, 0xe6c860); box(7, 5.6, 18, 1.8, ch.hat);
+      flat(15, 2.9, 1, 1, 0xf2e070); flat(17.5, 0.2, 0.8, 0.8, 0xf2e070);
+    } else if (k === 'helmet') {
+      box(7.5, 4.5, 17, 14, ch.hat);
+      flat(9.5, 8, 13, 8, 0x1a3a7a); flat(9.5, 8, 13, 7, 0x2a6ad0);
+      flat(10.5, 9, 3, 1.5, 0xbfe0ff); flat(10.5, 10.5, 1.2, 1.5, 0xbfe0ff);
+      flat(14, 2.5, 4, 2, ch.hat, 0.8); flat(7.5, 18.5, 17, 1, ch.hat, 0.7);
+    } else if (k === 'plume') {
+      box(9.3, 5.5, 13.4, 5, 0x8a93a2); box(9.3, 10.5, 2, 5.5, 0x8a93a2); box(20.7, 10.5, 2, 5.5, 0x8a93a2);
+      flat(9.3, 9.8, 13.4, 0.8, 0x5a6270); flat(15.4, 5.5, 1.2, 5, 0x5a6270);
+      box(14.5, 1.5, 3, 4, ch.hat); box(17.5, 0.5, 3, 3, ch.hat); box(20.5, 1.5, 2.5, 3, ch.hat);
+      box(23, 3, 1.8, 3, ch.hat);
+    } else if (k === 'cap') {
+      box(9, 3, 14, 3.5, ch.hat); flat(10, 6.2, 12, 1.8, 0x2a4a8a); flat(10, 7.6, 12, 0.5, 0x1a2a5a);
+      flat(15, 3.6, 2, 1.4, 0x2a4a8a);
+    } else if (k === 'crown') {
+      flat(10, 7, 12, 2.2, hair);
+      box(10, 4.2, 12, 3, ch.hat);
+      box(10, 1.5, 2.5, 3, ch.hat); box(14.75, 0.5, 2.5, 4, ch.hat); box(19.5, 1.5, 2.5, 3, ch.hat);
+      flat(15.2, 5, 1.6, 1.6, 0xd03050); flat(11.5, 5.3, 1.2, 1.2, 0x3a8ae0); flat(19.3, 5.3, 1.2, 1.2, 0x3a8ae0);
+    } else if (k === 'hair') {
+      box(8.5, 4.5, 15, 5, ch.hat);
+      for (var j = 0; j < 7; j++) flat(9 + j * 2, 9.5, 1.2, (j % 2) ? 1.4 : 0.8, ch.hat);
+      box(8.5, 9, 2.2, 10, ch.hat); box(21.3, 9, 2.2, 10, ch.hat);
+      flat(9.5, 3.5, 2, 1.2, ch.hat); flat(14, 3.2, 2.5, 1.5, ch.hat); flat(19.5, 3.6, 2, 1.2, ch.hat);
+      flat(11, 16, 10, 1.5, ch.hat, 0.9);
+    } else if (k === 'antenna') {
+      flat(15.4, 3, 1.2, 4, 0x5a6270); box(14, 0.5, 4, 3, ch.hat);
+      flat(9, 10, 14, 3, 0x22262e); flat(10, 10.6, 12, 1.8, ch.hat); flat(10.5, 10.6, 2, 0.8, 0xffffff);
+      for (var m = 0; m < 4; m++) flat(12.5 + m * 2, 14.5, 1, 1.5, 0x3a404c);
+      flat(7.5, 10, 1.5, 3, 0x5a6270); flat(23, 10, 1.5, 3, 0x5a6270);
+    }
+  }
+
+  function drawWorldThumb(canvas, w) {
+    var g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    var C = 20, R = 12, cw = W / C, chh = H / R, id = w.id;
+    g.imageSmoothingEnabled = false;
+    var col = function (c, k) {
+      var r, gg, b;
+      if (typeof c === 'number') { r = (c >> 16) & 255; gg = (c >> 8) & 255; b = c & 255; }
+      else { r = c[0]; gg = c[1]; b = c[2]; }
+      k = k || 1;
+      if (k > 1) { r += (255 - r) * (k - 1); gg += (255 - gg) * (k - 1); b += (255 - b) * (k - 1); }
+      else { r *= k; gg *= k; b *= k; }
+      return 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')';
+    };
+    var rc = function (x, y, ww, hh, c, k) {
+      var x0 = Math.round(x * cw), y0 = Math.round(y * chh);
+      g.fillStyle = col(c, k); g.fillRect(x0, y0, Math.round((x + ww) * cw) - x0, Math.round((y + hh) * chh) - y0);
+    };
+    var hash = function (x, y) { var n = (x * 374761 + y * 668265 + 1013) | 0; n = (n ^ (n >> 13)) * 1274126177; return ((n ^ (n >> 16)) >>> 0) % 1000 / 1000; };
+    var P = w.pal, space = id === 'uzay', hasW = w.water !== null && w.water !== undefined;
+    // sky
+    rc(0, 0, C, R, space ? 0x05060f : w.sky);
+    if (!space) rc(0, 0, C, 3, w.sky, 1.12);
+    if (space) {
+      for (var sy = 0; sy < 8; sy++) for (var sx = 0; sx < C; sx++) if (hash(sx, sy) > 0.84) rc(sx + 0.35, sy + 0.35, 0.3, 0.3, 0xffffff, hash(sy, sx) > 0.5 ? 1 : 0.7);
+      rc(13, 1, 3, 3, 0x2a6ad0); rc(12.5, 1.5, 4, 2, 0x2a6ad0); rc(13.5, 0.5, 2, 4, 0x2a6ad0);
+      rc(13.2, 1.5, 1.3, 1, 0x3aa860); rc(14.5, 2.5, 1.2, 1.2, 0x3aa860); rc(13.5, 0.5, 1, 0.5, 0xffffff);
+    }
+    // background peak (yayla)
+    if (id === 'yayla') {
+      for (var py = 0; py < 7; py++) rc(9 - py * 1.3, 1 + py, 2 + py * 2.6, 1, P.stone, py < 2 ? 2.2 : (py < 3 ? 1.6 : 0.95));
+    }
+    // terrain heights
+    var hs = hasW ? [5, 5, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2]
+      : [4, 4, 5, 5, 6, 6, 5, 5, 4, 4, 4, 4, 5, 5, 6, 6, 5, 5, 4, 4];
+    if (id === 'tasdevri') hs = [7, 7, 7, 7, 7, 6, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
+    if (space) hs = [3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 4, 4, 3, 3, 3, 3, 3];
+    for (var x = 0; x < C; x++) {
+      var top = R - hs[x];
+      for (var y = top; y < R; y++) {
+        var c = y === top ? P.grass : (y > top + 2 ? P.stone : P.dirt), k = 0.9 + hash(x, y) * 0.2;
+        if (space) c = P.stone, k = (y === top ? 1.15 : 0.85) + hash(x, y) * 0.15;
+        if (hasW && x > 12 && y === top) c = P.sand;
+        rc(x, y, 1, 1, c, k);
+      }
+      if (!space && !(hasW && x > 12)) rc(x, top, 1, 0.3, P.grass, 1.2);
+    }
+    if (hasW) { rc(13, R - 3, 7, 1, w.water, 1); rc(13, R - 3, 7, 0.25, w.water, 1.35); rc(15, R - 2.7, 1.5, 0.2, 0xffffff, 0.95); }
+    var tree = function (x, gy, leaf, trunk, tall) {
+      var t = tall || 2;
+      rc(x + 0.35, gy - t, 0.5, t, trunk);
+      rc(x - 0.5, gy - t - 1.5, 2.2, 1.6, leaf); rc(x, gy - t - 2.3, 1.2, 1, leaf, 1.1); rc(x + 1.2, gy - t - 1.5, 0.5, 1.6, leaf, 0.75);
+    };
+    var pine = function (x, gy, c) {
+      rc(x + 0.35, gy - 1, 0.4, 1, P.log);
+      rc(x - 0.5, gy - 2, 2.1, 1, c); rc(x - 0.2, gy - 3, 1.5, 1, c); rc(x + 0.1, gy - 4, 0.9, 1, c); rc(x + 0.3, gy - 4.6, 0.5, 0.6, c);
+    };
+    var gyAt = function (x) { return R - hs[x]; };
+    if (id === 'ege') {
+      var hx = 8, gy = gyAt(8);
+      rc(hx, gy - 2.5, 3.5, 2.5, 0xf4f4f0); rc(hx + 2.9, gy - 2.5, 0.6, 2.5, 0xc8c8c4);
+      rc(hx - 0.2, gy - 3, 3.9, 0.6, 0x2a6ad0); rc(hx + 1.3, gy - 1.5, 0.9, 1.5, 0x2a6ad0); rc(hx + 0.3, gy - 2, 0.7, 0.6, 0x2a6ad0);
+      tree(3, gyAt(3), P.leaves, P.log, 2);
+    } else if (id === 'kapadokya') {
+      var sp = [[2, 4], [5, 3], [15, 4], [17.5, 3]];
+      for (var s = 0; s < sp.length; s++) {
+        var sx2 = sp[s][0], sh = sp[s][1], b = gyAt(Math.floor(sx2));
+        rc(sx2, b - sh, 1.2, sh, P.sand, 0.95); rc(sx2 + 0.85, b - sh, 0.35, sh, P.sand, 0.75); rc(sx2 - 0.2, b - sh - 0.8, 1.6, 0.8, P.stone, 0.8);
+        rc(sx2 + 0.3, b - sh * 0.5, 0.4, 0.5, 0x3a2a20);
+      }
+      rc(9.5, 1, 3, 2.6, 0xe04040); rc(10, 0.5, 2, 3.6, 0xe04040); rc(10.6, 0.5, 0.8, 3.6, 0xf2c94c);
+      rc(10.6, 4.1, 0.2, 0.8, 0x4a3a2a); rc(11.2, 4.1, 0.2, 0.8, 0x4a3a2a); rc(10.4, 4.9, 1.2, 0.8, 0x8a5a34);
+    } else if (id === 'yayla') {
+      pine(2, gyAt(2), [30, 80, 50]); pine(4.5, gyAt(4), [24, 70, 44]); pine(14, gyAt(14), [30, 80, 50]); pine(16.5, gyAt(16), [24, 70, 44]);
+    } else if (id === 'pembe') {
+      var pk = [244, 168, 200];
+      tree(3, gyAt(3), pk, P.log, 2); tree(9, gyAt(9), [250, 190, 214], P.log, 2); tree(15, gyAt(15), pk, P.log, 3);
+      rc(6, gyAt(6) - 0.3, 0.3, 0.3, pk); rc(12, gyAt(12) - 0.3, 0.3, 0.3, pk);
+    } else if (id === 'tasdevri') {
+      rc(1.5, R - 6.5, 2.5, 2.5, 0x14100c); rc(2, R - 7, 1.5, 0.6, 0x14100c);
+      rc(5, R - 4.6, 1, 0.6, 0xf28a1e); rc(5.2, R - 5.2, 0.6, 0.6, 0xf2d040); rc(4.8, R - 4.15, 1.4, 0.2, 0x6a4424);
+      var mx = 11, mg = gyAt(11);
+      rc(mx, mg - 3.6, 4.2, 2.8, 0x6a4026); rc(mx + 0.6, mg - 4.3, 2.6, 0.8, 0x6a4026); rc(mx + 3.6, mg - 4, 1.8, 2.4, 0x5a3620);
+      rc(mx + 5, mg - 2.4, 0.6, 2.2, 0x5a3620); rc(mx + 4.4, mg - 1.8, 1.4, 0.35, 0xf0ead8); rc(mx + 5.6, mg - 2.3, 0.35, 0.8, 0xf0ead8);
+      rc(mx + 0.2, mg - 1, 0.9, 1, 0x5a3620); rc(mx + 1.6, mg - 1, 0.9, 1, 0x5a3620); rc(mx + 2.9, mg - 1, 0.9, 1, 0x5a3620);
+      rc(mx - 0.3, mg - 3, 0.3, 1.4, 0x5a3620); rc(mx + 4.4, mg - 3.4, 0.4, 0.4, 0x111111);
+      tree(17, gyAt(17), P.leaves, P.log, 2);
+    } else if (space) {
+      var cr = [2, 9, 16];
+      for (var q = 0; q < cr.length; q++) { var t0 = gyAt(cr[q]); rc(cr[q], t0, 2, 0.5, P.stone, 0.55); rc(cr[q] + 0.3, t0 + 0.5, 1.4, 0.3, P.stone, 0.65); }
+      var dg = gyAt(5);
+      rc(4, dg - 1.4, 3.5, 1.4, 0xdfe6ee); rc(4.5, dg - 2, 2.5, 0.7, 0xdfe6ee); rc(5.1, dg - 2.4, 1.3, 0.5, 0xdfe6ee);
+      rc(6.6, dg - 1.4, 0.9, 1.4, 0xa8b0bc); rc(5.3, dg - 1.6, 0.8, 0.5, 0x2ad0d0); rc(5.4, dg - 0.9, 0.8, 0.9, 0x4a5260);
+    } else {
+      tree(3, gyAt(3), P.leaves, P.log, 2); tree(10, gyAt(10), P.leaves, P.log, 2);
+    }
+  }
+
   var CHARS = [
     { n: 'Çiftçi', e: '🧑‍🌾', skin: 0xf0c8a0, shirt: 0x4a8a3c, legs: 0x6a4a2c, hat: 0xe6c860, kind: 'brim' },
     { n: 'Büyücü', e: '🧙', skin: 0xf0c8a0, shirt: 0x6a3ab0, legs: 0x3a2470, hat: 0x4a2a90, kind: 'tall' },
@@ -2174,7 +2406,11 @@
   }
   CHARS.forEach(function (ch, i) {
     var b = document.createElement('button');
-    b.type = 'button'; b.textContent = ch.e; b.title = ch.n; b.setAttribute('aria-label', ch.n);
+    b.type = 'button'; b.title = ch.n; b.setAttribute('aria-label', ch.n);
+    var pc = document.createElement('canvas'); pc.width = 96; pc.height = 96;
+    try { drawPortrait(pc, ch); } catch (e) { klog('Karakter resmi çizilemedi: ' + e.message); }
+    var pn = document.createElement('span'); pn.textContent = ch.n.split(' ')[0];
+    b.appendChild(pc); b.appendChild(pn);
     b.addEventListener('click', function () { setChar(i); if (kid) speak(ch.n + '.', true); });
     charsEl.appendChild(b);
   });
@@ -5102,7 +5338,7 @@
     window.claude.use('db').then(function (d) { klog(d ? 'Kayıt deposu bağlandı' : 'Kayıt deposu yok'); if (d) { db = d; openStore(); } }, function (e) { klog('Kayıt deposu açılamadı: ' + (e && e.message ? e.message : e)); });
   }
   setSave();
-  if (standalone) { var introEl = startEl.querySelector('p'); if (introEl) introEl.textContent = 'Tanıdık bir yer seç, blok kır, blok koy, istediğini inşa et. Yaptıkların bu tarayıcıda saklanır.'; }
+  if (!standalone) document.getElementById('intro').textContent = 'Blok kır, blok koy, şehir kur. Sayfayı aynı anda açan arkadaşınla birlikte oynarsın.';
   resize();
   requestAnimationFrame(frame);
 })();
