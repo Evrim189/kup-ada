@@ -2284,6 +2284,7 @@
     if (put >= NOTE0 && put < NOTE0 + 8) { tone(put - NOTE0); jobEvent('notes', 0); }
     if (put >= MY0 && put < MY0 + MYN) jobEvent('myb', 0);
     if (GROWS[put]) planted(put);
+    nbCheckT = 0;
     kidEvent('place', put);
     if (put === CAVEART) bump('art', 1);
     armSwing('');
@@ -3424,17 +3425,18 @@
   // ---------- Progress: quests, levels, discovery journal ----------
   // Kept per player in this browser. Every first meeting (a block, an animal, a place) opens a journal
   // entry with a real-world fact; quests give a next thing to do; both give XP towards a level.
-  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, harvest: 0, planted: 0, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {} };
+  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, harvest: 0, planted: 0, hearts: 0, wishes: {}, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {} };
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
         ['a', 'n', 'v', 'x', 'z', 'b', 'xp'].forEach(function (k) { if (typeof j[k] === 'number' && isFinite(j[k])) o[k] = j[k]; });
         return o;
       });
+      if (keptProg.wishes && typeof keptProg.wishes === 'object') { var wn = 0; for (var wk in keptProg.wishes) { var wv = keptProg.wishes[wk]; if (wn++ < 400 && Array.isArray(wv) && wv.length === 3 && wv.every(function (q) { return Number.isInteger(q) && q >= -1 && q < 1e6; })) prog.wishes[wk.slice(0, 60)] = wv; } }
       if (typeof keptProg.kidProj === 'string') prog.kidProj = keptProg.kidProj.slice(0, 8);
       ['worlds', 'ores', 'seen', 'done', 'kidMade', 'marks'].forEach(function (k) {
         if (keptProg[k] && typeof keptProg[k] === 'object') for (var key in keptProg[k]) if (keptProg[k][key]) prog[k][key] = 1;
@@ -3546,6 +3548,7 @@
     { id: 'q22', name: 'Can dostu', text: 'Bir hayvanı besle, dostun olsun', need: 1, xp: 40, val: function () { return prog.pets; } },
     { id: 'q24', name: 'Ressam', text: 'Kendi bloğunu boya (🎨)', need: 1, xp: 40, val: function () { return prog.painted; } },
     { id: 'q25', name: 'Tasarımcı', text: 'Kendi yaptığın bir yapıyı kopyala (📋)', need: 1, xp: 60, val: function () { return prog.copies; } },
+    { id: 'q28', name: 'İyi komşu', text: 'Komşuların 5 dileğini yerine getir', need: 5, xp: 80, val: function () { return prog.hearts; } },
     { id: 'q27', name: 'Bahçıvan', text: 'Bahçenden 10 ürün topla (başak ya da çilek)', need: 10, xp: 60, val: function () { return prog.harvest; } },
     { id: 'q26', name: 'Define bulucu', text: 'Gizli yerlerde 3 hazine sandığı aç', need: 3, xp: 80, val: function () { return prog.chests; } },
     { id: 'q23', name: 'Binici', text: 'Bir hayvanın sırtında 300 blok git', need: 300, xp: 60, val: function () { return Math.floor(prog.rode); } }
@@ -6270,6 +6273,7 @@
     guard('friends', function () { friendTick(dt); });
     guard('weather', function () { weatherTick(dt); });
     guard('garden', function () { gardenTick(dt); });
+    guard('neighbours', function () { nbTick(dt); });
     guard('mine', function () { mineTick(dt); });
     guard('music', function () { musicTick(dt); });
     guard('tutor', function () { tutorCheck(); });
@@ -6891,11 +6895,13 @@
       var d = Math.hypot(c.x - player.x, c.z - player.z);
       if (d < Math.min(reach, best ? bd : reach) && Math.abs(c.y - player.y) < (c.type === 15 ? 9 : 3)) { bd = d; best = { c: c, type: c.type }; }
     }
+    if (!best && !riding) { var nb = nbNear(3.2); if (nb) best = { nb: nb }; }
     return best;
   }
   function friendLabel(t) {
     if (riding) return 'İn';
     if (!t) return '';
+    if (t.nb) return 'Konuş';
     if (t.pet) return RIDE[t.type] ? 'Bin' : 'Sev';
     return PETTABLE[t.type] ? 'Besle' : 'Bin';
   }
@@ -6923,7 +6929,8 @@
     if (!playing || bagOn) return;
     if (riding) { dismount(); return; }
     var t = friendNear();
-    if (!t) { flashName('Yakında hayvan yok: bir hayvanın yanına git'); return; }
+    if (!t) { flashName('Yakında kimse yok: bir hayvanın ya da komşunun yanına git'); return; }
+    if (t.nb) { nbTalk(t.nb); return; }
     if (t.pet) {
       if (RIDE[t.type]) { mountUp(t.type, true); return; }
       hearts(pet.x, pet.y + 1, pet.z); pet.hop = 0.5;
@@ -7012,6 +7019,181 @@
     document.body.classList.toggle('friend', !!label);
     friendBtn.textContent = label || 'Besle';
     friendHint.textContent = label ? 'V · ' + label : '';
+  }
+
+  // ---------- Neighbours: someone lives in each house and has a wish ----------
+  // Like pets they are local to each player. Who lives where, and what they look like, comes from the house's lot.
+  var NB_NAMES = ['Elif', 'Can', 'Zeynep', 'Mert', 'Defne', 'Emre', 'Ada', 'Kerem', 'Nil', 'Deniz', 'Ece', 'Aras', 'Selin', 'Bora', 'İpek', 'Tuna'];
+  var NB_SHIRT = [0xe8443c, 0xf2913c, 0xf2c94c, 0x7ac850, 0x46b4c8, 0x4678dc, 0x825ad2, 0xf08aa8], NB_HAIR = [0x3a2a1c, 0x6a4424, 0xc89a3c, 0x1c1c22, 0x9a4a2a], NB_SKIN = [0xf2cfa8, 0xd9a878, 0xa9744a];
+  function range8(a) { var o = []; for (var i = 0; i < 8; i++) o.push(a + i); return o; }
+  // put: the player places n of these blocks near the house. give: hands over food (adventure only).
+  var WISHES = [
+    { ids: [FLOWER], n: 3, icon: '🌼', ask: 'Evimin önüne üç papatya diker misin?' },
+    { ids: [POPPY], n: 3, icon: '🌺', ask: 'Kapımın önü gelincikle çok güzel olur. Üç gelincik diker misin?' },
+    { ids: [SAPLING], n: 1, icon: '🌳', ask: 'Evimin yanında bir ağaç olsun istiyorum. Bir fidan diker misin?', soil: true },
+    { ids: [SEED, SPROUT, CROP], n: 3, icon: '🌱', ask: 'Küçük bir tarlam olsun. Üç tohum eker misin?', soil: true },
+    { ids: [BUSH, BERRY], n: 1, icon: '🍓', ask: 'Çileği çok severim. Bir çilek fidesi diker misin?', soil: true },
+    { ids: range8(NOTE0), n: 4, icon: '🎵', ask: 'Müzik dinlemek istiyorum. Dört nota bloğu koyar mısın?' },
+    { ids: range8(MY0), n: 3, icon: '🎨', ask: 'Senin boyadığın bloklardan üç tane koyar mısın?' },
+    { ids: [PLANKS], n: 4, icon: '🪵', ask: 'Oturacak bir bank istiyorum. Dört tahta koyar mısın?' },
+    { ids: [HAY], n: 2, icon: '🌾', ask: 'Hayvanlar için iki saman balyası koyar mısın?' },
+    { ids: [TRAMP], n: 1, icon: '🤸', ask: 'Zıplamak istiyorum! Bir zıpzıp koyar mısın?' },
+    { ids: [LAMP, NEON], n: 1, icon: '🏮', ask: 'Geceleri karanlık oluyor. Bir ışık koyar mısın?', rich: true },
+    { give: 'fruit', n: 2, icon: '🍎', ask: 'Karnım acıktı. İki meyve getirir misin?' },
+    { give: 'bread', n: 1, icon: '🍞', ask: 'Taze ekmek özledim. Bir ekmek getirir misin?' },
+    { give: 'egg', n: 1, icon: '🥚', ask: 'Kek yapacağım. Bir yumurta getirir misin?' }
+  ];
+  var nbs = [], nbScanT = 0, nbCheckT = 0, nbWorld = '', nbSaid = 0, nbTried = {};
+  function nbKey(lx, lz) { return world.id + ':' + seed + ':' + lx + '_' + lz; }
+  function wishFits(w) {
+    if (w.give) return mode === 'gather' && !kid;
+    if (w.soil && world.id === 'uzay') return false;
+    if (w.rich && mode === 'gather' && tools.pick < 3) return false;
+    return true;
+  }
+  // how many of the wished blocks the player has put near the house
+  function nbCount(nb, w) {
+    var n = 0, x, y, z, y0 = Math.max(1, nb.base - 4), y1 = Math.min(H - 1, nb.base + 12);
+    for (z = nb.cz - 8; z <= nb.cz + 8; z++) for (x = nb.cx - 8; x <= nb.cx + 8; x++) {
+      if (!loadedAt(x, z)) continue;
+      for (y = y0; y <= y1; y++) { var b = blocks[idx(x, y, z)]; if (b !== AIR && w.ids.indexOf(b) >= 0 && edits.get(keyOf(x, y, z)) === b) n++; }
+    }
+    return n;
+  }
+  function nbWish(nb) {
+    var st = prog.wishes[nb.key] || (prog.wishes[nb.key] = [0, 0, -1]), w = WISHES[st[2]];
+    if (!w || !wishFits(w)) {
+      var fit = []; WISHES.forEach(function (q, qi) { if (wishFits(q) && qi !== st[2]) fit.push(qi); });
+      if (st[0] === 0) fit = fit.filter(function (qi) { return qi < 2; }); // the first wish is an easy one: flowers
+      st[2] = fit[Math.floor(gh(nb.lx * 7 + st[0] * 5, nb.lz * 13 + st[0] * 3, 91 + nb.name.length) * fit.length) % fit.length];
+      w = WISHES[st[2]];
+      st[1] = w.give ? 0 : nbCount(nb, w); // what already stands there does not count
+      keepProg();
+    }
+    return w;
+  }
+  function nbProgress(nb) { var w = nbWish(nb), st = prog.wishes[nb.key]; return w.give ? Math.min(w.n, items[w.give]) : Math.max(0, Math.min(w.n, nbCount(nb, w) - st[1])); }
+  function nbDraw(nb) {
+    var w = nbWish(nb), text = nb.joy > 0 ? '💛' : w.icon + ' ' + nbProgress(nb) + '/' + w.n, st = prog.wishes[nb.key], sig = text + '|' + st[0];
+    if (sig === nb.sig) return;
+    nb.sig = sig;
+    var g = nb.canvas.getContext('2d');
+    g.clearRect(0, 0, 160, 64);
+    g.fillStyle = 'rgba(16, 30, 34, 0.82)'; g.fillRect(0, 0, 160, 64);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffe9a8'; g.font = 'bold 20px Arial, sans-serif'; g.fillText(nb.name + (st[0] ? ' ♥' + st[0] : ''), 80, 17);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Arial, sans-serif';
+    if (nb.joy > 0 || w.give) g.fillText(text, 80, 45);
+    else { // the wished block itself, as it looks in the hotbar
+      g.imageSmoothingEnabled = false; g.drawImage(atlas, BLOCKS[w.ids[0]].tiles[1] * TILE, 0, TILE, TILE, 34, 31, 28, 28);
+      g.fillText(nbProgress(nb) + '/' + w.n, 98, 46);
+    }
+    nb.tag.material.map.needsUpdate = true;
+  }
+  function makeNeighbour(lot, lx, lz, x, y, z) {
+    var hv = Math.floor(gh(lx, lz, 81 + world.id.length * 7 + world.id.charCodeAt(0)) * 4096), g = new THREE.Group(), space = world.id === 'uzay';
+    var shirt = space ? 0xf2f2f6 : NB_SHIRT[hv % 8], hair = NB_HAIR[(hv >> 3) % 5], skin = NB_SKIN[(hv >> 6) % 3], legs = space ? 0xd8d8e0 : [0x3d4a6a, 0x5a4a3a, 0x2f5a4a][(hv >> 8) % 3];
+    function add(par, w, h, d, color, px, py, pz) { var b = part(w, h, d, color); b.position.set(px, py, pz); par.add(b); return b; }
+    add(g, 0.2, 0.62, 0.22, legs, -0.12, 0.31, 0); add(g, 0.2, 0.62, 0.22, legs, 0.12, 0.31, 0);
+    add(g, 0.5, 0.62, 0.28, shirt, 0, 0.93, 0);
+    add(g, 0.42, 0.42, 0.42, skin, 0, 1.45, 0);
+    if (space) { var visor = add(g, 0.5, 0.5, 0.5, 0xbfe8ff, 0, 1.45, 0); visor.material.transparent = true; visor.material.opacity = 0.35; }
+    else { add(g, 0.46, 0.14, 0.46, hair, 0, 1.7, 0); if ((hv >> 10) % 2) add(g, 0.46, 0.3, 0.1, hair, 0, 1.5, 0.2); }
+    add(g, 0.07, 0.07, 0.03, 0x1c1c22, -0.1, 1.48, -0.215); add(g, 0.07, 0.07, 0.03, 0x1c1c22, 0.1, 1.48, -0.215);
+    add(g, 0.16, 0.04, 0.03, 0xb8504a, 0, 1.35, -0.215);
+    var armL = new THREE.Group(), armR = new THREE.Group();
+    armL.position.set(-0.34, 1.2, 0); armR.position.set(0.34, 1.2, 0); g.add(armL); g.add(armR);
+    add(armL, 0.16, 0.58, 0.18, shirt, 0, -0.25, 0); add(armR, 0.16, 0.58, 0.18, shirt, 0, -0.25, 0);
+    g.position.set(x, y, z); scene.add(g);
+    var canvasT = document.createElement('canvas'); canvasT.width = 160; canvasT.height = 64;
+    var tex = new THREE.CanvasTexture(canvasT);
+    var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    tag.scale.set(1.9, 0.76, 1); scene.add(tag);
+    return { key: nbKey(lx, lz), lx: lx, lz: lz, name: NB_NAMES[hv % NB_NAMES.length], x: x, y: y, z: z, cx: lot.x + Math.floor(lot.w / 2), cz: lot.z + Math.floor(lot.d / 2), base: lot.base,
+      mesh: g, armR: armR, tag: tag, canvas: canvasT, sig: '', joy: 0, yaw: 0, greeted: false };
+  }
+  // a free spot just outside one of the four walls
+  function nbSpot(lot) {
+    var cx = lot.x + Math.floor(lot.w / 2), cz = lot.z + Math.floor(lot.d / 2);
+    var c = [[cx, lot.z + lot.d + 1], [cx, lot.z - 2], [lot.x + lot.w + 1, cz], [lot.x - 2, cz]];
+    for (var i = 0; i < 4; i++) {
+      if (!loadedAt(c[i][0], c[i][1])) return null;
+      var y = groundAt(c[i][0] + 0.5, c[i][1] + 0.5, lot.base + 5);
+      if (y !== null && Math.abs(y - 1 - lot.base) <= 4 && !(wetAt(c[i][0], c[i][1]) && y <= waterY)) return { x: c[i][0] + 0.5, y: y, z: c[i][1] + 0.5 };
+    }
+    return false;
+  }
+  function nbDrop(i) { dropMesh(nbs[i].mesh); dropMesh(nbs[i].tag); nbs.splice(i, 1); }
+  function nbNear(reach) {
+    var best = null, bd = reach;
+    for (var i = 0; i < nbs.length; i++) { var d = Math.hypot(nbs[i].x - player.x, nbs[i].z - player.z); if (d < bd && Math.abs(nbs[i].y - player.y) < 3.5) { bd = d; best = nbs[i]; } }
+    return best;
+  }
+  function nbAsk(nb) { var w = nbWish(nb); return nb.name + ': ' + w.ask + ' ' + w.icon + ' ' + nbProgress(nb) + '/' + w.n; }
+  function nbTalk(nb) {
+    var w = nbWish(nb);
+    if (w.give && items[w.give] >= w.n) { items[w.give] -= w.n; keepBag(); renderBag(); nbDone(nb); return; }
+    if (!w.give && nbProgress(nb) >= w.n) { nbDone(nb); return; }
+    hearts(nb.x, nb.y + 2, nb.z);
+    if (kid) speak(nb.name + ' diyor ki: ' + w.ask, true);
+    else say('💬 ' + nbAsk(nb) + (w.give ? ' (Çantanda olunca yanıma gel, Konuş\'a bas.)' : ' (Evimin yakınına koyman yeter.)'));
+  }
+  var NB_GIFTS = [[SEED, 3, '3 Tohum'], [LADDER, 4, '4 Merdiven'], [SAPLING, 1, '1 Fidan'], [TRAMP, 1, '1 Zıpzıp'], [BUSH, 1, '1 Çilek fidesi'], [CONFETTI, 1, '1 Konfeti kutusu']];
+  function nbDone(nb) {
+    var st = prog.wishes[nb.key], gift = '';
+    st[0]++; st[1] = 0; st[2] = -1 - 0; // the next wish is chosen when it is asked for
+    prog.wishes[nb.key] = [st[0], 0, -1];
+    prog.hearts++;
+    nb.joy = 4; nb.sig = '';
+    confettiPop(Math.floor(nb.x), Math.floor(nb.y) + 1, Math.floor(nb.z), 10);
+    hearts(nb.x, nb.y + 2, nb.z);
+    if (mode === 'gather' && !kid) { var gf = NB_GIFTS[(st[0] + nb.lx + nb.lz * 3 + 600) % NB_GIFTS.length]; inv[gf[0]] += gf[1]; gift = ' Hediyem: ' + gf[2] + '.'; keepBag(); renderBag(); }
+    if (kid) speak(nb.name + ' çok sevindi. Teşekkür ederim, diyor.', true);
+    else say('💛 ' + nb.name + ': Teşekkür ederim!' + gift + ' (+15 XP) · Toplam ' + prog.hearts + ' dilek.');
+    addXp(15); jobEvent('wish', 0); keepProg(); checkQuests();
+  }
+  function nbTick(dt) {
+    var wid = world.id + ':' + seed, i, nb;
+    if (wid !== nbWorld) { nbWorld = wid; while (nbs.length) nbDrop(0); nbTried = {}; nbScanT = 0; }
+    if (!playing) return;
+    nbScanT -= dt;
+    if (nbScanT <= 0) {
+      nbScanT = 1;
+      for (i = nbs.length - 1; i >= 0; i--) if (Math.hypot(nbs[i].x - player.x, nbs[i].z - player.z) > 76) nbDrop(i);
+      var plx = Math.floor(player.x / gen.LOT), plz = Math.floor(player.z / gen.LOT);
+      for (var lz = plz - 3; lz <= plz + 3 && nbs.length < 14; lz++) for (var lx = plx - 3; lx <= plx + 3 && nbs.length < 14; lx++) {
+        var lot = gen.house(lx, lz), key = nbKey(lx, lz);
+        if (!lot || nbTried[key] > 3) continue;
+        if (Math.hypot(lot.x + lot.w / 2 - player.x, lot.z + lot.d / 2 - player.z) > 58) continue;
+        var have = false; for (i = 0; i < nbs.length; i++) if (nbs[i].key === key) have = true;
+        if (have) continue;
+        var spot = nbSpot(lot);
+        if (spot === null) continue; // ground not made yet
+        if (spot === false) { nbTried[key] = (nbTried[key] || 0) + 1; continue; }
+        nbs.push(makeNeighbour(lot, lx, lz, spot.x, spot.y, spot.z));
+      }
+    }
+    nbCheckT -= dt;
+    var check = nbCheckT <= 0; if (check) nbCheckT = 1.5;
+    var now = performance.now();
+    for (i = 0; i < nbs.length; i++) {
+      nb = nbs[i];
+      var dx = player.x - nb.x, dz = player.z - nb.z, d = Math.hypot(dx, dz), m = nb.mesh;
+      if (d < 12) { var want = Math.atan2(-dx, -dz), dy = want - nb.yaw; nb.yaw += Math.atan2(Math.sin(dy), Math.cos(dy)) * Math.min(1, dt * 5); }
+      m.rotation.y = nb.yaw;
+      if (nb.joy > 0) nb.joy -= dt;
+      m.position.y = nb.y + (nb.joy > 0 ? Math.abs(Math.sin(nb.joy * 6)) * 0.45 : 0);
+      nb.armR.rotation.z = d < 7 || nb.joy > 0 ? 2.5 + Math.sin(now / 130) * 0.4 : 0;
+      nb.tag.position.set(nb.x, m.position.y + 2.35, nb.z);
+      nb.tag.visible = d < 26;
+      if (check && d < 30 && loadedAt(nb.cx, nb.cz)) {
+        var g = groundAt(nb.x, nb.z, nb.y + 2); if (g !== null && Math.abs(g - nb.y) <= 3) nb.y = g; // the ground under them was dug or built up
+        var w = nbWish(nb);
+        if (nb.joy <= 0 && !w.give && nbProgress(nb) >= w.n) nbDone(nb);
+        nbDraw(nb);
+      }
+      if (kid && d < 4 && !nb.greeted && now - nbSaid > 15000 && nb.joy <= 0) { nb.greeted = true; nbSaid = now; speak(nb.name + ' diyor ki: ' + nbWish(nb).ask); }
+    }
   }
 
   // ---------- Paint your own block ----------
@@ -7333,6 +7515,7 @@
       var ox = Math.cos(player.yaw) * 0.022, oz = -Math.sin(player.yaw) * 0.022; // half a strip, along the camera's right
       for (var q = 0, w = 0; q < WX_N * 3; q += 3, w += 18) {
         var rx = wxPos[q], ry = wxPos[q + 1], rz = wxPos[q + 2], rh = 0.8;
+        if (rx * rx + rz * rz < 9) { var push = 3 / Math.max(0.2, Math.sqrt(rx * rx + rz * rz)); rx *= push; rz *= push; } // none right in front of the eyes
         wxLinePos[w] = rx - ox; wxLinePos[w + 1] = ry; wxLinePos[w + 2] = rz - oz;
         wxLinePos[w + 3] = rx + ox; wxLinePos[w + 4] = ry; wxLinePos[w + 5] = rz + oz;
         wxLinePos[w + 6] = rx + ox; wxLinePos[w + 7] = ry + rh; wxLinePos[w + 8] = rz + oz;
@@ -7387,7 +7570,7 @@
   }
 
   // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
-  var JOB_ICON = { grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
+  var JOB_ICON = { wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
   var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
   var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
   var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
@@ -7450,11 +7633,13 @@
         if (tools.sword >= 1) opts.push('kill');
       } else if (!(prog.board[2] && prog.board[2].t === 'place')) opts.push('place');
       if (!pet) opts.push('pet');
+      if (nbs.length) opts.push('wish');
       if (landRide()) opts.push('ride');
       var pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : 'place';
       if (pick === 'brk') j = { t: 'brk', a: ids[Math.floor(Math.random() * ids.length)], n: Math.min(20, 5 + lv * 2) };
       else if (pick === 'craft') j = { t: 'craft', a: crafts[Math.floor(Math.random() * crafts.length)], n: 1 };
       else if (pick === 'pet') j = { t: 'pet', n: 1 };
+      else if (pick === 'wish') j = { t: 'wish', n: 1 };
       else if (pick === 'ride') j = { t: 'ride', n: 60 + lv * 15 };
       else if (pick === 'kill') j = { t: 'kill', n: 2 + Math.floor(lv / 3), b: prog.kills };
       else j = { t: 'place', n: Math.min(60, 20 + lv * 8) };
@@ -7491,6 +7676,7 @@
     }
     if (j.t === 'walk') return 'Yürü, gez ' + left;
     if (j.t === 'pet') return 'Bir hayvanı besle, dost ol';
+    if (j.t === 'wish') return 'Bir komşunun dileğini yerine getir (evinin önünde bekliyor)';
     if (j.t === 'myb') return 'Kendi boyadığın bloktan koy ' + left;
     if (j.t === 'grow') return 'Tohum ya da çilek ek, büyüyünce topla ' + left;
     if (j.t === 'notes') return 'Nota bloklarına bas, müzik çal ' + left;
