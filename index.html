@@ -2209,6 +2209,7 @@
   function setBlock(x, y, z, id) {
     if (!loadedAt(x, z)) return; // kept in edits by the caller; put in place when that ground is made
     blocks[idx(x, y, z)] = id;
+    if (editDirty) { dirtyChunks(x, z, editDirty); return; } // many at once: drawn together at the end
     var set = {};
     dirtyChunks(x, z, set);
     rebuildDirty(set);
@@ -3169,12 +3170,13 @@
     queueSave(i, id);
   }
   // many blocks in one go (bucket, undo): one sound, a few messages instead of hundreds
-  var editBatch = null;
+  var editBatch = null, editDirty = null;
   function editMany(fn) {
     if (editBatch) { fn(); return; }
-    editBatch = [];
+    editBatch = []; editDirty = {};
     try { fn(); } finally {
-      var all = editBatch; editBatch = null;
+      var all = editBatch, dirty = editDirty; editBatch = null; editDirty = null;
+      rebuildDirty(dirty);
       for (var i = 0; i < all.length; i += 60) sendCells(all.slice(i, i + 60));
       if (all.length) blip('place');
     }
