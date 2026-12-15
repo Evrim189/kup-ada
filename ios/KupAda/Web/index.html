@@ -341,6 +341,7 @@
   #book .bk-foot p { flex: 1; margin: 0; font: 600 13px var(--font-body); line-height: 1.35; }
   #book button.act { padding: 9px 14px; border-radius: 10px; border: 2px solid #0a1417; background: #f2c94c; color: #1a1a1a; font: 800 15px var(--font-display); cursor: pointer; }
   #book button.x { background: #24424a; color: #fff; }
+  body.kid #book .bk-card .ic { font-size: 34px; }
   body.kid #book .bk-card .nm, body.kid #book .bk-card .pr, body.kid #book .bk-foot p { display: none; }
   @media (orientation: landscape) and (max-height: 500px) { #book .bk-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; } #book .bk-card .ic { font-size: 22px; } #book .bk-card { padding: 4px 2px; font-size: 11px; } #book .bk-panel { width: min(780px, 100%); padding: 8px; gap: 6px; } }
   #pages { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.72); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); -webkit-user-select: none; user-select: none; }
@@ -1506,12 +1507,13 @@
           var hs = [baseH(x, z), baseH(x - 4, z - 4), baseH(x + 4, z - 4), baseH(x - 4, z + 4), baseH(x + 4, z + 4)];
           var mn = Math.min.apply(null, hs), mx = Math.max.apply(null, hs);
           var far = Math.abs(x - ORG) > 40 || Math.abs(z - ORG) > 40;
-          if (far && mx - mn <= 6 && mx <= 33 && !(P.water !== null && mn <= SEA + 1) && !(B && inHouse(x, z, 8))) out = { x: x, z: z, base: mx, type: type };
+          if (far && mx - mn <= 6 && mx <= 33 && !(P.water !== null && mn <= SEA + 1) && !(B && inHouse(x, z, 8))) out = { x: x, z: z, base: mx, type: type + (hsh(gx, gz, 47) < 0.5 ? 3 : 0) };
         }
       }
       marks[k] = out;
       return out;
     }
+    function dy0(v) { return v * v * 1.15; }
     function drawMark(m) {
       var x = m.x, z = m.z, b = m.base, y, dx, dz, k;
       if (m.type === 0) {
@@ -1537,6 +1539,36 @@
         for (y = b; y <= b + 7; y++) put(x + 1, y, z - 1, LADDER);               // the way up, through the floor
         put(x - 1, b + 8, z + 1, CHEST);
         put(x - 1, b + 3, z - 2, GLASS); put(x + 2, b + 4, z, GLASS);
+      } else if (m.type === 3) { // a giant mushroom: a ladder up the stem, the chest on the cap
+        for (dz = -1; dz <= 1; dz++) for (dx = -1; dx <= 1; dx++) for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP);
+        for (y = b; y <= b + 5; y++) { put(x, y, z, WHITE); put(x, y, z + 1, LADDER); }
+        for (dz = -3; dz <= 3; dz++) for (dx = -3; dx <= 3; dx++) {
+          var md = dx * dx + dz * dz, spot = hsh(x + dx, z + dz, 44) < 0.22;
+          for (y = b; y <= b + 8; y++) if (!(dx === 0 && (dz === 0 || dz === 1)) && y < b + 6) put(x + dx, y, z + dz, y < b ? MARK_STEP : AIR);
+          if (md <= 10 && !(dx === 0 && dz === 1)) put(x + dx, b + 6, z + dz, spot ? WHITE : REDWOOL);
+          if (md <= 4) put(x + dx, b + 7, z + dz, spot ? WHITE : REDWOOL);
+        }
+        put(x, b + 6, z + 1, LADDER); put(x, b + 7, z + 1, LADDER);
+        put(x, b + 8, z, CHEST);
+      } else if (m.type === 4) { // a balloon tied to the ground: a ladder to the basket, the chest inside
+        for (dz = -1; dz <= 1; dz++) for (dx = -1; dx <= 1; dx++) { for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP); for (y = b; y < b + 6; y++) put(x + dx, y, z + dz, AIR); }
+        for (y = b; y <= b + 6; y++) put(x, y, z + 1, LADDER);
+        for (dz = -1; dz <= 1; dz++) for (dx = -1; dx <= 1; dx++) {
+          if (!(dx === 0 && dz === 1)) put(x + dx, b + 6, z + dz, PLANKS);
+          if (dx !== 0 || dz !== 0) { if (Math.abs(dx) + Math.abs(dz) === 2) { put(x + dx, b + 7, z + dz, PLANKS); put(x + dx, b + 8, z + dz, PLANKS); } }
+        }
+        put(x, b + 7, z, CHEST);
+        for (y = -3; y <= 3; y++) for (dz = -3; dz <= 3; dz++) for (dx = -3; dx <= 3; dx++) {
+          if (dx * dx + dy0(y) + dz * dz <= 10.5) put(x + dx, b + 12 + y, z + dz, (dx + 9) % 2 ? REDWOOL : YELLOW);
+        }
+      } else if (m.type === 5) { // an old stone gate with flowers around it
+        for (dz = -1; dz <= 1; dz++) for (dx = -4; dx <= 4; dx++) { for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP); for (y = b; y < b + 7; y++) put(x + dx, y, z + dz, AIR); }
+        for (y = b; y <= b + 5; y++) for (dz = -1; dz <= 0; dz++) { put(x - 3, y, z + dz, hsh(x - 3 + y, z + dz, 45) < 0.3 && !moon ? MOSS : MARK_WALL); put(x + 3, y, z + dz, hsh(x + 3 + y, z + dz, 45) < 0.3 && !moon ? MOSS : MARK_WALL); }
+        for (dx = -4; dx <= 4; dx++) for (dz = -1; dz <= 0; dz++) put(x + dx, b + 6, z + dz, MARK_WALL);
+        for (dx = -2; dx <= 2; dx += 4) put(x + dx, b + 5, z, MARK_WALL);
+        put(x, b + 7, z, LAMP);
+        if (!moon) for (dx = -2; dx <= 2; dx++) if (dx !== 0) { put(x + dx, b, z + 1, dx % 2 ? FLOWER : POPPY); }
+        put(x, b, z - 1, CHEST);
       } else {
         for (k = 0; k < 4; k++) for (dz = -4 + k; dz <= 4 - k; dz++) for (dx = -4 + k; dx <= 4 - k; dx++) {
           if (k === 0) for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP);
@@ -7132,7 +7164,12 @@
     { give: 'egg', n: 1, icon: '🥚', ask: 'Kek yapacağım. Bir yumurta getirir misin?', hen: true },
     // new wishes go at the end: saved games keep a wish by its place in this list
     { ids: [FIREWORK], n: 1, icon: '🎆', ask: 'Bu akşam şenlik var! Bir havai fişek koyar mısın?', rich: true },
-    { ids: [DOOR, DOOR_OPEN], n: 1, icon: '🚪', ask: 'Bahçeme bir kapı koyar mısın?' }
+    { ids: [DOOR, DOOR_OPEN], n: 1, icon: '🚪', ask: 'Bahçeme bir kapı koyar mısın?' },
+    { ids: [LADDER], n: 3, icon: '🪜', ask: 'Çatıya çıkmak istiyorum. Üç merdiven koyar mısın?' },
+    { ids: [GLASS], n: 2, icon: '🪟', ask: 'Bahçeme cam bir sera başlat. İki cam koyar mısın?' },
+    { ids: [BED], n: 1, icon: '🛏️', ask: 'Misafirim gelecek. Bir yatak koyar mısın?', rich: true },
+    { ids: [REDWOOL, YELLOW, WOOL], n: 3, icon: '🎪', ask: 'Bayram için süs istiyorum. Üç renkli kumaş koyar mısın?', rich: true },
+    { ids: [CONFETTI], n: 1, icon: '🎉', ask: 'Bugün doğum günüm! Bir konfeti kutusu koyar mısın?', rich: true }
   ];
   var nbs = [], nbScanT = 0, nbCheckT = 0, nbWorld = '', nbSaid = 0, nbTried = {};
   function nbKey(lx, lz) { return world.id + ':' + seed + ':' + lx + '_' + lz; }
@@ -7206,7 +7243,7 @@
     var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     tag.scale.set(1.9, 0.76, 1); scene.add(tag);
     return { key: nbKey(lx, lz), lx: lx, lz: lz, name: NB_NAMES[hv % NB_NAMES.length], x: x, y: y, z: z, cx: lot.x + Math.floor(lot.w / 2), cz: lot.z + Math.floor(lot.d / 2), base: lot.base,
-      mesh: g, armR: armR, tag: tag, canvas: canvasT, sig: '', joy: 0, yaw: 0, greeted: false, swaps: 0, skip: -1, talkT: -1e9 };
+      mesh: g, armR: armR, tag: tag, canvas: canvasT, sig: '', joy: 0, yaw: 0, greeted: false, swaps: 0, skip: -1, talkT: -1e9, cheer: 0 };
   }
   // a free spot just outside one of the four walls
   function nbSpot(lot) {
@@ -7290,8 +7327,9 @@
       if (d < 12) { var want = Math.atan2(-dx, -dz), dy = want - nb.yaw; nb.yaw += Math.atan2(Math.sin(dy), Math.cos(dy)) * Math.min(1, dt * 5); }
       m.rotation.y = nb.yaw;
       if (nb.joy > 0) nb.joy -= dt;
-      m.position.y = nb.y + (nb.joy > 0 ? Math.abs(Math.sin(nb.joy * 6)) * 0.45 : 0);
-      nb.armR.rotation.z = d < 7 || nb.joy > 0 ? 2.5 + Math.sin(now / 130) * 0.4 : 0;
+      if (nb.cheer > 0) nb.cheer -= dt;
+      m.position.y = nb.y + (nb.joy > 0 ? Math.abs(Math.sin(nb.joy * 6)) * 0.45 : nb.cheer > 0 ? Math.abs(Math.sin(nb.cheer * 7)) * 0.3 : 0);
+      nb.armR.rotation.z = d < 7 || nb.joy > 0 || nb.cheer > 0 ? 2.5 + Math.sin(now / 130) * 0.4 : 0;
       nb.tag.position.set(nb.x, m.position.y + 2.35, nb.z);
       nb.tag.visible = d < 26;
       if (check && d < 30 && loadedAt(nb.cx, nb.cz)) {
@@ -7332,6 +7370,7 @@
     burst(x + 0.5, y + 1.1, z + 0.5, 0xffe9a8, 10, 1.2, 0.7, -16); // the trail goes up
     for (var i = 0; i < 2; i++) rockets.push({ t: 0.55 + i * 0.28, x: x + 0.5 + (Math.random() - 0.5) * 5, y: y + 12 + Math.random() * 6, z: z + 0.5 + (Math.random() - 0.5) * 5, c: cols[Math.floor(Math.random() * cols.length)] });
     tone(Math.floor(Math.random() * 8));
+    for (var ni = 0; ni < nbs.length; ni++) if (Math.hypot(nbs[ni].x - x, nbs[ni].z - z) < 22 && nbs[ni].cheer <= 0) nbs[ni].cheer = 1.6;
     prog.rockets++; jobEvent('fw', 0);
     if (prog.rockets % 5 === 0) { keepProg(); checkQuests(); }
   }
@@ -8074,11 +8113,11 @@
       var dx = j.x + 0.5 - player.x, dz = j.z + 0.5 - player.z, dist = Math.round(Math.hypot(dx, dz));
       var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
       var a = Math.atan2(cos * dx - sin * dz, -sin * dx - cos * dz); // 0 is straight ahead, to the right is positive
-      return ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' · ' + (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : j.t === 'mark' ? ['Taş çemberi bul', 'Eski kuleyi bul', 'Piramidi bul'][j.a] || 'Gizli yeri bul' : 'Tepeye çık');
+      return ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' · ' + (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : j.t === 'mark' ? ['Taş çemberi bul', 'Eski kuleyi bul', 'Piramidi bul', 'Dev mantarı bul', 'Balonu bul', 'Taş kapıyı bul'][j.a] || 'Gizli yeri bul' : 'Tepeye çık');
     }
     if (j.t === 'walk') return 'Yürü, gez ' + left;
     if (j.t === 'pet') return 'Bir hayvanı besle, dost ol';
-    if (j.t === 'wish') return 'Bir komşunun dileğini yerine getir (evinin önünde bekliyor)';
+    if (j.t === 'wish') return touchMode ? 'Komşuyla konuş, dileğini yap' : 'Bir komşunun dileğini yerine getir (evinin önünde bekliyor)';
     if (j.t === 'myb') return 'Kendi boyadığın bloktan koy ' + left;
     if (j.t === 'way') return (touchMode ? 'Haritayı aç (🗺️ düğmesi)' : 'Haritayı aç (Y)') + ', bir yere dokun, bayrağa git';
     if (j.t === 'fw') return 'Havai fişek at (Ev eşyası sayfası) ' + left;
