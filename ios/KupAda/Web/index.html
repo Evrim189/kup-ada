@@ -727,6 +727,7 @@
   #bag .bag-body { display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #bag .bag-side { border-right: 0; border-bottom: 3px solid #0a1417; overflow: visible; }
   #bag .bag-craft, #bag .bag-list { overflow: visible; }
+  #bag .bag-side, #bag .bag-craft { flex: 0 0 auto; min-height: auto; }
 }
 
 /* optional open button the game may add: <button id="bag-btn">Çanta</button> */
@@ -759,7 +760,26 @@
     border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font: 700 13px var(--font-display); cursor: pointer;
   }
   body.playing.adv:not(.kid) #btn-bag { display: block; }
-  body.touch #btn-bag { right: max(8px, env(safe-area-inset-right)); top: 44px; padding: 6px 12px; }
+  body.touch #btn-bag { padding: 6px 12px; }
+
+  /* ---------- phone play: second button column, flying, home ---------- */
+  #touch-more { position: fixed; right: 96px; bottom: 84px; display: none; flex-direction: column; gap: 12px; }
+  body.touch.playing #touch-more { display: flex; right: calc(max(10px, env(safe-area-inset-right)) + 80px); }
+  #touch-more button {
+    width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--panel-line);
+    background: var(--panel); color: var(--text); font: 700 13px var(--font-display); touch-action: none;
+  }
+  #touch-more button:active, #btn-fly.on { background: rgba(242, 201, 76, 0.4); }
+  #btn-fly, #btn-down { display: none; }
+  body:not(.adv):not(.kid) #btn-fly { display: block; }
+  body.flying #btn-down { display: block; }
+  body.touch #btn-bag { top: 8px; right: calc(max(8px, env(safe-area-inset-right)) + 70px); }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #touch-buttons button { width: 62px; height: 62px; font-size: 13px; }
+    #touch-more { bottom: 10px; gap: 7px; }
+    #touch-more button { width: 54px; height: 54px; font-size: 12px; }
+    body.touch.playing #touch-more { right: calc(max(10px, env(safe-area-inset-right)) + 72px); }
+  }
 </style>
 </head>
 <body>
@@ -870,6 +890,11 @@
   <button id="btn-place" type="button">Koy</button>
   <button id="btn-jump" type="button">Zıpla</button>
 </div>
+<div id="touch-more">
+  <button id="btn-fly" type="button">Uç</button>
+  <button id="btn-down" type="button">İn</button>
+  <button id="btn-home" type="button" aria-label="Eve dön">Ev</button>
+</div>
 
 <div id="rotate" role="dialog" aria-label="Telefonu yan çevir"><div class="phone" aria-hidden="true">📱</div><p>Yan çevir, daha rahat</p><button id="rotate-skip" type="button" aria-label="Kapat">✕</button></div>
 <div id="start">
@@ -910,6 +935,7 @@
     <details class="fold" id="more"><summary>Şehrim, görevler, ayarlar</summary>
     <p id="card-level" class="hint"></p>
     <div id="city-row"><input id="city-name" type="text" maxlength="24" placeholder="Şehrinin adı" aria-label="Şehrinin adı"><button id="btn-photo" type="button" class="ghost">Fotoğraf çek</button></div>
+    <button id="btn-sethome" type="button" class="ghost">Evim burası olsun (Ev düğmesi buraya getirir)</button>
     <details class="fold"><summary id="quests-title">Başarılar</summary><div id="quests"></div></details>
     <details class="fold"><summary id="journal-title">Keşif defteri</summary><div id="journal"></div></details>
     <button id="tutor-start" type="button" class="ghost">Öğreticiyi baştan başlat</button>
@@ -925,6 +951,8 @@
       <dt><kbd>N</kbd></dt><dd>Bu dünyanın yeni haritasını üret</dd>
       <dt><kbd>F</kbd></dt><dd>Ye (Macera modu)</dd>
       <dt><kbd>I</kbd></dt><dd>Çanta ve üretim (Macera modu)</dd>
+      <dt><kbd>H</kbd></dt><dd>Eve dön</dd>
+      <dt><kbd>Boşluk</kbd> iki kez</dt><dd>Uç / in (Serbest mod): Boşluk yukarı, X aşağı</dd>
       <dt><kbd>J</kbd> / <kbd>K</kbd></dt><dd>Sıradaki işe bak / bu işi değiştir</dd>
       <dt><kbd>R</kbd></dt><dd>Görevi tekrar söyle (okuma bilmeyenler)</dd>
       <dt><kbd>B</kbd></dt><dd>Şehir kur: tasarım seç (Q sıradaki, G stil, R çevir, E kur)</dd>
@@ -1910,7 +1938,13 @@
     return heights[hIdx(xi, zi)] < SEA;
   }
   var keys = {};
-  var touchFwd = 0, touchSide = 0;
+  var touchFwd = 0, touchSide = 0, flying = false, flyDown = false;
+  function setFly(on) {
+    flying = !!on && mode === 'free' && !kid;
+    document.body.classList.toggle('flying', flying);
+    var fb = document.getElementById('btn-fly'); if (fb) fb.classList.toggle('on', flying);
+    if (playing) flashName(flying ? 'Uçuyorsun: Zıpla yukarı, İn aşağı' : 'Yürüyorsun');
+  }
   function step(dt) {
     if (!loadedAt(player.x, player.z)) loadAround(1); // moved faster than the world is made
     var inWater = player.y + 0.4 < waterY && wetAt(player.x, player.z);
@@ -1921,16 +1955,31 @@
       if (keys.KeyD || keys.ArrowRight) side += 1;
       if (keys.KeyA || keys.ArrowLeft) side -= 1;
     }
+    if (flying && (mode !== 'free' || kid)) setFly(false);
     var speed = (keys.ShiftLeft || keys.ShiftRight) ? 7 : 4.4;
+    if (flying) speed *= 1.9;
     if (inWater) speed *= mode === 'gather' ? (tools.fins ? 0.95 : 0.55) : 0.8;
     if (playing) { fwd += touchFwd; side += touchSide; }
     var len = Math.hypot(fwd, side);
     if (len > 0) {
       if (len > 1) { fwd /= len; side /= len; }
       var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-      moveX((-sin * fwd + cos * side) * speed * dt);
-      moveZ((-cos * fwd - sin * side) * speed * dt);
+      var wantX = (-sin * fwd + cos * side) * speed * dt, wantZ = (-cos * fwd - sin * side) * speed * dt, oldX = player.x, oldZ = player.z;
+      moveX(wantX);
+      moveZ(wantZ);
       tut.walk += speed * dt * Math.min(len, 1);
+      // On a phone, and for a small child, a one-block step is climbed without pressing jump.
+      if ((touchMode || kid) && player.onGround && !inWater && !flying &&
+          Math.hypot(player.x - oldX, player.z - oldZ) < Math.hypot(wantX, wantZ) * 0.5) {
+        var wl = Math.hypot(wantX, wantZ) || 1, ax = Math.floor(player.x + wantX / wl * 0.75), az = Math.floor(player.z + wantZ / wl * 0.75), ay = Math.floor(player.y + 0.01);
+        if (solidAt(ax, ay, az) && !solidAt(ax, ay + 1, az) && !solidAt(ax, ay + 2, az) && !solidAt(Math.floor(player.x), ay + 2, Math.floor(player.z))) player.vy = 8;
+      }
+    }
+    if (flying) {
+      player.vy = ((keys.Space ? 1 : 0) - (keys.KeyX || flyDown ? 1 : 0)) * 7;
+      player.onGround = false;
+      moveY(player.vy * dt);
+      return;
     }
     if (playing && keys.Space) {
       if (player.onGround) { player.vy = 8; tut.jumped = true; }
@@ -2401,13 +2450,35 @@
       var t = e.changedTouches[i];
       if (moveTouch && t.identifier === moveTouch.id) endMove();
       else if (lookTouch && t.identifier === lookTouch.id) {
-        if (playing && e.type === 'touchend' && lookTouch.dist < 10 && performance.now() - lookTouch.time < 300) primaryAction();
+        if (playing && e.type === 'touchend' && !lookTouch.hold && lookTouch.dist < 10 && performance.now() - lookTouch.time < 300) primaryAction();
+        if (lookTouch.hold) mine.held = false;
         lookTouch = null;
       }
     }
   }
   canvas.addEventListener('touchend', touchEnd);
   canvas.addEventListener('touchcancel', touchEnd);
+  var lastSpace = 0;
+  // a finger resting on the view digs: once in adventure (the block takes time), again and again in free building
+  var holdT = 0;
+  function touchHoldTick(dt) {
+    if (!touchMode || !playing || !lookTouch || build.on) return;
+    if (!lookTouch.hold) {
+      if (lookTouch.dist < 12 && performance.now() - lookTouch.time > 280) { lookTouch.hold = true; holdT = 1; }
+      else return;
+    }
+    if (mineSlow()) { mine.held = true; return; }
+    holdT += dt;
+    if (holdT >= 0.3) { holdT = 0; primaryAction(); }
+  }
+  [['btn-fly', function () { setFly(!flying); }], ['btn-home', function () { goHome(); }]].forEach(function (q) {
+    document.getElementById(q[0]).addEventListener('touchstart', function (e) { e.preventDefault(); if (playing) q[1](); }, { passive: false });
+    document.getElementById(q[0]).addEventListener('click', function () { if (playing && !touchMode) q[1](); });
+  });
+  var downBtn = document.getElementById('btn-down');
+  downBtn.addEventListener('touchstart', function (e) { e.preventDefault(); flyDown = true; }, { passive: false });
+  downBtn.addEventListener('touchend', function () { flyDown = false; });
+  downBtn.addEventListener('touchcancel', function () { flyDown = false; });
   var jumpBtn = document.getElementById('btn-jump');
   jumpBtn.addEventListener('touchstart', function (e) { e.preventDefault(); keys.Space = true; }, { passive: false });
   jumpBtn.addEventListener('touchend', function () { keys.Space = false; });
@@ -2450,6 +2521,8 @@
     else if (e.code === 'KeyT') tutorSkip();
     else if (e.code === 'KeyF') eat();
     else if (e.code === 'KeyI') openBag();
+    else if (e.code === 'KeyH') goHome();
+    else if (e.code === 'Space') { var spNow = performance.now(); if (spNow - lastSpace < 320) setFly(!flying); lastSpace = spNow; }
     else if (e.code === 'KeyJ') boardNext();
     else if (e.code === 'KeyK') boardSkip(jobOn);
     else if (e.code === 'KeyR') { if (build.on) buildRotate(); else kidRepeat(); }
@@ -5952,6 +6025,7 @@
     seabed.position.x = water.position.x = Math.floor(player.x); seabed.position.z = water.position.z = Math.floor(player.z);
     guard('goal', function () { goalTick(dt); });
     guard('jobs', function () { boardTick(dt); });
+    guard('touch', function () { touchHoldTick(dt); });
     guard('mine', function () { mineTick(dt); });
     guard('music', function () { musicTick(dt); });
     guard('tutor', function () { tutorCheck(); });
@@ -6499,6 +6573,28 @@
   }
   if (!('ontouchstart' in window)) document.getElementById('btn-bag').textContent = 'Çanta (I)';
   document.getElementById('btn-bag').addEventListener('click', function (e) { e.stopPropagation(); openBag(); });
+
+  // ---------- Home: one press brings the player back, so nobody is lost in an endless world ----------
+  var homes = {};
+  try { var keptHomes = JSON.parse(localStorage.getItem('kupada.home.v1') || 'null'); if (keptHomes && typeof keptHomes === 'object') for (var hk in keptHomes) { var hv = keptHomes[hk]; if (Array.isArray(hv) && hv.length === 4 && hv.every(function (n) { return typeof n === 'number' && isFinite(n); })) homes[hk] = hv; } } catch (e) {}
+  function setHome() {
+    homes[world.id] = [player.x, player.y, player.z, seed];
+    try { localStorage.setItem('kupada.home.v1', JSON.stringify(homes)); } catch (e) {}
+    say('🏠 Evin artık burası. Ev düğmesi seni buraya getirir.');
+  }
+  function goHome() {
+    if (!playing || bagOn) return;
+    var h = homes[world.id];
+    if (riding) dismount();
+    if (h && h[3] === seed) { player.x = h[0]; player.y = h[1]; player.z = h[2]; player.vy = 0; loadAround(2); unstick(); }
+    else spawn();
+    setFly(false); boardLast = null;
+    if (music) music.sfx('pickup');
+    flashName(h && h[3] === seed ? 'Evdesin' : 'Başlangıç noktasındasın');
+  }
+  document.getElementById('btn-sethome').addEventListener('click', function (e) { e.stopPropagation(); setHome(); });
+  var riding = null;
+  function dismount() { riding = null; }
 
   // ---------- Mining: in adventure a block takes time, less with the right tool ----------
   var mine = { on: false, held: false, key: -1, p: 0, swing: 0 };
