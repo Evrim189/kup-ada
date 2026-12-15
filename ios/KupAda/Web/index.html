@@ -1048,6 +1048,7 @@
   var S_RECT = 49, S_OVAL = 50, S_HEX = 51, D_4 = 52, D_5 = 53, D_6 = 54, D_7 = 55, D_8 = 56;
   var HIDE = 57, BONE = 58, CAVEART = 59, FLINT = 60, METAL = 61, MOONROCK = 62, NEON = 63, SOLAR = 64;
   var MY0 = 65, MYN = 8; // eight blocks the player paints
+  var TRAMP = 73, SPEED = 74, NOTE0 = 75, CONFETTI = 83, LADDER = 84, CHEST = 85; // toys; NOTE0..NOTE0+7 are a scale
   var L_A = 41, L_N = 42, L_E = 43, L_T = 44, L_I = 45, L_L = 46, L_O = 47, L_K = 48;
 
   // tiles: [top, side, bottom] indices into the atlas
@@ -1098,10 +1099,17 @@
     { name: 'Metal panel', tiles: [62, 62, 62] }, { name: 'Ay taşı', tiles: [63, 63, 63] }, { name: 'Neon ışık', tiles: [64, 64, 64] }, { name: 'Güneş paneli', tiles: [65, 65, 65] }
   ];
   for (var myI = 0; myI < MYN; myI++) BLOCKS.push({ name: 'Benim bloğum ' + (myI + 1), tiles: [66 + myI, 66 + myI, 66 + myI] });
+  BLOCKS.push({ name: 'Zıpzıp', tiles: [74, 75, 75] }, { name: 'Hız halısı', tiles: [76, 76, 76] });
+  ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'İnce do'].forEach(function (n, ni) { BLOCKS.push({ name: n + ' notası', tiles: [77 + ni, 77 + ni, 77 + ni] }); });
+  BLOCKS.push({ name: 'Konfeti kutusu', tiles: [85, 85, 85] }, { name: 'Merdiven', tiles: [86, 86, 86] }, { name: 'Hazine sandığı', tiles: [87, 88, 87] });
   // PASSABLE: plants you walk and swim through. CROSS: drawn as two crossed planes. TRANSP: does not hide its neighbours.
   var PASSABLE = [], CROSS = [], TRANSP = [];
   [KELP, FLOWER, POPPY].forEach(function (b) { PASSABLE[b] = CROSS[b] = TRANSP[b] = true; });
   TRANSP[GLASS] = TRANSP[CORAL] = true;
+  PASSABLE[LADDER] = CROSS[LADDER] = TRANSP[LADDER] = true;
+  // blocks that cost nothing in adventure: the player's own pictures and the music scale
+  var FREEB = [];
+  for (var fb = 0; fb < 8; fb++) { FREEB[MY0 + fb] = true; FREEB[NOTE0 + fb] = true; }
   // The hotbar shows one page of eight blocks at a time.
   var PAGES = [
     [GRASS, DIRT, STONE, SAND, LOG, LEAVES, HAY, MOSS],
@@ -1112,12 +1120,14 @@
     [S_CIRCLE, S_TRI, S_SQUARE, S_RECT, S_OVAL, S_HEX, S_STAR, S_HEART],
     [D_1, D_2, D_3, D_4, D_5, D_6, D_7, D_8],
     [L_A, L_N, L_E, L_T, L_I, L_L, L_O, L_K],
-    [MY0, MY0 + 1, MY0 + 2, MY0 + 3, MY0 + 4, MY0 + 5, MY0 + 6, MY0 + 7]
+    [MY0, MY0 + 1, MY0 + 2, MY0 + 3, MY0 + 4, MY0 + 5, MY0 + 6, MY0 + 7],
+    [TRAMP, SPEED, LADDER, CONFETTI, CHEST, LAMP, NEON, GLASS],
+    [NOTE0, NOTE0 + 1, NOTE0 + 2, NOTE0 + 3, NOTE0 + 4, NOTE0 + 5, NOTE0 + 6, NOTE0 + 7]
   ];
   var MY_PAGE = 8;
-  var PAGE_NAMES = ['Doğa', 'Yapı', 'Renk ve maden', 'Deniz ve çiçek', 'Taş Devri ve uzay', 'Şekiller', 'Rakamlar', 'Harfler', 'Benim bloklarım'];
+  var PAGE_NAMES = ['Doğa', 'Yapı', 'Renk ve maden', 'Deniz ve çiçek', 'Taş Devri ve uzay', 'Şekiller', 'Rakamlar', 'Harfler', 'Benim bloklarım', 'Oyuncak', 'Müzik'];
   var page = 0, HOTBAR = PAGES[0];
-  var TILE = 16, TILE_COUNT = 74;
+  var TILE = 16, TILE_COUNT = 89;
 
   var blocks = new Uint8Array(W * H * D);
   function idx(x, y, z) { return (y * D + (z & MASK)) * W + (x & MASK); }
@@ -1417,6 +1427,62 @@
       return false;
     }
     function spireAt(x, z) { return hsh(x, z, 11) < 0.007 && !nearSpawn(x, z); }
+    // Places to find: one may stand in each square of MARK blocks. 0 a stone circle, 1 an old tower, 2 a pyramid.
+    // Each holds a treasure chest. Where it stands comes from its square alone, like everything else here.
+    var MARK = 112, marks = {}, markN = 0;
+    var MARK_WALL = moon ? METAL : P.caves ? STONE : COBBLE, MARK_STEP = moon ? MOONROCK : plateau ? SAND : island ? WHITE : P.caves ? STONE : COBBLE;
+    function markAt(gx, gz) {
+      var k = gx + '_' + gz, got = marks[k];
+      if (got !== undefined) return got;
+      if (markN++ > 2000) { marks = {}; markN = 0; }
+      var r = mulberry32(hshInt(gx, gz, 41)), out = null;
+      if (r() < 0.8) {
+        var type = Math.floor(r() * 3);
+        for (var tries = 0; tries < 8 && !out; tries++) { // a few spots in the square are tried: islands and hills leave little flat dry ground
+          var x = gx * MARK + 12 + Math.floor(r() * (MARK - 24)), z = gz * MARK + 12 + Math.floor(r() * (MARK - 24));
+          var hs = [baseH(x, z), baseH(x - 4, z - 4), baseH(x + 4, z - 4), baseH(x - 4, z + 4), baseH(x + 4, z + 4)];
+          var mn = Math.min.apply(null, hs), mx = Math.max.apply(null, hs);
+          var far = Math.abs(x - ORG) > 40 || Math.abs(z - ORG) > 40;
+          if (far && mx - mn <= 6 && mx <= 33 && !(P.water !== null && mn <= SEA + 1) && !(B && inHouse(x, z, 8))) out = { x: x, z: z, base: mx, type: type };
+        }
+      }
+      marks[k] = out;
+      return out;
+    }
+    function drawMark(m) {
+      var x = m.x, z = m.z, b = m.base, y, dx, dz, k;
+      if (m.type === 0) {
+        for (dz = -2; dz <= 2; dz++) for (dx = -2; dx <= 2; dx++) if (dx * dx + dz * dz <= 5) { for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP); for (y = b; y < b + 6; y++) put(x + dx, y, z + dz, AIR); }
+        for (k = 0; k < 8; k++) {
+          var px = x + Math.round(Math.cos(k * Math.PI / 4) * 4.2), pz = z + Math.round(Math.sin(k * Math.PI / 4) * 4.2);
+          for (y = b - 7; y < b + (k % 2 ? 3 : 4); y++) put(px, y, pz, y === b + 1 && P.caves ? CAVEART : (k % 3 === 0 && !moon ? MOSS : MARK_WALL));
+        }
+        put(x, b, z, CHEST);
+      } else if (m.type === 1) {
+        for (dz = -2; dz <= 2; dz++) for (dx = -2; dx <= 2; dx++) {
+          var wall = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+          for (y = b - 7; y <= b + 8; y++) {
+            var id = AIR;
+            if (y < b) id = MARK_WALL;
+            else if (wall && y <= b + 7) id = hsh(x + dx, z + dz + y * 31, 43) < 0.2 && !moon ? MOSS : MARK_WALL;
+            else if (y === b + 7) id = PLANKS;
+            else if (y === b + 8 && wall && (dx + dz) % 2 === 0) id = MARK_WALL;
+            put(x + dx, y, z + dz, id);
+          }
+        }
+        put(x, b, z + 2, AIR); put(x, b + 1, z + 2, AIR);                      // the doorway
+        for (y = b; y <= b + 7; y++) put(x + 1, y, z - 1, LADDER);               // the way up, through the floor
+        put(x - 1, b + 8, z + 1, CHEST);
+        put(x - 1, b + 3, z - 2, GLASS); put(x + 2, b + 4, z, GLASS);
+      } else {
+        for (k = 0; k < 4; k++) for (dz = -4 + k; dz <= 4 - k; dz++) for (dx = -4 + k; dx <= 4 - k; dx++) {
+          if (k === 0) for (y = b - 7; y < b; y++) put(x + dx, y, z + dz, MARK_STEP);
+          put(x + dx, b + k, z + dz, MARK_STEP);
+          for (y = b + k + 1; y < b + 9; y++) put(x + dx, y, z + dz, AIR);
+        }
+        put(x, b + 4, z, LAMP); put(x, b + 5, z, CHEST);
+      }
+    }
     function chunk(cx, cz) {
       var x0 = cx * CH, z0 = cz * CH, x1 = x0 + CH - 1, z1 = z0 + CH - 1, x, y, z, h, i, q;
       clip = [x0, z0, x1, z1];
@@ -1495,9 +1561,14 @@
         if (P.spires) { var blocked = false; for (var sz = -2; sz <= 2 && !blocked; sz++) for (var sx = -2; sx <= 2; sx++) if (spireAt(x + sx, z + sz)) { blocked = true; break; } if (blocked) continue; }
         growTree(x, z, h, P, mulberry32(hshInt(x, z, 18)));
       }
+      // 5. places to find
+      for (var mz = Math.floor((z0 - 6) / MARK); mz <= Math.floor((z1 + 6) / MARK); mz++) for (var mxg = Math.floor((x0 - 6) / MARK); mxg <= Math.floor((x1 + 6) / MARK); mxg++) {
+        var mk = markAt(mxg, mz);
+        if (mk && mk.x + 6 >= x0 && mk.x - 6 <= x1 && mk.z + 6 >= z0 && mk.z - 6 <= z1) drawMark(mk);
+      }
       clip = null;
     }
-    return { baseH: baseH, chunk: chunk, house: lotHouse, LOT: LOT };
+    return { baseH: baseH, chunk: chunk, house: lotHouse, LOT: LOT, mark: markAt, MARK: MARK };
   }
   var gen = null;
 
@@ -1712,6 +1783,25 @@
     tile(63, function (x, y, r) { var pit = (x * 7 + y * 13) % 23 === 0; return pit ? [120, 122, 132] : mul([160, 162, 172], g63(x, y, r)); });
     tile(64, function (x, y) { var d = Math.abs(y - 7.5); return d < 2 ? [226, 255, 255] : d < 5 ? [60, 232, 232] : [22, 66, 84]; });
     tile(65, function (x, y) { if (x === 0 || y === 0 || x === 15 || y === 15) return [176, 184, 196]; return (x % 5 === 0 || y % 5 === 0) ? [86, 122, 200] : [22, 42, 108]; });
+    // toys
+    tile(74, function (x, y) { var dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy); return x === 0 || y === 0 || x === 15 || y === 15 ? [40, 48, 60] : r > 5 && r < 6.4 ? [255, 255, 255] : (x + y) % 4 === 0 ? [60, 140, 230] : [72, 160, 245]; });
+    tile(75, function (x, y) { return y < 3 ? [60, 140, 230] : y < 5 ? [40, 48, 60] : (x % 4 === 1 && y % 3 !== 0) || (x % 4 === 2 && y % 3 === 0) ? [190, 196, 204] : [66, 74, 88]; });
+    tile(76, function (x, y) { var v = (y + Math.abs(x - 7.5)) % 6; return v < 2 ? [255, 214, 64] : [44, 50, 66]; });
+    var NOTE_COL = [[232, 68, 60], [242, 145, 60], [242, 201, 76], [122, 200, 80], [70, 180, 200], [70, 120, 220], [130, 90, 210], [240, 138, 168]];
+    NOTE_COL.forEach(function (col, ni) {
+      tile(77 + ni, function (x, y) {
+        if (x === 0 || y === 0 || x === 15 || y === 15) return mul(col, 0.62);
+        var head = Math.pow((x - 6.5) / 2.6, 2) + Math.pow((y - 11) / 2, 2) <= 1;
+        var stem = x === 9 && y >= 3 && y <= 11, flag = (x === 10 || x === 11) && y >= 3 + (x - 10) && y <= 5 + (x - 10);
+        if (head || stem || flag) return [255, 255, 255];
+        return y === 14 - ni && x > 11 ? [255, 255, 255] : mul(col, y % 4 === 0 ? 0.92 : 1); // a small mark climbs with the pitch
+      });
+    });
+    tile(85, function (x, y, r) { var k = (x * 7 + y * 13) % 11; return x === 0 || y === 0 || x === 15 || y === 15 ? [226, 222, 236] : k === 0 ? [232, 68, 60] : k === 3 ? [70, 120, 220] : k === 5 ? [242, 201, 76] : k === 8 ? [122, 200, 80] : k === 9 && r < 0.6 ? [240, 138, 168] : [250, 248, 255]; });
+    tile(86, function (x, y) { return x === 3 || x === 4 || x === 11 || x === 12 ? [150, 100, 52] : (y % 4 === 1 && x > 3 && x < 12) ? [184, 128, 70] : [0, 0, 0, 0]; });
+    var g87 = grain(0.1);
+    tile(87, function (x, y, r) { return x === 0 || y === 0 || x === 15 || y === 15 ? [86, 54, 28] : (x === 7 || x === 8) ? [242, 201, 76] : mul([150, 96, 48], g87(x, y, r) * (y % 5 === 0 ? 0.85 : 1)); });
+    tile(88, function (x, y, r) { return x === 0 || y === 0 || x === 15 || y === 15 ? [86, 54, 28] : (y === 5 || y === 6) ? [242, 201, 76] : (x >= 6 && x <= 9 && y >= 6 && y <= 10) ? ((x === 7 || x === 8) && y >= 8 ? [60, 40, 20] : [255, 226, 110]) : mul([150, 96, 48], g87(x, y, r) * (x % 5 === 0 ? 0.85 : 1)); });
     paintMyBlocks();
   }
 
@@ -2039,8 +2129,12 @@
       if (keys.KeyA || keys.ArrowLeft) side -= 1;
     }
     if (flying && (mode !== 'free' || kid)) setFly(false);
+    var fx0 = Math.floor(player.x), fz0 = Math.floor(player.z), fy0 = Math.floor(player.y + 0.05);
+    var onLadder = loadedAt(fx0, fz0) && fy0 >= 0 && fy0 < H - 1 && (blocks[idx(fx0, fy0, fz0)] === LADDER || blocks[idx(fx0, fy0 + 1, fz0)] === LADDER);
+    var underId = loadedAt(fx0, fz0) && fy0 >= 1 && fy0 <= H ? blocks[idx(fx0, fy0 - 1, fz0)] : AIR;
     var speed = (keys.ShiftLeft || keys.ShiftRight) ? 7 : 4.4;
     if (flying) speed *= 1.9;
+    if (underId === SPEED && player.onGround) speed *= 2.2;
     var mount = riding ? riding.spec : null;
     if (inWater) speed *= mode === 'gather' ? (tools.fins ? 0.95 : 0.55) : 0.8;
     if (mount) speed = mount.water ? (inWater ? mount.speed : 1.6) : mount.speed;
@@ -2060,6 +2154,12 @@
         if (solidAt(ax, ay, az) && !solidAt(ax, ay + 1, az) && !solidAt(ax, ay + 2, az) && !solidAt(Math.floor(player.x), ay + 2, Math.floor(player.z))) player.vy = 8;
       }
     }
+    if (onLadder && !flying && !(mount && mount.fly)) { // hold jump or walk into it to climb; let go to slide down slowly
+      player.vy = keys.Space || len > 0.3 ? 4.2 : -2.2;
+      player.onGround = false;
+      moveY(player.vy * dt);
+      return;
+    }
     if (flying || (mount && mount.fly)) {
       player.vy = ((keys.Space ? 1 : 0) - (keys.KeyX || flyDown ? 1 : 0)) * 7;
       player.onGround = false;
@@ -2074,7 +2174,9 @@
     if (inWater && player.vy < -3) player.vy = -3;
     if (player.vy < -40) player.vy = -40;
     player.onGround = false;
+    var fallV = player.vy;
     moveY(player.vy * dt);
+    if (player.onGround) toyStep(fallV);
   }
 
   // ---------- Voxel raycast (DDA) ----------
@@ -2109,6 +2211,7 @@
       return;
     }
     if (kidHard(got)) { speak('Bu ' + kidName(got) + '. Çok sert. Kırmak için kazma gerek.', true); return; }
+    var special = toyBreak(got, target.x, target.y, target.z);
     editBlock(target.x, target.y, target.z, AIR);
     crumbs(target.x, target.y, target.z, got);
     // a plant standing on the broken block goes with it
@@ -2120,7 +2223,7 @@
     bump('broke', 1);
     jobEvent('brk', got);
     kidEvent('break', got);
-    if (mode === 'gather' && got > 0 && got < inv.length) {
+    if (mode === 'gather' && got > 0 && got < inv.length && special !== 'treasure') {
       inv[got]++;
       above.forEach(function (b) { inv[b]++; });
       if ((got === LOG && tools.axe) || ((got === DIRT || got === SAND || got === GRASS) && tools.shovel)) inv[got]++;
@@ -2141,7 +2244,7 @@
         y + 1 > player.y && y < player.y + BODY) return;
     var put = HOTBAR[slot];
     if (kidLocked(put)) { speak(capital(kidName(put)) + ' kilitli. Önce onu yapmalısın.', true); return; }
-    if (mode === 'gather' && !(put >= MY0 && put < MY0 + MYN)) { // painted blocks are free everywhere
+    if (mode === 'gather' && !FREEB[put]) { // painted blocks and notes are free everywhere
       if (inv[put] <= 0) { flashName(BLOCKS[put].name + ' yok: önce topla ya da üret'); return; }
       inv[put]--; keepBag();
     }
@@ -2150,6 +2253,7 @@
     discover('b' + put);
     bump('placed', 1);
     jobEvent('place', put);
+    if (put >= NOTE0 && put < NOTE0 + 8) tone(put - NOTE0);
     if (put >= MY0 && put < MY0 + MYN) jobEvent('myb', 0);
     kidEvent('place', put);
     if (put === CAVEART) bump('art', 1);
@@ -2239,7 +2343,11 @@
     { out: CAVEART, n: 1, need: [[STONE, 1], [COAL, 1]] },
     { out: METAL, n: 2, need: [[IRON, 1]] },
     { out: NEON, n: 1, need: [[CRYSTAL, 1], [GLASS, 1]] },
-    { out: SOLAR, n: 1, need: [[GLASS, 1], [IRON, 1]] }
+    { out: SOLAR, n: 1, need: [[GLASS, 1], [IRON, 1]] },
+    { out: LADDER, n: 4, need: [[PLANKS, 2]] },
+    { out: TRAMP, n: 1, need: [[WOOL, 2], [PLANKS, 2]] },
+    { out: SPEED, n: 2, need: [[COAL, 1], [PLANKS, 1]] },
+    { out: CONFETTI, n: 1, need: [[WOOL, 1], [COAL, 1]] }
   ];
   var pageEl = document.getElementById('page-btn');
   function setPage(p) {
@@ -3283,11 +3391,11 @@
   // ---------- Progress: quests, levels, discovery journal ----------
   // Kept per player in this browser. Every first meeting (a block, an animal, a place) opens a journal
   // entry with a real-world fact; quests give a next thing to do; both give XP towards a level.
-  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {} };
+  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {} };
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -3295,7 +3403,7 @@
         return o;
       });
       if (typeof keptProg.kidProj === 'string') prog.kidProj = keptProg.kidProj.slice(0, 8);
-      ['worlds', 'ores', 'seen', 'done', 'kidMade'].forEach(function (k) {
+      ['worlds', 'ores', 'seen', 'done', 'kidMade', 'marks'].forEach(function (k) {
         if (keptProg[k] && typeof keptProg[k] === 'object') for (var key in keptProg[k]) if (keptProg[k][key]) prog[k][key] = 1;
       });
     }
@@ -3401,6 +3509,7 @@
     { id: 'q22', name: 'Can dostu', text: 'Bir hayvanı besle, dostun olsun', need: 1, xp: 40, val: function () { return prog.pets; } },
     { id: 'q24', name: 'Ressam', text: 'Kendi bloğunu boya (🎨)', need: 1, xp: 40, val: function () { return prog.painted; } },
     { id: 'q25', name: 'Tasarımcı', text: 'Kendi yaptığın bir yapıyı kopyala (📋)', need: 1, xp: 60, val: function () { return prog.copies; } },
+    { id: 'q26', name: 'Define bulucu', text: 'Gizli yerlerde 3 hazine sandığı aç', need: 3, xp: 80, val: function () { return prog.chests; } },
     { id: 'q23', name: 'Binici', text: 'Bir hayvanın sırtında 300 blok git', need: 300, xp: 60, val: function () { return Math.floor(prog.rode); } }
   ];
   var factEl = document.getElementById('fact'), levelEl = document.getElementById('level'), questEl = document.getElementById('quest');
@@ -7020,6 +7129,61 @@
     checkQuests();
   }
 
+  // ---------- Toys: note blocks, trampoline, confetti, treasure chests ----------
+  var NOTE_HZ = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5], lastFoot = -1;
+  function tone(n) {
+    if (!audio || muted) return;
+    try {
+      var t = audio.currentTime, osc = audio.createOscillator(), osc2 = audio.createOscillator(), gain = audio.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(NOTE_HZ[n], t);
+      osc2.type = 'sine'; osc2.frequency.setValueAtTime(NOTE_HZ[n] * 2, t);
+      gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.2, t + 0.012); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      osc.connect(gain); osc2.connect(gain); gain.connect(audio.destination);
+      osc.start(t); osc2.start(t); osc.stop(t + 0.6); osc2.stop(t + 0.6);
+    } catch (e) {}
+  }
+  // called when the player comes down on a block
+  function toyStep(fallV) {
+    var x = Math.floor(player.x), z = Math.floor(player.z), y = Math.floor(player.y + 0.05) - 1;
+    if (y < 0 || y >= H || !loadedAt(x, z)) return;
+    var b = blocks[idx(x, y, z)], k = keyOf(x, y, z);
+    if (b === TRAMP) {
+      player.vy = keys.Space ? 15 : Math.max(9.5, Math.min(15, -fallV * 0.92)); player.onGround = false;
+      if (music) music.sfx('pickup');
+      lastFoot = -1;
+      return;
+    }
+    if (k === lastFoot) return;
+    lastFoot = k;
+    if (b >= NOTE0 && b < NOTE0 + 8) { tone(b - NOTE0); burst(x + 0.5, y + 1.2, z + 0.5, [0xe8443c, 0xf2913c, 0xf2c94c, 0x7ac850, 0x46b4c8, 0x4678dc, 0x825ad2, 0xf08aa8][b - NOTE0], 4, 1.6, 0.6, 2); }
+    else if (b === CONFETTI) confettiPop(x, y + 1, z, 10);
+  }
+  function confettiPop(x, y, z, n) {
+    [0xe8443c, 0x4678dc, 0xf2c94c, 0x7ac850, 0xf08aa8].forEach(function (col) { burst(x + 0.5, y + 0.4, z + 0.5, col, n, 5.5, 1.3); });
+    if (music) music.sfx('goal');
+  }
+  // a broken toy does its trick; a chest that the world put there gives its treasure, once
+  function toyBreak(got, x, y, z) {
+    if (got === CONFETTI) { confettiPop(x, y, z, 14); return ''; }
+    if (got >= NOTE0 && got < NOTE0 + 8) { tone(got - NOTE0); return ''; }
+    if (got !== CHEST || edits.has(keyOf(x, y, z))) return '';
+    prog.chests++;
+    var mk = gen.mark(Math.floor(x / gen.MARK), Math.floor(z / gen.MARK));
+    if (mk) prog.marks[world.id + ':' + seed + ':' + Math.floor(x / gen.MARK) + '_' + Math.floor(z / gen.MARK)] = 1;
+    confettiPop(x, y, z, 12);
+    var loot = '';
+    if (mode === 'gather' && !kid) {
+      items.bread += 2; inv[COAL] += 2; inv[LADDER] += 4; loot = '2 Ekmek, 2 Kömür, 4 Merdiven';
+      if (tools.pick >= 2) { inv[IRON] += 1; loot += ', 1 Demir'; }
+      if (tools.pick >= 3) { inv[GOLD] += 1; loot += ', 1 Altın'; }
+      keepBag(); renderBag();
+    }
+    if (kid) { prog.stars++; speak('Hazine buldun! Bir yıldız kazandın.', true); var sp0 = document.getElementById('star-pop'); sp0.classList.remove('on'); void sp0.offsetWidth; sp0.classList.add('on'); renderProgHud(); }
+    else say('🗝️ Hazine sandığını açtın (+25 XP)' + (loot ? ': ' + loot : '') + '. Toplam ' + prog.chests + ' hazine.');
+    addXp(25); keepProg(); checkQuests();
+    return 'treasure';
+  }
+
   // ---------- Mining: in adventure a block takes time, less with the right tool ----------
   var mine = { on: false, held: false, key: -1, p: 0, swing: 0 };
   var mineBar = document.getElementById('mine-bar'), mineFill = document.getElementById('mine-fill');
@@ -7059,7 +7223,7 @@
   }
 
   // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
-  var JOB_ICON = { myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
+  var JOB_ICON = { mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
   var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
   var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
   var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
@@ -7092,6 +7256,14 @@
         if (lot && Math.hypot(lot.x - player.x, lot.z - player.z) > 40) best = { x: lot.x + Math.floor(lot.w / 2), z: lot.z + Math.floor(lot.d / 2), h: lot.base };
       }
       if (kind === 'house' && !best) kind = 'go';
+      if (kr > 0.55 && kr < 0.9) { // half of these: a hidden place with a treasure, the nearest one not yet opened
+        var pgx = Math.floor(player.x / gen.MARK), pgz = Math.floor(player.z / gen.MARK), near = null, nd = 1e9;
+        for (var mgz = pgz - 2; mgz <= pgz + 2; mgz++) for (var mgx = pgx - 2; mgx <= pgx + 2; mgx++) {
+          var mk = gen.mark(mgx, mgz); if (!mk || prog.marks[world.id + ':' + seed + ':' + mgx + '_' + mgz]) continue;
+          var md = Math.hypot(mk.x - player.x, mk.z - player.z); if (md > 30 && md < nd) { nd = md; near = mk; }
+        }
+        if (near) return { t: 'mark', a: near.type, x: near.x, z: near.z, n: 1, xp: 20 + lv * 2, v: 0, w: world.id };
+      }
       for (tries = 0; kind !== 'walk' && kind !== 'house' && tries < 30; tries++) {
         var ang = Math.random() * Math.PI * 2, d = far * (0.8 + Math.random() * 0.5);
         var x = Math.floor(player.x + Math.cos(ang) * d), z = Math.floor(player.z + Math.sin(ang) * d), h = gen.baseH(x, z);
@@ -7136,16 +7308,16 @@
     if (j.t === 'brk') return !!BLOCKS[j.a] && j.a > 0;
     if (j.t === 'craft') return !!RECIPES[j.a] && mode === 'gather';
     if (j.t === 'kill') return mode === 'gather';
-    if (j.t === 'go' || j.t === 'peak' || j.t === 'house') return j.x > 0 && j.z > 0;
+    if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') return j.x > 0 && j.z > 0;
     return true;
   }
   function jobText(j) {
     var left = Math.min(j.v || 0, j.n) + '/' + j.n;
-    if (j.t === 'go' || j.t === 'peak' || j.t === 'house') {
+    if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') {
       var dx = j.x + 0.5 - player.x, dz = j.z + 0.5 - player.z, dist = Math.round(Math.hypot(dx, dz));
       var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
       var a = Math.atan2(cos * dx - sin * dz, -sin * dx - cos * dz); // 0 is straight ahead, to the right is positive
-      return ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' · ' + (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : 'Tepeye çık');
+      return ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' · ' + (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : j.t === 'mark' ? ['Taş çemberi bul', 'Eski kuleyi bul', 'Piramidi bul'][j.a] || 'Gizli yeri bul' : 'Tepeye çık');
     }
     if (j.t === 'walk') return 'Yürü, gez ' + left;
     if (j.t === 'pet') return 'Bir hayvanı besle, dost ol';
@@ -7167,7 +7339,7 @@
     if (!boardEl) return; // called while the page is still being set up
     if (kid) { if (boardShown !== 'kid') { boardEl.textContent = ''; boardCountEl.textContent = ''; boardShown = 'kid'; } beacon.visible = false; return; }
     var lines = [], i, target0 = null;
-    for (i = 0; i < 3; i++) { var j = prog.board[i]; lines.push(jobOk(j) ? JOB_ICON[j.t] + ' ' + jobText(j) : ''); if (jobOk(j) && (j.t === 'go' || j.t === 'peak' || j.t === 'house') && (!target0 || i === jobOn)) target0 = j; }
+    for (i = 0; i < 3; i++) { var j = prog.board[i]; lines.push(jobOk(j) ? JOB_ICON[j.t] + ' ' + jobText(j) : ''); if (jobOk(j) && (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') && (!target0 || i === jobOn)) target0 = j; }
     beacon.visible = !!target0 && playing;
     if (target0) beacon.position.set(target0.x + 0.5, 200, target0.z + 0.5);
     var key = lines.join('|') + '|' + jobOn + '|' + prog.jobs;
@@ -7256,7 +7428,7 @@
       if (j.t === 'walk') j.v = (j.v || 0) + moved;
       else if (j.t === 'ride') { if (riding) j.v = (j.v || 0) + moved; }
       else if (j.t === 'kill') j.v = prog.kills - j.b;
-      else if ((j.t === 'go' || j.t === 'peak' || j.t === 'house') && Math.hypot(j.x + 0.5 - player.x, j.z + 0.5 - player.z) < (j.t === 'house' ? 7 : 4)) j.v = 1;
+      else if ((j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') && Math.hypot(j.x + 0.5 - player.x, j.z + 0.5 - player.z) < (j.t === 'go' || j.t === 'peak' ? 4 : 7)) j.v = 1;
     }
     if (riding && moved) prog.rode += moved;
     for (i = 0; i < 3; i++) if (prog.board[i].t === 'walk' || prog.board[i].t === 'ride') prog.board[i].v = Math.round(prog.board[i].v * 10) / 10;
