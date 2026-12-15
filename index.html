@@ -412,6 +412,354 @@
     .slot canvas { width: 24px; height: 24px; }
     #block-name { bottom: 70px; }
   }
+/* ---------- Çanta / bag & crafting screen ---------- */
+#bag {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 60;
+  display: none;
+  align-items: center; justify-content: center;
+  box-sizing: border-box;
+  padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+  background: rgba(4, 10, 12, 0.62);
+  font-family: var(--font-body);
+  color: #fff;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#bag.open { display: flex; }
+#bag *, #bag *::before, #bag *::after { box-sizing: border-box; }
+#bag button { font: inherit; color: inherit; margin: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#bag button:disabled { cursor: default; }
+#bag button:focus { outline: none; }
+#bag button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+#bag .bag-px { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+#bag .bag-panel {
+  width: 100%; max-width: 760px;
+  height: 600px; max-height: 100%;
+  display: flex; flex-direction: column;
+  background: #16292e;
+  border: 3px solid #0a1417;
+  border-radius: 6px;
+  box-shadow: 0 6px 0 #0a1417;
+  overflow: hidden;
+}
+
+/* header */
+#bag .bag-head {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 8px 8px 14px;
+  background: #10201f;
+  border-bottom: 3px solid #0a1417;
+}
+#bag .bag-title {
+  margin: 0; font-family: var(--font-display); font-weight: 800;
+  font-size: 22px; letter-spacing: .5px; line-height: 1;
+}
+#bag .bag-goal {
+  flex: 1 1 auto; min-width: 0; min-height: 40px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px;
+  background: #1f3a40; border: 3px solid #0a1417; border-radius: 5px;
+  box-shadow: 0 3px 0 #0a1417;
+  text-align: left;
+  font-size: 14px; color: #fff;
+}
+#bag .bag-goal:disabled { box-shadow: none; }
+#bag .bag-goal-flag {
+  flex: 0 0 auto; width: 12px; height: 16px; position: relative;
+  border-left: 3px solid #f08aa8;
+}
+#bag .bag-goal-flag::after {
+  content: ""; position: absolute; left: 0; top: 0;
+  border-left: 9px solid #f08aa8; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+#bag .bag-goal-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bag .bag-close {
+  flex: 0 0 auto; width: 44px; height: 44px; position: relative;
+  background: #c4566f; border: 3px solid #0a1417; border-radius: 5px;
+  box-shadow: 0 3px 0 #0a1417;
+}
+#bag .bag-close::before, #bag .bag-close::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 22px; height: 5px; margin: -2.5px 0 0 -11px;
+  background: #fff; border-radius: 1px;
+  transform: rotate(45deg);
+}
+#bag .bag-close::after { transform: rotate(-45deg); }
+#bag .bag-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a1417; }
+
+/* body: two independent scroll columns */
+#bag .bag-body {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 296px 1fr;
+}
+#bag .bag-side, #bag .bag-list {
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#bag .bag-side {
+  min-height: 0;
+  padding: 10px 10px 14px 12px;
+  border-right: 3px solid #0a1417;
+  background: #132428;
+}
+#bag .bag-craft { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+
+#bag .bag-sec + .bag-sec { margin-top: 12px; }
+#bag .bag-h {
+  margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: #9fb8bd;
+}
+#bag .bag-h-info { color: #fff; text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bag .bag-empty { color: #9fb8bd; font-size: 13px; padding: 8px 2px; }
+
+/* generic slot */
+#bag .bag-slot {
+  position: relative;
+  background: #0f1e21; border: 3px solid #0a1417; border-radius: 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0;
+}
+#bag .bag-n {
+  position: absolute; right: 2px; bottom: 1px;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1;
+  color: #fff;
+  text-shadow: 2px 0 0 #0a1417, -2px 0 0 #0a1417, 0 2px 0 #0a1417, 0 -2px 0 #0a1417, 2px 2px 0 #0a1417;
+}
+
+/* tools */
+#bag .bag-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#bag .bag-tool { height: 66px; padding-top: 4px; opacity: .38; }
+#bag .bag-tool .bag-px { width: 32px; height: 32px; filter: grayscale(1) brightness(.8); }
+#bag .bag-tool.has { opacity: 1; background: #1f3a40; }
+#bag .bag-tool.has .bag-px { filter: none; }
+#bag .bag-tool[data-tier="t1"] { border-color: #6b4524; }
+#bag .bag-tool[data-tier="t2"] { border-color: #5d686c; }
+#bag .bag-tool[data-tier="t3"] { border-color: #b9c6cb; }
+#bag .bag-tool[data-tier="t0"] { border-color: #3f8a64; }
+#bag .bag-pips { display: flex; gap: 3px; height: 6px; margin-top: 3px; }
+#bag .bag-pips i { width: 8px; height: 6px; background: #0a1417; border-radius: 1px; }
+#bag .bag-pips i.on.t0 { background: #7ad0a0; }
+#bag .bag-pips i.on.t1 { background: #c08a52; }
+#bag .bag-pips i.on.t2 { background: #a7b0b4; }
+#bag .bag-pips i.on.t3 { background: #eef4f6; }
+#bag .bag-slot-lab { font-size: 11px; line-height: 1; margin-top: 4px; color: #9fb8bd; font-weight: 600; }
+#bag .bag-tool.has .bag-slot-lab { color: #fff; }
+
+/* food */
+#bag .bag-food { display: flex; gap: 6px; align-items: stretch; }
+#bag .bag-food-list { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#bag .bag-fd { height: 48px; opacity: .38; }
+#bag .bag-fd.has { opacity: 1; background: #1f3a40; }
+#bag .bag-fd .bag-px { width: 30px; height: 30px; }
+#bag .bag-fd:not(.has) .bag-px { filter: grayscale(1); }
+
+/* buttons */
+#bag .bag-btn {
+  min-height: 44px; padding: 0 14px;
+  font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: .3px;
+  background: #f08aa8; color: #2a0f18;
+  border: 3px solid #0a1417; border-radius: 5px;
+  box-shadow: 0 4px 0 #0a1417;
+}
+#bag .bag-btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #0a1417; }
+#bag .bag-btn:disabled { background: #2a3f44; color: #7d969b; box-shadow: 0 2px 0 #0a1417; }
+#bag .bag-eat { flex: 0 0 64px; min-height: 48px; padding: 0 6px; }
+
+/* materials */
+#bag .bag-mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+#bag .bag-mat { height: 48px; background: #1f3a40; }
+#bag .bag-mat .bag-px { width: 32px; height: 32px; }
+#bag .bag-mat:hover { border-color: #3c6168; }
+
+/* tabs */
+#bag .bag-tabs {
+  flex: 0 0 auto; display: flex; gap: 6px;
+  padding: 8px 10px 8px;
+  border-bottom: 3px solid #0a1417;
+  background: #132428;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+#bag .bag-tab {
+  flex: 1 0 auto; min-height: 40px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: #1f3a40; border: 3px solid #0a1417; border-radius: 5px;
+  box-shadow: 0 3px 0 #0a1417;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; color: #9fb8bd;
+}
+#bag .bag-tab.sel { background: #f08aa8; color: #2a0f18; }
+#bag .bag-badge {
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px;
+  background: #7ad0a0; color: #0c2a1b; border: 2px solid #0a1417;
+  font-size: 12px; line-height: 16px; text-align: center;
+}
+
+/* recipe list */
+#bag .bag-list { flex: 1 1 auto; min-height: 0; padding: 10px 10px 14px; }
+#bag .bag-card {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 10px;
+  background: #1a3136; border: 3px solid #0a1417; border-radius: 6px;
+  box-shadow: 0 4px 0 #0a1417;
+}
+#bag .bag-card + .bag-card { margin-top: 10px; }
+#bag .bag-card.can { background: #1d3a37; border-color: #0a1417; box-shadow: 0 4px 0 #0a1417, inset 4px 0 0 #7ad0a0; }
+#bag .bag-card:not(.can):not(.pop) .bag-res, #bag .bag-card:not(.can):not(.pop) .bag-arrow { opacity: .55; }
+#bag .bag-card.owned:not(.pop) { opacity: .55; }
+#bag .bag-card.goal { border-color: #f08aa8; margin-top: 14px; }
+#bag .bag-card.goal:first-child { margin-top: 8px; }
+#bag .bag-ribbon {
+  position: absolute; left: 8px; top: -11px;
+  padding: 1px 7px; border-radius: 4px;
+  background: #f08aa8; color: #2a0f18; border: 2px solid #0a1417;
+  font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: .8px; text-transform: uppercase;
+}
+
+#bag .bag-ings { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+#bag .bag-ing {
+  width: 50px; padding: 3px 0 2px;
+  display: flex; flex-direction: column; align-items: center;
+  background: #0f1e21; border: 2px solid #0a1417; border-radius: 4px;
+}
+#bag .bag-ing .bag-px { width: 28px; height: 28px; }
+#bag .bag-ing-n { margin-top: 2px; font-family: var(--font-display); font-weight: 800; font-size: 13px; line-height: 1; }
+#bag .bag-ing.ok .bag-ing-n { color: #7ad0a0; }
+#bag .bag-ing.short { background: #3a2026; border-color: #0a1417; }
+#bag .bag-ing.short .bag-ing-n { color: #ff8f8f; }
+#bag .bag-ing.short .bag-px { opacity: .6; }
+
+#bag .bag-arrow {
+  flex: 0 0 auto; width: 0; height: 0;
+  border-left: 10px solid #9fb8bd; border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+}
+#bag .bag-card.can .bag-arrow { border-left-color: #7ad0a0; }
+
+#bag .bag-res { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#bag .bag-res-icon {
+  position: relative; width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  background: #0f1e21; border: 3px solid #0a1417; border-radius: 5px;
+}
+#bag .bag-card.can .bag-res-icon { border-color: #3f8a64; }
+#bag .bag-res-icon .bag-px { width: 34px; height: 34px; }
+#bag .bag-res-name {
+  max-width: 92px; text-align: center;
+  font-size: 12px; line-height: 1.15; font-weight: 600; color: #fff;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+#bag .bag-plus {
+  position: absolute; left: 50%; top: -6px; transform: translateX(-50%);
+  font-family: var(--font-display); font-weight: 800; font-size: 18px; color: #7ad0a0;
+  text-shadow: 2px 2px 0 #0a1417; opacity: 0; pointer-events: none; white-space: nowrap;
+}
+#bag .bag-go { flex: 0 0 84px; min-height: 48px; padding: 0 4px; }
+#bag .bag-card.can .bag-go { background: #7ad0a0; color: #0c2a1b; }
+#bag .bag-card.goal.can .bag-go { background: #f08aa8; color: #2a0f18; }
+
+/* feedback */
+#bag .bag-card.pop .bag-res-icon { animation: bag-pop .45s ease-out; }
+#bag .bag-card.pop .bag-plus { animation: bag-rise .9s ease-out; }
+#bag .bag-card.pop .bag-go:disabled, #bag .bag-card.pop .bag-go { background: #7ad0a0; color: #0c2a1b; }
+#bag .bag-card.fail { animation: bag-shake .3s; }
+#bag .bag-card.flash { animation: bag-flash .8s; }
+#bag .bag-eat.pop { animation: bag-pop .35s; }
+@keyframes bag-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes bag-rise { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+@keyframes bag-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes bag-flash { 0%, 60% { background: #4a2a35; } 100% { background: #1a3136; } }
+@media (prefers-reduced-motion: reduce) {
+  #bag .bag-card.pop .bag-res-icon, #bag .bag-card.pop .bag-plus, #bag .bag-card.fail, #bag .bag-card.flash { animation: none; }
+}
+
+/* ---------- phone landscape / short screens ---------- */
+@media (max-height: 460px) {
+  #bag { padding: 4px max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left)); }
+  #bag .bag-panel { max-width: none; height: 100%; border-radius: 5px; box-shadow: none; }
+  #bag .bag-head { padding: 4px 4px 4px 10px; gap: 8px; }
+  #bag .bag-title { font-size: 18px; }
+  #bag .bag-goal { min-height: 40px; font-size: 13px; }
+  #bag .bag-close { width: 42px; height: 40px; }
+  #bag .bag-body { grid-template-columns: 284px 1fr; }
+  #bag .bag-side { padding: 8px 8px 10px 8px; }
+  #bag .bag-sec + .bag-sec { margin-top: 8px; }
+  #bag .bag-h { margin-bottom: 4px; }
+  #bag .bag-tool { height: 58px; padding-top: 2px; }
+  #bag .bag-tool .bag-px { width: 28px; height: 28px; }
+  #bag .bag-tabs { padding: 6px 8px; gap: 5px; }
+  #bag .bag-tab { min-height: 40px; font-size: 13px; padding: 0 8px; }
+  #bag .bag-list { padding: 8px 8px 10px; }
+  #bag .bag-card { padding: 5px 5px 5px 8px; gap: 6px; }
+  #bag .bag-card + .bag-card { margin-top: 8px; }
+  #bag .bag-ing { width: 44px; }
+  #bag .bag-ing .bag-px { width: 24px; height: 24px; }
+  #bag .bag-ing-n { font-size: 12px; }
+  #bag .bag-res { flex: 0 0 120px; flex-direction: row; gap: 6px; }
+  #bag .bag-res-icon { width: 42px; height: 42px; flex: 0 0 42px; }
+  #bag .bag-res-icon .bag-px { width: 30px; height: 30px; }
+  #bag .bag-res-name { text-align: left; max-width: 72px; }
+  #bag .bag-go { flex-basis: 76px; min-height: 44px; font-size: 16px; }
+}
+
+/* ---------- mid widths (small tablets, phones ~640-740 wide) ---------- */
+@media (max-width: 740px) {
+  #bag .bag-body { grid-template-columns: 232px 1fr; }
+  #bag .bag-tools, #bag .bag-food-list { gap: 4px; }
+  #bag .bag-food { gap: 4px; }
+  #bag .bag-eat { flex-basis: 52px; }
+  #bag .bag-tab { flex: 1 1 0; min-width: 0; padding: 0 4px; gap: 4px; font-size: 12px; }
+  #bag .bag-res { flex-basis: 104px; }
+  #bag .bag-res-name { max-width: 58px; }
+  #bag .bag-go { flex-basis: 68px; }
+}
+
+/* ---------- narrow portrait: stack the columns ---------- */
+@media (max-width: 600px) and (min-height: 461px) {
+  #bag { padding: 6px; }
+  #bag .bag-panel { height: 100%; }
+  #bag .bag-body { display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #bag .bag-side { border-right: 0; border-bottom: 3px solid #0a1417; overflow: visible; }
+  #bag .bag-craft, #bag .bag-list { overflow: visible; }
+}
+
+/* optional open button the game may add: <button id="bag-btn">Çanta</button> */
+#bag-btn {
+  min-width: 48px; min-height: 48px; padding: 0 12px;
+  font-family: var(--font-display); font-weight: 800; font-size: 15px; color: #fff;
+  background: #16292e; border: 3px solid #0a1417; border-radius: 6px;
+  box-shadow: 0 4px 0 #0a1417; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#bag-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a1417; }
+#bag-btn:focus { outline: none; }
+#bag-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+
+  /* ---------- job board, mining bar, bag button ---------- */
+  #board { display: block; pointer-events: auto; margin-top: 2px; }
+  #board .job { display: flex; align-items: center; gap: 5px; padding: 2px 0; color: var(--muted); cursor: pointer; line-height: 1.3; }
+  #board .job.on { color: var(--text); font-weight: 700; }
+  #board .job span { flex: 1; min-width: 0; }
+  #board .job button { flex: none; width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--panel-line); background: transparent; color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+  #board-count { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  body.kid #board, body.kid #board-count { display: none; }
+  body.touch #board .job:not(.on) { display: none; }
+  body.touch #board .job span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.touch #board-count { display: none; }
+  #mine-bar { position: fixed; left: 50%; top: 50%; width: 46px; height: 6px; margin: 16px 0 0 -23px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); overflow: hidden; display: none; pointer-events: none; z-index: 5; }
+  #mine-bar i { display: block; height: 100%; width: 0; background: #f2c94c; }
+  #btn-bag {
+    position: fixed; right: 16px; top: 56px; display: none; padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font: 700 13px var(--font-display); cursor: pointer;
+  }
+  body.playing.adv:not(.kid) #btn-bag { display: block; }
+  body.touch #btn-bag { right: max(8px, env(safe-area-inset-right)); top: 44px; padding: 6px 12px; }
 </style>
 </head>
 <body>
@@ -478,7 +826,8 @@
 <div id="death" hidden><div><b>Yenildin</b><p id="death-why"></p><p id="death-tip"></p><p class="small">Başlangıç noktasına döndün. Çantan ve aletlerin duruyor.</p><button type="button">Devam et</button></div></div>
 <div id="hurt"></div>
 <div id="crosshair"></div>
-<div id="info"><b id="world-name">Küp Ada</b><br><span id="coords">—</span><br><span id="net">Tek oyunculu</span><br><span id="save">Kayıt: kapalı</span><br><span id="level"></span><span id="xp-pop"></span><span id="xpbar"><i id="xp-fill"></i></span><span id="city"></span><br><span id="quest"></span><span id="qbar"><i id="q-fill"></i></span></div>
+<div id="mine-bar"><i id="mine-fill"></i></div>
+<div id="info"><b id="world-name">Küp Ada</b><br><span id="coords">—</span><br><span id="net">Tek oyunculu</span><br><span id="save">Kayıt: kapalı</span><br><span id="level"></span><span id="xp-pop"></span><span id="xpbar"><i id="xp-fill"></i></span><span id="city"></span><br><span id="quest"></span><span id="board"></span><span id="qbar"><i id="q-fill"></i></span><span id="board-count"></span></div>
 <div id="star-pop" aria-hidden="true">⭐</div>
 <div id="block-name"></div>
 <button id="page-btn" type="button">Doğa 1/6</button>
@@ -500,6 +849,7 @@
 <div id="photo" hidden><img id="photo-img" alt="Şehrinin fotoğrafı"><p>Kaydetmek için resme basılı tut. Bilgisayarda sağ tıkla ve "Resmi farklı kaydet"i seç.</p><button id="photo-close" type="button">Kapat</button></div>
 <div id="toast" role="status"></div>
 <button id="btn-menu" type="button">Menü</button>
+<button id="btn-bag" type="button">Çanta</button>
 <div id="notes">
 <div id="goal" hidden><span id="goal-text"></span><span id="goal-need"></span><button id="goal-make" type="button" hidden>Üret</button></div>
 <div id="kid" hidden><span id="kid-act"></span><button id="kid-make" type="button" aria-label="Yap" hidden>🔨 ➜</button><canvas id="kid-block" width="16" height="16"></canvas><span id="kid-emoji" hidden></span><span id="kid-pips"></span><button id="kid-say" type="button" aria-label="Görevi tekrar söyle">🔊</button></div>
@@ -568,12 +918,14 @@
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Yürü</dd>
       <dt><kbd>Boşluk</kbd></dt><dd>Zıpla, suda yüz</dd>
       <dt><kbd>Shift</kbd></dt><dd>Koş</dd>
-      <dt><kbd>Sol tık</kbd></dt><dd>Bloğu kır, yaratığa vur</dd>
+      <dt><kbd>Sol tık</kbd></dt><dd>Bloğu kır (Macera modunda basılı tut), yaratığa vur</dd>
       <dt><kbd>Sağ tık</kbd> / <kbd>E</kbd></dt><dd>Blok koy</dd>
       <dt><kbd>1</kbd>–<kbd>8</kbd> / tekerlek</dt><dd>Blok seç</dd>
       <dt><kbd>Q</kbd></dt><dd>Blok sayfasını değiştir (64 blok)</dd>
       <dt><kbd>N</kbd></dt><dd>Bu dünyanın yeni haritasını üret</dd>
       <dt><kbd>F</kbd></dt><dd>Ye (Macera modu)</dd>
+      <dt><kbd>I</kbd></dt><dd>Çanta ve üretim (Macera modu)</dd>
+      <dt><kbd>J</kbd> / <kbd>K</kbd></dt><dd>Sıradaki işe bak / bu işi değiştir</dd>
       <dt><kbd>R</kbd></dt><dd>Görevi tekrar söyle (okuma bilmeyenler)</dd>
       <dt><kbd>B</kbd></dt><dd>Şehir kur: tasarım seç (Q sıradaki, G stil, R çevir, E kur)</dd>
       <dt><kbd>P</kbd></dt><dd>Fotoğraf çek</dd>
@@ -585,7 +937,7 @@
     <dl class="keys touch-help">
       <dt>Sol taraf</dt><dd>Sürükle: yürü</dd>
       <dt>Sağ taraf</dt><dd>Sürükle: etrafa bak</dd>
-      <dt>Kısa dokunuş</dt><dd>Bloğu kır, yaratığa vur</dd>
+      <dt>Kısa dokunuş</dt><dd>Bloğu kır (Macera modunda basılı tut), yaratığa vur</dd>
       <dt>Koy</dt><dd>Seçili bloğu koy</dd>
       <dt>Zıpla</dt><dd>Zıpla, suda yüz</dd>
       <dt>Menü</dt><dd>Duraklat, üretim ve dünya seçimi</dd>
@@ -1632,6 +1984,7 @@
     if (mode === 'gather' && (got === COAL || got === IRON || got === GOLD || got === CRYSTAL)) prog.ores[got] = 1;
     discover('b' + got);
     bump('broke', 1);
+    jobEvent('brk', got);
     kidEvent('break', got);
     if (mode === 'gather' && got > 0 && got < inv.length) {
       inv[got]++;
@@ -1662,6 +2015,7 @@
     tut.placed = true;
     discover('b' + put);
     bump('placed', 1);
+    jobEvent('place', put);
     kidEvent('place', put);
     if (put === CAVEART) bump('art', 1);
     armSwing('');
@@ -1794,7 +2148,8 @@
     if (r.tool) tools[r.tool[0]] = r.tool[1];
     else if (r.item) items[r.item] += r.n;
     else inv[r.out] += r.n;
-    keepBag(); blip('place'); renderBag(); checkQuests();
+    keepBag(); if (music) music.sfx('craft'); else blip('place'); renderBag(); checkQuests();
+    jobEvent('craft', RECIPES.indexOf(r));
     flashName('Ürettin: ' + recipeName(r));
     return true;
   }
@@ -1971,11 +2326,11 @@
   document.getElementById('play').addEventListener('click', start);
   document.getElementById('btn-menu').addEventListener('click', function () { setPlaying(false); });
   var soundEl = document.getElementById('sound');
-  function setMuted(m) { muted = m; soundEl.textContent = m ? 'Ses: kapalı' : 'Ses: açık'; }
+  function setMuted(m) { muted = m; soundEl.textContent = m ? 'Ses: kapalı' : 'Ses: açık'; if (music) music.setMuted(m); }
   soundEl.addEventListener('click', function () { initAudio(); setMuted(!muted); });
   document.addEventListener('pointerlockerror', useDragMode);
   document.addEventListener('pointerlockchange', function () {
-    if (dragMode) return;
+    if (dragMode || bagOn) return;
     if (document.pointerLockElement === canvas) lockedOnce = true;
     setPlaying(document.pointerLockElement === canvas);
   });
@@ -1984,9 +2339,10 @@
   canvas.addEventListener('mousedown', function (e) {
     if (!playing || touchMode) return;
     if (dragMode) { dragDist = 0; dragButton = e.button; return; }
-    if (e.button === 0) primaryAction();
+    if (e.button === 0) { mine.held = true; primaryAction(); }
     else if (e.button === 2) placeBlock();
   });
+  window.addEventListener('mouseup', function (e) { if (e.button === 0) mine.held = false; });
   window.addEventListener('mousemove', function (e) {
     if (!playing || touchMode) return;
     if (dragMode) {
@@ -2079,6 +2435,7 @@
       if (e.code === 'Enter') start();
       return;
     }
+    if (bagOn) { if (e.code === 'KeyI' && !e.repeat) bagUI.close(); return; }
     keys[e.code] = true;
     if (e.repeat) return;
     if (e.code.indexOf('Digit') === 0) {
@@ -2092,6 +2449,9 @@
     else if (e.code === 'KeyP') takePhoto();
     else if (e.code === 'KeyT') tutorSkip();
     else if (e.code === 'KeyF') eat();
+    else if (e.code === 'KeyI') openBag();
+    else if (e.code === 'KeyJ') boardNext();
+    else if (e.code === 'KeyK') boardSkip(jobOn);
     else if (e.code === 'KeyR') { if (build.on) buildRotate(); else kidRepeat(); }
     else if (e.code === 'KeyC') kidEvent('make');
     else if (e.code === 'KeyN') switchWorld('key-n', function () {
@@ -2143,10 +2503,15 @@
   }
 
   // ---------- Sound ----------
-  var audio = null, muted = false;
+  var audio = null, muted = false, music = null;
   function initAudio() {
     if (audio) return;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+    if (audio) try {
+      music = makeMusic(); music.start(audio); music.setVolume(0.55); music.setMuted(muted);
+      music.setMood(playing ? world.id : 'menu');
+      klog('Müzik başladı');
+    } catch (e) { music = null; klog('Müzik başlatılamadı: ' + e.message); }
   }
   function blip(kind) {
     if (!audio || muted) return;
@@ -2755,11 +3120,17 @@
   // ---------- Progress: quests, levels, discovery journal ----------
   // Kept per player in this browser. Every first meeting (a block, an animal, a place) opens a journal
   // entry with a real-world fact; quests give a next thing to do; both give XP towards a level.
-  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {} };
+  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {} };
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
+        if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
+        var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
+        ['a', 'n', 'v', 'x', 'z', 'b', 'xp'].forEach(function (k) { if (typeof j[k] === 'number' && isFinite(j[k])) o[k] = j[k]; });
+        return o;
+      });
       if (typeof keptProg.kidProj === 'string') prog.kidProj = keptProg.kidProj.slice(0, 8);
       ['worlds', 'ores', 'seen', 'done', 'kidMade'].forEach(function (k) {
         if (keptProg[k] && typeof keptProg[k] === 'object') for (var key in keptProg[k]) if (keptProg[k][key]) prog[k][key] = 1;
@@ -2770,7 +3141,14 @@
   function keepProg() { try { localStorage.setItem('kupada.progress.v1', JSON.stringify(prog)); } catch (e) {} }
   var LEVELS = [0, 50, 120, 220, 360, 540, 720, 950, 1300, 1700];
   var LEVEL_NAMES = ['Çırak', 'Kalfa', 'Usta', 'Kâşif', 'Mimar', 'Baş mimar', 'Büyük usta', 'Efsane', 'Zaman yolcusu', 'Yıldız gezgini'];
-  function levelOf(xp) { var l = 0; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i; return l; }
+  // After the last named level a new one comes every LEVEL_STEP points, without end.
+  var LEVEL_STEP = 400, LEVEL_TOP = LEVELS.length - 1;
+  function levelOf(xp) {
+    if (xp >= LEVELS[LEVEL_TOP]) return LEVEL_TOP + Math.floor((xp - LEVELS[LEVEL_TOP]) / LEVEL_STEP);
+    var l = 0; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i; return l;
+  }
+  function levelAt(l) { return l <= LEVEL_TOP ? LEVELS[l] : LEVELS[LEVEL_TOP] + (l - LEVEL_TOP) * LEVEL_STEP; }
+  function levelName(l) { return l <= LEVEL_TOP ? LEVEL_NAMES[l] : LEVEL_NAMES[LEVEL_TOP] + ' ' + (l - LEVEL_TOP + 1); }
 
   var JOURNAL = {}, JOURNAL_ORDER = [];
   function J(id, title, fact) { JOURNAL[id] = { t: title, f: fact }; JOURNAL_ORDER.push(id); }
@@ -2874,7 +3252,7 @@
     var before = levelOf(prog.xp);
     prog.xp += n;
     var after = levelOf(prog.xp);
-    if (after > before && !kid) { say('🎉 Seviye atladın! Artık ' + LEVEL_NAMES[after] + ' oldun.'); fanfare(); if (playing) fireworks(); }
+    if (after > before && !kid) { say('🎉 Seviye atladın! Artık ' + levelName(after) + ' oldun.'); if (music) music.sfx('levelup'); else fanfare(); if (playing) fireworks(); }
     if (!kid && n > 0) {
       var pop = document.getElementById('xp-pop');
       pop.textContent = '+' + n + ' XP'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
@@ -2883,6 +3261,7 @@
   // a short rising tune for a finished quest, a new level, a bigger city
   function fanfare() {
     if (!audio || muted) return;
+    if (music) { music.sfx('goal'); return; }
     try {
       [523, 659, 784, 1047].forEach(function (f, i) {
         var t = audio.currentTime + i * 0.11, osc = audio.createOscillator(), gain = audio.createGain();
@@ -2895,19 +3274,17 @@
   function renderProgHud() {
     if (kid) { levelEl.textContent = '⭐ ' + prog.stars + (prog.kidMade.pick ? ' · ⛏️' : ''); questEl.textContent = ''; return; }
     var l = levelOf(prog.xp);
-    levelEl.textContent = 'Seviye ' + (l + 1) + ' · ' + LEVEL_NAMES[l];
-    var lo = LEVELS[l], hi = LEVELS[l + 1];
+    levelEl.textContent = 'Seviye ' + (l + 1) + ' · ' + levelName(l);
+    var lo = levelAt(l), hi = levelAt(l + 1);
     document.getElementById('xp-fill').style.width = (hi ? Math.round((prog.xp - lo) / (hi - lo) * 100) : 100) + '%';
-    var next = null;
-    for (var i = 0; i < QUESTS.length; i++) if (!prog.done[QUESTS[i].id] && (mode === 'gather' || !QUESTS[i].adv)) { next = QUESTS[i]; break; }
-    document.getElementById('q-fill').style.width = (next ? Math.round(Math.min(next.val(), next.need) / next.need * 100) : 100) + '%';
-    questEl.textContent = next ? '🎯 ' + next.text + ' (' + Math.min(next.val(), next.need) + '/' + next.need + ')' : (mode === 'gather' ? 'Bütün görevler tamam' : 'Kalan görevler Macera modunda');
+    questEl.textContent = '';
+    boardShown = ''; boardRender();
   }
   function renderProgCard() {
     renderWorldLocks();
     var l = levelOf(prog.xp);
-    document.getElementById('card-level').textContent = 'Seviye ' + (l + 1) + ' · ' + LEVEL_NAMES[l] + ' · ' + prog.xp + ' XP' +
-      (l + 1 < LEVELS.length ? ' (sonraki seviye: ' + LEVELS[l + 1] + ' XP)' : '');
+    document.getElementById('card-level').textContent = 'Seviye ' + (l + 1) + ' · ' + levelName(l) + ' · ' + prog.xp + ' XP' +
+      ' (sonraki seviye: ' + levelAt(l + 1) + ' XP) · ' + prog.jobs + ' iş bitti';
     var qEl = document.getElementById('quests'), jEl = document.getElementById('journal'), done = 0;
     qEl.textContent = ''; jEl.textContent = '';
     QUESTS.forEach(function (q) {
@@ -4385,6 +4762,7 @@
     armSwing('');
   }
   function cityAdd(job) {
+    jobEvent('stamp', 0);
     var c = city(true), before = cityLevel(c.pop);
     c.n++; c.pop += job.b.pop;
     c.b.push([job.x, job.y, job.z]);
@@ -5113,7 +5491,7 @@
     else if (room) room.emit('hit', { id: hit.id, d: dmg }).catch(function () {});
     return true;
   }
-  function primaryAction() { var fought = attack(); if (!fought) breakBlock(); armSwing(fought ? 'sword' : 'pick'); }
+  function primaryAction() { var fought = attack(); if (!fought) { if (mineSlow()) mineStart(); else breakBlock(); } armSwing(fought ? 'sword' : 'pick'); }
   function onHit(msg) {
     if (msg.sameTab || !isHost()) return;
     var d = msg.data;
@@ -5138,7 +5516,7 @@
     else if (items.egg > 0) { items.egg--; setHunger(hunger + 2); flashName('Yumurta yedin'); }
     else if (items.fruit > 0) { items.fruit--; setHunger(hunger + 2); flashName('Meyve yedin'); }
     else { flashName('Yiyecek yok: yaprak kır, balık tut ya da ekmek üret'); return; }
-    blip('place'); keepBag(); renderBag();
+    if (music) music.sfx('eat'); else blip('place'); keepBag(); renderBag();
   }
   var CAUSES = {
     fire: ['Ejderha ateşi', 'Ejderha ateş püskürtürken bir çatının altına gir.'],
@@ -5161,6 +5539,7 @@
     var why = CAUSES[cause] || CAUSES.creature, label = cause === 'creature' || !cause ? (who || 'Yaratık') : why[0];
     flashName('−' + amount + ' can · ' + label);
     setHealth(hp - amount);
+    if (music) music.sfx(hp > 0 ? 'hurt' : 'defeat');
     hurtCd = 1; regenT = 0;
     hurtEl.classList.add('on');
     setTimeout(function () { hurtEl.classList.remove('on'); }, 60);
@@ -5571,6 +5950,9 @@
     guard('chunks', function () { streamWorld(3, 2); });
     seabed.position.x = water.position.x = Math.floor(player.x); seabed.position.z = water.position.z = Math.floor(player.z);
     guard('goal', function () { goalTick(dt); });
+    guard('jobs', function () { boardTick(dt); });
+    guard('mine', function () { mineTick(dt); });
+    guard('music', function () { musicTick(dt); });
     guard('tutor', function () { tutorCheck(); });
     guard('creatures', function () { updateCreatures(dt); });
     guard('net', function () { updateNet(dt); });
@@ -5581,6 +5963,1599 @@
     if (frames === 1) klog('İlk kare çizildi · tuval ' + canvas.width + 'x' + canvas.height + ' · sahnede ' + scene.children.length + ' parça');
     if (now - beat > 10000) { klog('Çalışıyor · ' + Math.round((frames - beatFrames) / ((now - beat) / 1000)) + ' kare/sn · ' + (playing ? 'oyunda' : 'menüde') + ' · konum ' + (Math.floor(player.x) - ORG) + ',' + Math.floor(player.y) + ',' + (Math.floor(player.z) - ORG)); beat = now; beatFrames = frames; }
   }
+
+  // ---------- Pixel icons for tools and food (bag screen) ----------
+  var SPRITES = { pick: '..hhhhhh.....hhhhhhhh...hh....shhh........sshh.......ss.hh......ss..hh.....ss....h....ss.........ss.........ss..........s.......................', sword: '..........hh.........hhh........hhh........hhh........hhh........hhh.....s..hhh......sshhh........sss........ssss.......ss..ss......s...........', axe: '.....hhh........hhhhs......hhhhss......hhhss........h.ss.........ss.........ss.........ss.........ss.........ss.........ss......................', shovel: '.........hh.........hhhh.......hhhhh.......hhhh.......shhh.......ss.........ss.........ss.........ss.........ss.........sss..........s..........', shears: 'h.........h.hh.......hh..hh.....hh....hh...hh......hh.hh........hhh.........hhh........rr.rr......rr...rr....r.r...r.r...rrr...rrr..............', snorkel: '.........oo..........o...........o...kkkkkkk.o..kbbbkbbbko..kbbbkbbbko..kbbbkbbbko...kkk.kkk.o..........oo......................................', fins: '....gg..........gg.........gggg........gggg.......gggggg......gggggg.....gggggggg....gggggggg...gggggggggg..gg.gg.gg.gg.g..g..g..g..............', armor: '.hh......hh.hhhh.hh.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhh...hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh.....hhhhhh...............', fruit: '......s..........sgg.......rrsrrg.....rrrrrrr....rrrrrrrrr...rrwrrrrrr...rrwrrrrrr...rrrrrrrrr...rrrrrrrrr....rrrrrrr......rr.rr................', bread: '...........................yyyyyy.....yywywywy...yyyyyyyyyy..yyyyyyyyyy..yccccccccy..yccccccccy..yyyyyyyyyy.....................................', fish: '............................bbbb...b..bbbbbbb.bb.bbkbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbb.bbbbbbbb.bb...bbbbb...b....................................', egg: '................wwww.......wwwwww.....wwwwwwww....wwwwwwww...wwwwwwwwww..wwwwwwwwww..wwwwwwwwww..wwwwwwwwww...wwwwwwww.....wwwwww...............' };
+  var SPR_COL = { s: '#8a5a2b', r: '#d8443c', g: '#4fae5a', o: '#f08a3c', k: '#1c2a30', b: '#5db3e6', w: '#f6f1e4', y: '#c98a3c', c: '#f0d59a' };
+  var SPR_HEAD = ['#9aa3a8', '#b98a4e', '#9a9a9a', '#e2e6ea'];
+  function drawTool(c, kind, tier) {
+    var g = c.getContext('2d'), sp = SPRITES[kind];
+    g.clearRect(0, 0, c.width, c.height);
+    if (!sp) return;
+    var head = kind === 'pick' ? SPR_HEAD[tier] || SPR_HEAD[1] : kind === 'sword' ? SPR_HEAD[(tier || 1) + 1] : kind === 'axe' || kind === 'shovel' ? SPR_HEAD[2] : SPR_HEAD[3];
+    for (var i = 0; i < 144; i++) {
+      var ch = sp.charAt(i);
+      if (ch === '.') continue;
+      g.fillStyle = ch === 'h' ? head : SPR_COL[ch];
+      g.fillRect(2 + i % 12, 2 + Math.floor(i / 12), 1, 1);
+    }
+  }
+  function drawBlockIcon(c, id) {
+    var g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    if (BLOCKS[id]) g.drawImage(atlas, BLOCKS[id].tiles[1] * TILE, 0, TILE, TILE, 0, 0, c.width, c.height);
+  }
+
+  // ---------- Bag and crafting screen ----------
+  var bagOn = false;
+  function makeBagUI(api) {
+    var TOOL_KINDS = ['pick', 'sword', 'axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor'];
+    var TOOL_NAMES = { pick: 'Kazma', sword: 'Kılıç', axe: 'Balta', shovel: 'Kürek', shears: 'Makas', snorkel: 'Şnorkel', fins: 'Palet', armor: 'Zırh' };
+    var TOOL_MAX = { pick: 3, sword: 2, axe: 1, shovel: 1, shears: 1, snorkel: 1, fins: 1, armor: 1 };
+    var TIER_NAMES = { pick: ['', 'Tahta', 'Taş', 'Demir'], sword: ['', 'Taş', 'Demir'] };
+    var FOODS = ['fruit', 'bread', 'fish', 'egg'];
+    var FOOD_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta' };
+    var TABS = [['all', 'Hepsi'], ['tool', 'Aletler'], ['block', 'Bloklar'], ['food', 'Yiyecek']];
+
+    var isOpen = false;
+    var tab = 'all';
+    var toolSlots = {};
+    var foodSlots = {};
+    var matCells = {};
+    var cards = [];
+    var tabBtns = {};
+    var lastRecipeCount = -1;
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function px(cls) {
+      var c = el('canvas', 'bag-px' + (cls ? ' ' + cls : ''));
+      c.width = 16; c.height = 16;
+      return c;
+    }
+    function clear(c) { c.getContext('2d').clearRect(0, 0, 16, 16); }
+    function blockName(id) {
+      var b = api.blocks[id];
+      return (b && b.name) || ('#' + id);
+    }
+    function kindOf(r) { return r.tool ? 'tool' : (r.item ? 'food' : 'block'); }
+    function invCount(id) { return api.inv[id] || 0; }
+    function safe(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
+
+    // ---------- DOM skeleton ----------
+    var root = el('div');
+    root.id = 'bag';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Çanta');
+
+    var panel = el('div', 'bag-panel');
+    root.appendChild(panel);
+
+    var head = el('div', 'bag-head');
+    var title = el('h2', 'bag-title', 'Çanta');
+    var goalBtn = el('button', 'bag-goal');
+    goalBtn.type = 'button';
+    var goalFlag = el('span', 'bag-goal-flag');
+    var goalText = el('span', 'bag-goal-text');
+    goalBtn.appendChild(goalFlag);
+    goalBtn.appendChild(goalText);
+    var closeBtn = el('button', 'bag-close');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Kapat');
+    closeBtn.title = 'Kapat (Esc)';
+    head.appendChild(title);
+    head.appendChild(goalBtn);
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+
+    var body = el('div', 'bag-body');
+    panel.appendChild(body);
+
+    // left column: tools, food, materials
+    var side = el('div', 'bag-side');
+    body.appendChild(side);
+
+    var secTools = el('section', 'bag-sec');
+    secTools.appendChild(el('h3', 'bag-h', 'Aletler'));
+    var toolGrid = el('div', 'bag-tools');
+    secTools.appendChild(toolGrid);
+    side.appendChild(secTools);
+
+    var secFood = el('section', 'bag-sec');
+    secFood.appendChild(el('h3', 'bag-h', 'Yiyecek'));
+    var foodRow = el('div', 'bag-food');
+    var foodList = el('div', 'bag-food-list');
+    var eatBtn = el('button', 'bag-btn bag-eat', 'Ye');
+    eatBtn.type = 'button';
+    foodRow.appendChild(foodList);
+    foodRow.appendChild(eatBtn);
+    secFood.appendChild(foodRow);
+    side.appendChild(secFood);
+
+    var secMat = el('section', 'bag-sec');
+    var matHead = el('h3', 'bag-h');
+    var matTitle = el('span', null, 'Malzemeler');
+    var matInfo = el('span', 'bag-h-info');
+    matHead.appendChild(matTitle);
+    matHead.appendChild(matInfo);
+    secMat.appendChild(matHead);
+    var matGrid = el('div', 'bag-mats');
+    var matEmpty = el('div', 'bag-empty', 'Çantan boş. Blok kır, topla.');
+    secMat.appendChild(matGrid);
+    secMat.appendChild(matEmpty);
+    side.appendChild(secMat);
+
+    // right column: crafting
+    var craft = el('div', 'bag-craft');
+    body.appendChild(craft);
+    var tabsRow = el('div', 'bag-tabs');
+    tabsRow.setAttribute('role', 'tablist');
+    craft.appendChild(tabsRow);
+    var list = el('div', 'bag-list');
+    craft.appendChild(list);
+
+    TABS.forEach(function (t) {
+      var b = el('button', 'bag-tab');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.appendChild(el('span', null, t[1]));
+      var badge = el('span', 'bag-badge');
+      b.appendChild(badge);
+      b.addEventListener('click', function () {
+        if (tab === t[0]) return;
+        tab = t[0];
+        buildList();
+        list.scrollTop = 0;
+      });
+      tabsRow.appendChild(b);
+      tabBtns[t[0]] = { btn: b, badge: badge };
+    });
+
+    // tool slots (built once)
+    TOOL_KINDS.forEach(function (k) {
+      var s = el('div', 'bag-slot bag-tool');
+      var c = px();
+      s.appendChild(c);
+      var pips = el('div', 'bag-pips');
+      var pipEls = [];
+      for (var i = 0; i < TOOL_MAX[k]; i++) {
+        var p = el('i');
+        pips.appendChild(p);
+        pipEls.push(p);
+      }
+      s.appendChild(pips);
+      var lab = el('div', 'bag-slot-lab', TOOL_NAMES[k]);
+      s.appendChild(lab);
+      toolGrid.appendChild(s);
+      toolSlots[k] = { el: s, c: c, pips: pipEls, lab: lab, tier: -1 };
+    });
+
+    FOODS.forEach(function (f) {
+      var s = el('div', 'bag-slot bag-fd');
+      var c = px();
+      safe(function () { api.drawTool(c, f, 1); });
+      s.appendChild(c);
+      var n = el('span', 'bag-n');
+      s.appendChild(n);
+      s.title = FOOD_NAMES[f];
+      foodList.appendChild(s);
+      foodSlots[f] = { el: s, n: n, last: -1 };
+    });
+
+    document.body.appendChild(root);
+
+    // ---------- updates ----------
+    function updateTools() {
+      TOOL_KINDS.forEach(function (k) {
+        var t = (api.tools && api.tools[k]) || 0;
+        var s = toolSlots[k];
+        if (s.tier === t) return;
+        s.tier = t;
+        clear(s.c);
+        safe(function () { api.drawTool(s.c, k, Math.max(1, t)); });
+        s.el.classList.toggle('has', t > 0);
+        // pips coloured by the current material: t1 tahta, t2 taş, t3 demir, t0 plain owned
+        var col = TIER_NAMES[k] ? t + (k === 'sword' ? 1 : 0) : 0;
+        for (var i = 0; i < s.pips.length; i++) s.pips[i].className = i < t ? 'on t' + col : '';
+        s.el.setAttribute('data-tier', t > 0 ? 't' + col : '');
+        var tierName = TIER_NAMES[k] && t > 0 ? TIER_NAMES[k][t] : '';
+        s.el.title = TOOL_NAMES[k] + (tierName ? ' · ' + tierName : '') + (t > 0 ? '' : ' (yok)');
+      });
+    }
+
+    function updateFood() {
+      var any = false;
+      FOODS.forEach(function (f) {
+        var n = (api.items && api.items[f]) || 0;
+        var s = foodSlots[f];
+        if (n > 0) any = true;
+        if (s.last === n) return;
+        s.last = n;
+        s.n.textContent = n > 0 ? String(n) : '0';
+        s.el.classList.toggle('has', n > 0);
+      });
+      eatBtn.disabled = !any;
+    }
+
+    function updateMats() {
+      var ids = [];
+      for (var id = 1; id < api.inv.length; id++) if (invCount(id) > 0) ids.push(id);
+      ids.sort(function (a, b) { return invCount(b) - invCount(a) || a - b; });
+      var keep = {};
+      ids.forEach(function (id) {
+        var m = matCells[id];
+        if (!m) {
+          var cell = el('button', 'bag-slot bag-mat');
+          cell.type = 'button';
+          var c = px();
+          safe(function () { api.drawBlock(c, id); });
+          cell.appendChild(c);
+          var n = el('span', 'bag-n');
+          cell.appendChild(n);
+          cell.title = blockName(id);
+          cell.setAttribute('aria-label', blockName(id));
+          (function (bid) {
+            var show = function () { matInfo.textContent = blockName(bid) + ' ×' + invCount(bid); };
+            cell.addEventListener('click', show);
+            cell.addEventListener('mouseenter', show);
+            cell.addEventListener('focus', show);
+          })(id);
+          m = matCells[id] = { el: cell, n: n, last: -1 };
+        }
+        var cnt = invCount(id);
+        if (m.last !== cnt) { m.last = cnt; m.n.textContent = String(cnt); }
+        matGrid.appendChild(m.el); // re-appending moves it into sorted order
+        keep[id] = true;
+      });
+      for (var k in matCells) {
+        if (!keep[k]) {
+          if (matCells[k].el.parentNode) matCells[k].el.parentNode.removeChild(matCells[k].el);
+          delete matCells[k];
+        }
+      }
+      matEmpty.style.display = ids.length ? 'none' : '';
+      if (!ids.length) matInfo.textContent = '';
+    }
+
+    function goalRecipe() {
+      var g = safe(function () { return api.goal(); }, null);
+      if (!g || !g.recipe) return null;
+      if (api.recipes.indexOf(g.recipe) >= 0) return g.recipe;
+      // fall back to structural match
+      var key = JSON.stringify(g.recipe);
+      for (var i = 0; i < api.recipes.length; i++) if (JSON.stringify(api.recipes[i]) === key) return api.recipes[i];
+      return null;
+    }
+
+    function updateGoal() {
+      var g = safe(function () { return api.goal(); }, null);
+      if (g && g.text) {
+        goalText.textContent = g.text;
+        goalBtn.style.display = '';
+        goalBtn.disabled = !goalRecipe();
+      } else {
+        goalBtn.style.display = 'none';
+      }
+    }
+
+    function drawResult(c, r) {
+      clear(c);
+      if (r.tool) safe(function () { api.drawTool(c, r.tool[0], r.tool[1]); });
+      else if (r.item) safe(function () { api.drawTool(c, r.item, 1); });
+      else safe(function () { api.drawBlock(c, r.out); });
+    }
+
+    function outCount(r) { return r.tool ? 1 : (r.n || 1); }
+
+    function makeCard(r, isGoal) {
+      var card = el('div', 'bag-card');
+      if (isGoal) card.classList.add('goal');
+      if (isGoal) card.appendChild(el('span', 'bag-ribbon', 'Hedef'));
+
+      var ings = el('div', 'bag-ings');
+      var chips = [];
+      (r.need || []).forEach(function (nd) {
+        var chip = el('div', 'bag-ing');
+        var c = px();
+        safe(function () { api.drawBlock(c, nd[0]); });
+        chip.appendChild(c);
+        var t = el('span', 'bag-ing-n');
+        chip.appendChild(t);
+        chip.title = blockName(nd[0]) + ' ×' + nd[1];
+        ings.appendChild(chip);
+        chips.push({ el: chip, t: t, id: nd[0], need: nd[1] });
+      });
+      card.appendChild(ings);
+
+      card.appendChild(el('span', 'bag-arrow'));
+
+      var res = el('div', 'bag-res');
+      var resIcon = el('div', 'bag-res-icon');
+      var rc = px();
+      drawResult(rc, r);
+      resIcon.appendChild(rc);
+      var oc = outCount(r);
+      if (oc > 1) resIcon.appendChild(el('span', 'bag-n', '×' + oc));
+      var plus = el('span', 'bag-plus');
+      resIcon.appendChild(plus);
+      res.appendChild(resIcon);
+      var name = safe(function () { return api.recipeName(r); }, '?');
+      res.appendChild(el('span', 'bag-res-name', name));
+      card.appendChild(res);
+
+      var go = el('button', 'bag-btn bag-go', 'Üret');
+      go.type = 'button';
+      card.appendChild(go);
+
+      var entry = { r: r, el: card, chips: chips, go: go, plus: plus, timer: 0 };
+      go.addEventListener('click', function () { doCraft(entry); });
+      return entry;
+    }
+
+    function updateCard(e) {
+      var r = e.r;
+      var haveAll = true;
+      e.chips.forEach(function (ch) {
+        var h = invCount(ch.id);
+        ch.t.textContent = h + '/' + ch.need;
+        var ok = h >= ch.need;
+        if (!ok) haveAll = false;
+        ch.el.classList.toggle('ok', ok);
+        ch.el.classList.toggle('short', !ok);
+      });
+      var owned = r.tool ? !!safe(function () { return api.owned(r); }, false) : false;
+      var can = !owned && !!safe(function () { return api.canCraft(r); }, false);
+      e.el.classList.toggle('can', can);
+      e.el.classList.toggle('owned', owned);
+      e.go.disabled = !can;
+      if (!e.timer) {
+        if (owned) e.go.textContent = 'Var';
+        else if (can) e.go.textContent = 'Üret';
+        else if (haveAll) e.go.textContent = 'Kilitli'; // e.g. previous tool tier missing
+        else e.go.textContent = 'Eksik';
+      }
+      e.go.title = owned ? 'Zaten sende' : (can ? 'Üret' : (haveAll ? 'Önce bir alt seviye alet gerekli' : 'Malzeme eksik'));
+      return can;
+    }
+
+    function doCraft(e) {
+      if (e.go.disabled) return;
+      var ok = !!safe(function () { return api.craft(e.r); }, false);
+      clearTimeout(e.timer);
+      e.el.classList.remove('pop', 'fail');
+      void e.el.offsetWidth; // restart animation
+      if (ok) {
+        e.plus.textContent = '+' + outCount(e.r);
+        e.el.classList.add('pop');
+        e.go.textContent = 'Tamam!';
+      } else {
+        e.el.classList.add('fail');
+      }
+      e.timer = setTimeout(function () {
+        e.timer = 0;
+        e.el.classList.remove('pop', 'fail');
+        updateCard(e);
+      }, 900);
+      refresh();
+    }
+
+    function updateBadges() {
+      var counts = { all: 0, tool: 0, block: 0, food: 0 };
+      api.recipes.forEach(function (r) {
+        if (r.tool && safe(function () { return api.owned(r); }, false)) return;
+        if (safe(function () { return api.canCraft(r); }, false)) { counts.all++; counts[kindOf(r)]++; }
+      });
+      TABS.forEach(function (t) {
+        var b = tabBtns[t[0]];
+        b.badge.textContent = counts[t[0]] ? String(counts[t[0]]) : '';
+        b.badge.style.display = counts[t[0]] ? '' : 'none';
+        b.btn.classList.toggle('sel', tab === t[0]);
+        b.btn.setAttribute('aria-selected', tab === t[0] ? 'true' : 'false');
+      });
+    }
+
+    // Order is decided here (on open / tab switch), not on every refresh,
+    // so a card does not jump away right after you press its button.
+    function buildList() {
+      cards.forEach(function (e) { clearTimeout(e.timer); });
+      cards = [];
+      list.innerHTML = '';
+      var goal = goalRecipe();
+      var can = [], goalArr = [], rest = [];
+      api.recipes.forEach(function (r, i) {
+        if (tab !== 'all' && kindOf(r) !== tab) return;
+        if (r !== goal && r.tool && safe(function () { return api.owned(r); }, false)) return;
+        var c = safe(function () { return api.canCraft(r); }, false);
+        if (r === goal) goalArr.push(r);
+        else if (c) can.push(r);
+        else rest.push(r);
+      });
+      var order;
+      if (goalArr.length && safe(function () { return api.canCraft(goalArr[0]); }, false)) order = goalArr.concat(can, rest);
+      else order = can.concat(goalArr, rest);
+      order.forEach(function (r) {
+        var e = makeCard(r, r === goal);
+        cards.push(e);
+        list.appendChild(e.el);
+        updateCard(e);
+      });
+      if (!order.length) list.appendChild(el('div', 'bag-empty', 'Burada tarif yok.'));
+      lastRecipeCount = api.recipes.length;
+      updateBadges();
+    }
+
+    function refresh() {
+      updateTools();
+      updateFood();
+      updateMats();
+      updateGoal();
+      if (!isOpen) return;
+      if (api.recipes.length !== lastRecipeCount) buildList();
+      else {
+        cards.forEach(updateCard);
+        updateBadges();
+      }
+    }
+
+    // ---------- events ----------
+    closeBtn.addEventListener('click', function () { close(); });
+    eatBtn.addEventListener('click', function () {
+      safe(function () { api.eat(); });
+      eatBtn.classList.remove('pop');
+      void eatBtn.offsetWidth;
+      eatBtn.classList.add('pop');
+      refresh();
+    });
+    goalBtn.addEventListener('click', function () {
+      var g = goalRecipe();
+      if (!g) return;
+      if (tab !== 'all' && kindOf(g) !== tab) { tab = 'all'; buildList(); }
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].r === g) {
+          var c = cards[i].el;
+          list.scrollTop = c.offsetTop - list.offsetTop - 4;
+          c.classList.remove('flash');
+          void c.offsetWidth;
+          c.classList.add('flash');
+          break;
+        }
+      }
+    });
+    // backdrop click closes
+    root.addEventListener('click', function (ev) { if (ev.target === root) close(); });
+    // keep touches/wheel inside the bag away from the game's handlers
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mouseup', 'wheel', 'contextmenu'].forEach(function (t) {
+      root.addEventListener(t, function (ev) { ev.stopPropagation(); }, { passive: true });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (!isOpen) return;
+      if (ev.key === 'Escape' || ev.key === 'Esc') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        close();
+      }
+    }, true);
+
+    // ---------- public ----------
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      root.classList.add('open');
+      refresh();
+      buildList();
+      list.scrollTop = 0;
+      side.scrollTop = 0;
+      try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
+    }
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      root.classList.remove('open');
+      if (root.contains(document.activeElement)) document.activeElement.blur();
+      safe(function () { api.onClose(); });
+    }
+
+    refresh();
+
+    return {
+      open: open,
+      close: close,
+      toggle: function () { if (isOpen) close(); else open(); },
+      isOpen: function () { return isOpen; },
+      refresh: refresh
+    };
+  }
+
+  var bagUI = makeBagUI({
+    blocks: BLOCKS, inv: inv, tools: tools, items: items, recipes: RECIPES,
+    drawBlock: drawBlockIcon, drawTool: drawTool, recipeName: recipeName, canCraft: canCraft,
+    owned: function (r) { return !!r.tool && tools[r.tool[0]] >= r.tool[1]; },
+    craft: function (r) { var ok = doCraft(r); goalT = 1; return ok; },
+    goal: function () {
+      var g = mode === 'gather' && !kid ? GOALS[prog.goal] : null;
+      return g ? { text: g.t, recipe: (g.r && g.r()) || null } : null;
+    },
+    eat: function () { eat(); },
+    onClose: function () {
+      bagOn = false;
+      if (playing && !touchMode && !dragMode) {
+        try { var p = canvas.requestPointerLock(); if (p && typeof p.catch === 'function') p.catch(function () { setPlaying(false); }); } catch (e) { setPlaying(false); }
+      }
+    }
+  });
+  function openBag() {
+    if (!playing || kid || mode !== 'gather' || bagOn) return;
+    bagOn = true;
+    for (var k in keys) keys[k] = false;
+    endMove(); mine.on = false; mine.held = false;
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    bagUI.open();
+  }
+  if (!('ontouchstart' in window)) document.getElementById('btn-bag').textContent = 'Çanta (I)';
+  document.getElementById('btn-bag').addEventListener('click', function (e) { e.stopPropagation(); openBag(); });
+
+  // ---------- Mining: in adventure a block takes time, less with the right tool ----------
+  var mine = { on: false, held: false, key: -1, p: 0, swing: 0 };
+  var mineBar = document.getElementById('mine-bar'), mineFill = document.getElementById('mine-fill');
+  var crack = new THREE.Mesh(new THREE.BoxGeometry(1.01, 1.01, 1.01), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1, depthWrite: false }));
+  crack.visible = false; scene.add(crack);
+  function mineSlow() { return mode === 'gather' && !kid; }
+  function mineTime(b) {
+    if (PASSABLE[b] || b === LEAVES) return 0.15;
+    var need = PICK_NEED[b] || 0;
+    if (need) return (b === IRON || b === GOLD || b === CRYSTAL || b === COAL ? 1.6 : 1.1) / (1 + 0.6 * Math.max(0, tools.pick - need));
+    if (b === LOG || b === PLANKS) return tools.axe ? 0.4 : 0.8;
+    if (b === DIRT || b === SAND || b === GRASS) return tools.shovel ? 0.2 : 0.4;
+    return 0.6;
+  }
+  function mineStop() { mine.on = false; crack.visible = false; mineBar.style.display = 'none'; }
+  function mineStart() {
+    if (!target || target.y === 0) { mineStop(); return; }
+    var got = blocks[idx(target.x, target.y, target.z)];
+    if (tools.pick < (PICK_NEED[got] || 0)) { mineStop(); breakBlock(); return; } // says which pickaxe is missing
+    mine.on = true; mine.key = keyOf(target.x, target.y, target.z); mine.p = 0; mine.swing = 0;
+  }
+  function mineTick(dt) {
+    if (!mine.on) { if (mine.held && playing && mineSlow() && !bagOn && target) mineStart(); return; }
+    if (!playing || !mineSlow() || bagOn || !target || keyOf(target.x, target.y, target.z) !== mine.key) {
+      mineStop();
+      return;
+    }
+    var b = blocks[idx(target.x, target.y, target.z)];
+    mine.p += dt / mineTime(b);
+    mine.swing += dt;
+    if (mine.swing > 0.28) { mine.swing = 0; armSwing('pick'); if (music) music.sfx('step'); }
+    if (mine.p >= 1) { mineStop(); breakBlock(); return; }
+    crack.visible = true; crack.position.set(target.x + 0.5, target.y + 0.5, target.z + 0.5);
+    crack.material.opacity = 0.08 + 0.5 * mine.p;
+    mineBar.style.display = 'block'; mineFill.style.width = Math.round(mine.p * 100) + '%';
+  }
+
+  // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
+  var JOB_ICON = { go: '🧭', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
+  var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+  var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
+  var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
+  var beacon = new THREE.Mesh(new THREE.BoxGeometry(0.8, 400, 0.8), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
+  beacon.visible = false; scene.add(beacon);
+  function jobLevel() { return Math.min(10, Math.floor(prog.jobs / 4)); }
+  // what the ground around the player is made of: a job never asks for a block that is not here
+  function nearBlocks() {
+    var seen = {}, px = Math.floor(player.x), pz = Math.floor(player.z);
+    for (var n = 0; n < 90; n++) {
+      var x = px + Math.floor((Math.random() - 0.5) * 44), z = pz + Math.floor((Math.random() - 0.5) * 44);
+      if (!loadedAt(x, z)) continue;
+      for (var y = H - 2; y >= 1; y--) {
+        var b = blocks[idx(x, y, z)];
+        if (b === AIR || PASSABLE[b]) continue;
+        seen[b] = (seen[b] || 0) + 1;
+        if (b === LEAVES) { seen[LOG] = (seen[LOG] || 0) + 1; continue; } // look under the tree too
+        break;
+      }
+    }
+    return seen;
+  }
+  function makeJob(slot) {
+    var lv = jobLevel(), adv = mode === 'gather', j = null, tries, opts = [];
+    if (slot === 0) {
+      var kind = Math.random() < 0.25 ? 'walk' : Math.random() < 0.4 ? 'peak' : 'go', best = null, far = 70 + lv * 14;
+      for (tries = 0; kind !== 'walk' && tries < 30; tries++) {
+        var ang = Math.random() * Math.PI * 2, d = far * (0.8 + Math.random() * 0.5);
+        var x = Math.floor(player.x + Math.cos(ang) * d), z = Math.floor(player.z + Math.sin(ang) * d), h = gen.baseH(x, z);
+        if (world.water !== null && h <= SEA + 1) continue; // not out in the sea
+        if (kind === 'go') { best = { x: x, z: z, h: h }; break; }
+        if (!best || h > best.h) best = { x: x, z: z, h: h };
+      }
+      j = best ? { t: kind, x: best.x, z: best.z, n: 1, xp: 25 + lv * 4 } : { t: 'walk', n: 60 + lv * 20, xp: 15 + lv * 3 };
+    } else if (slot === 1) {
+      var nb = nearBlocks(), ids = [], crafts = [];
+      for (var k in nb) if (nb[k] >= 3 && +k !== LEAVES && (!adv || tools.pick >= (PICK_NEED[k] || 0))) ids.push(+k);
+      if (ids.length) opts.push('brk', 'brk');
+      if (adv) {
+        RECIPES.forEach(function (r, ri) {
+          if (r.tool && tools[r.tool[0]] !== r.tool[1] - 1) return;
+          for (var q = 0; q < r.need.length; q++) { var nd = r.need[q]; if (inv[nd[0]] < nd[1] && !(nb[nd[0]] && tools.pick >= (PICK_NEED[nd[0]] || 0)) && !(nd[0] === PLANKS && nb[LOG])) return; }
+          crafts.push(ri);
+        });
+        if (crafts.length) opts.push('craft', 'craft');
+        if (tools.sword >= 1) opts.push('kill');
+      } else opts.push('place');
+      var pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : 'place';
+      if (pick === 'brk') j = { t: 'brk', a: ids[Math.floor(Math.random() * ids.length)], n: Math.min(20, 5 + lv * 2) };
+      else if (pick === 'craft') j = { t: 'craft', a: crafts[Math.floor(Math.random() * crafts.length)], n: 1 };
+      else if (pick === 'kill') j = { t: 'kill', n: 2 + Math.floor(lv / 3), b: prog.kills };
+      else j = { t: 'place', n: 12 + lv * 4 };
+      j.xp = 15 + lv * 3;
+    } else {
+      j = Math.random() < (adv ? 0.35 : 0.6) ? { t: 'stamp', n: 1, xp: 25 + lv * 3 } : { t: 'place', n: adv ? 8 + lv * 2 : 15 + lv * 5, xp: 15 + lv * 3 };
+    }
+    j.v = 0; j.w = world.id;
+    return j;
+  }
+  function jobOk(j) {
+    if (!j || !JOB_ICON[j.t] || j.w !== world.id || !(j.n >= 1)) return false;
+    if (j.t === 'brk') return !!BLOCKS[j.a] && j.a > 0;
+    if (j.t === 'craft') return !!RECIPES[j.a] && mode === 'gather';
+    if (j.t === 'kill') return mode === 'gather';
+    if (j.t === 'go' || j.t === 'peak') return j.x > 0 && j.z > 0;
+    return true;
+  }
+  function jobText(j) {
+    var left = Math.min(j.v || 0, j.n) + '/' + j.n;
+    if (j.t === 'go' || j.t === 'peak') {
+      var dx = j.x + 0.5 - player.x, dz = j.z + 0.5 - player.z, dist = Math.round(Math.hypot(dx, dz));
+      var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+      var a = Math.atan2(cos * dx - sin * dz, -sin * dx - cos * dz); // 0 is straight ahead, to the right is positive
+      return (j.t === 'go' ? 'Işığa git ' : 'Tepeye çık ') + ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' blok';
+    }
+    if (j.t === 'walk') return 'Yürü, gez ' + left;
+    if (j.t === 'brk') return BLOCKS[j.a].name + ' kır ' + left;
+    if (j.t === 'place') return 'Blok koy ' + left;
+    if (j.t === 'craft') return 'Üret: ' + recipeName(RECIPES[j.a]);
+    if (j.t === 'kill') return 'Gece yaratığı yen ' + left;
+    return 'Vinçle bir yapı kur';
+  }
+  function boardFill() {
+    var changed = false;
+    for (var i = 0; i < 3; i++) if (!jobOk(prog.board[i])) { prog.board[i] = makeJob(i); changed = true; }
+    if (changed) keepProg();
+  }
+  function boardActive() { return playing && !kid; }
+  function boardRender() {
+    if (!boardEl) return; // called while the page is still being set up
+    if (kid) { if (boardShown !== 'kid') { boardEl.textContent = ''; boardCountEl.textContent = ''; boardShown = 'kid'; } beacon.visible = false; return; }
+    var lines = [], i, target0 = null;
+    for (i = 0; i < 3; i++) { var j = prog.board[i]; lines.push(jobOk(j) ? JOB_ICON[j.t] + ' ' + jobText(j) : ''); if (jobOk(j) && (j.t === 'go' || j.t === 'peak') && (!target0 || i === jobOn)) target0 = j; }
+    beacon.visible = !!target0 && playing;
+    if (target0) beacon.position.set(target0.x + 0.5, 200, target0.z + 0.5);
+    var key = lines.join('|') + '|' + jobOn + '|' + prog.jobs;
+    if (key === boardShown) return;
+    boardShown = key;
+    boardEl.textContent = '';
+    lines.forEach(function (text, li) {
+      if (!text) return;
+      var row = document.createElement('span'); row.className = 'job' + (li === jobOn ? ' on' : '');
+      var label = document.createElement('span'); label.textContent = text;
+      var skip = document.createElement('button'); skip.type = 'button'; skip.textContent = '↻'; skip.title = 'Bu işi değiştir (K)'; skip.setAttribute('aria-label', 'Bu işi değiştir');
+      skip.addEventListener('click', function (e) { e.stopPropagation(); boardSkip(li); });
+      row.addEventListener('click', function () { if (touchMode) boardNext(); else { jobOn = li; boardRender(); } });
+      row.appendChild(label); row.appendChild(skip); boardEl.appendChild(row);
+    });
+    var on = prog.board[jobOn];
+    document.getElementById('q-fill').style.width = (jobOk(on) ? Math.round(Math.min(on.v || 0, on.n) / on.n * 100) : 0) + '%';
+    boardCountEl.textContent = prog.jobs + ' iş bitti · sandığa ' + (5 - prog.jobs % 5) + ' iş';
+  }
+  function boardNext() { jobOn = (jobOn + 1) % 3; boardRender(); }
+  function boardSkip(i) {
+    if (!boardActive()) return;
+    prog.board[i] = makeJob(i); keepProg(); boardRender();
+    flashName('Yeni iş: ' + jobText(prog.board[i]));
+  }
+  function jobReward() {
+    // adventure: something useful for the bag. Free building has every block already, so it is points only.
+    if (mode !== 'gather') return '';
+    var r = Math.random();
+    if (r < 0.4) { items.fruit += 2; keepBag(); renderBag(); return ' · +2 Meyve'; }
+    if (r < 0.7) { inv[PLANKS] += 3; keepBag(); renderBag(); return ' · +3 ' + BLOCKS[PLANKS].name; }
+    inv[COBBLE] += 2; keepBag(); renderBag(); return ' · +2 ' + BLOCKS[COBBLE].name;
+  }
+  function jobChest() {
+    var nth = prog.jobs / 5;
+    if (mode === 'gather') {
+      inv[IRON] += 2; inv[COAL] += 2; items.bread += 2;
+      var extra = '';
+      if (nth % 3 === 0) { inv[GOLD] += 1; inv[CRYSTAL] += 1; extra = ', 1 ' + BLOCKS[GOLD].name + ', 1 ' + BLOCKS[CRYSTAL].name; }
+      keepBag(); renderBag();
+      say('🎁 Sandık açıldı (' + prog.jobs + ' iş): 2 ' + BLOCKS[IRON].name + ', 2 ' + BLOCKS[COAL].name + ', 2 Ekmek' + extra);
+    } else {
+      say('🎁 ' + prog.jobs + ' iş bitti: +40 XP');
+      addXp(40);
+    }
+    if (playing) fireworks();
+  }
+  function jobDone(i) {
+    var j = prog.board[i], text = jobText(j).replace(/ \d+\/\d+$/, '').replace(/ [↑↗→↘↓↙←↖] \d+ blok$/, '');
+    prog.jobs++;
+    var gift = jobReward();
+    say('✅ İş tamam: ' + text + ' (+' + j.xp + ' XP' + gift + ')');
+    if (music) music.sfx('goal'); else fanfare();
+    if (playing) burst(player.x, player.y + 2.2, player.z, 0x7af0a0, 20, 5, 1.1);
+    addXp(j.xp);
+    if (prog.jobs % 5 === 0) jobChest();
+    prog.board[i] = makeJob(i);
+    if (i === jobOn) jobOn = (i + 1) % 3 === i ? i : jobOn; // stay on the same slot: its new job
+    checkQuests();
+  }
+  function boardCheck() {
+    for (var i = 0; i < 3; i++) { var j = prog.board[i]; if (jobOk(j) && (j.v || 0) >= j.n) jobDone(i); }
+  }
+  function jobEvent(type, arg) {
+    if (!boardActive()) return;
+    var hit = false;
+    for (var i = 0; i < 3; i++) {
+      var j = prog.board[i];
+      if (!jobOk(j) || j.t !== type) continue;
+      if ((type === 'brk' || type === 'craft') && j.a !== arg) continue;
+      j.v = (j.v || 0) + 1; hit = true;
+    }
+    if (hit) { boardCheck(); keepProg(); boardRender(); }
+  }
+  function boardTick(dt) {
+    boardT += dt;
+    if (boardT < 0.25) return;
+    boardT = 0;
+    if (!boardActive()) { beacon.visible = false; boardLast = null; if (kid) boardRender(); return; }
+    boardFill();
+    var moved = 0;
+    if (boardLast) { moved = Math.hypot(player.x - boardLast[0], player.z - boardLast[1]); if (moved > 6) moved = 0; } // a jump between places is not walking
+    boardLast = [player.x, player.z];
+    for (var i = 0; i < 3; i++) {
+      var j = prog.board[i];
+      if (j.t === 'walk') j.v = (j.v || 0) + moved;
+      else if (j.t === 'kill') j.v = prog.kills - j.b;
+      else if ((j.t === 'go' || j.t === 'peak') && Math.hypot(j.x + 0.5 - player.x, j.z + 0.5 - player.z) < 4) j.v = 1;
+    }
+    for (i = 0; i < 3; i++) if (prog.board[i].t === 'walk') prog.board[i].v = Math.round(prog.board[i].v * 10) / 10;
+    boardCheck();
+    boardRender();
+  }
+
+  // ---------- Music follows the world, the night and danger ----------
+  function makeMusic() {
+    // Procedural ambient music + sound effects. Web Audio only, ES5 only.
+    // All notes are synthesized; nothing is loaded from files or the network.
+
+    var LOOKAHEAD = 0.3;      // seconds scheduled ahead of ctx.currentTime
+    var TICK_MS = 100;        // scheduler timer period
+    var MAX_VOICES = 10;      // simultaneous music voices
+    var MAX_SFX_VOICES = 10;  // simultaneous effect voices
+    var FADE = 2;             // mood crossfade seconds
+    var MASTER_LEVEL = 0.5;
+    var DELAY_TIME = 0.45;
+
+    // Scales as semitone offsets from the mood root.
+    var MAJOR = [0, 2, 4, 5, 7, 9, 11];
+    var DORIAN = [0, 2, 3, 5, 7, 9, 10];
+    var LYDIAN = [0, 2, 4, 6, 7, 9, 11];
+    var PENTA = [0, 2, 4, 7, 9];
+    var MINPENTA = [0, 3, 5, 7, 10];
+
+    // Chords are given as scale-degree roots; tones are stacked thirds in the scale.
+    // spc = steps (eighth notes) per chord.
+    var MOODS = {
+      ege: {
+        bpm: 96, root: 62, scale: MAJOR, spc: 16,
+        progs: [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [3, 4, 0, 0], [0, 2, 3, 4]],
+        pad: { level: 0.028, att: 1.2, cutoff: 900, wave: 'triangle' },
+        bass: { level: 0.11, oct: -2, half: true },
+        arp: { inst: 'harp', mask: [1, 0, 1, 1, 1, 0, 1, 0], prob: 0.7, oct: 0 },
+        mel: { inst: 'pluck', prob: 0.55, oct: 1, lo: -2, hi: 9, phMin: 8, phMax: 16, restMin: 6, restMax: 16 },
+        wet: 0.22, fb: 0.3
+      },
+      kapadokya: {
+        bpm: 70, root: 57, scale: DORIAN, spc: 16,
+        progs: [[0, 3, 0, 6], [0, 6, 3, 0], [0, 4, 3, 6], [5, 6, 0, 0]],
+        pad: { level: 0.032, att: 1.8, cutoff: 750, wave: 'sawtooth' },
+        bass: { level: 0.12, oct: -1, half: false },
+        arp: { inst: 'oud', mask: [1, 0, 0, 1, 0, 0, 1, 0], prob: 0.6, oct: 0 },
+        mel: { inst: 'flute', prob: 0.45, oct: 1, lo: -1, hi: 8, phMin: 6, phMax: 12, restMin: 8, restMax: 20 },
+        wet: 0.25, fb: 0.35
+      },
+      yayla: {
+        bpm: 58, root: 55, scale: PENTA, spc: 16,
+        progs: [[0, 3, 1, 3], [0, 2, 3, 0], [1, 3, 0, 4]],
+        pad: { level: 0.04, att: 3, cutoff: 650, wave: 'sawtooth' },
+        bass: null,
+        arp: { inst: 'harp', mask: [1, 0, 0, 0, 1, 0, 0, 0], prob: 0.22, oct: 1 },
+        mel: { inst: 'flute', prob: 0.3, oct: 1, lo: 0, hi: 7, phMin: 4, phMax: 10, restMin: 12, restMax: 28 },
+        wet: 0.35, fb: 0.42
+      },
+      pembe: {
+        bpm: 84, root: 65, scale: PENTA, spc: 16,
+        progs: [[0, 2, 3, 0], [0, 3, 1, 4], [3, 0, 2, 1]],
+        pad: { level: 0.026, att: 1.5, cutoff: 900, wave: 'triangle' },
+        bass: { level: 0.09, oct: -2, half: false },
+        arp: { inst: 'musicbox', mask: [1, 0, 1, 0, 1, 1, 1, 0], prob: 0.6, oct: 1 },
+        mel: { inst: 'musicbox', prob: 0.35, oct: 1, lo: 2, hi: 9, phMin: 6, phMax: 12, restMin: 8, restMax: 18 },
+        wet: 0.3, fb: 0.35
+      },
+      tasdevri: {
+        bpm: 80, root: 57, scale: MINPENTA, spc: 32,
+        progs: [[0, 4, 0, 3], [0, 0, 3, 4], [0, 2, 0, 4]],
+        pad: { level: 0.022, att: 2.5, cutoff: 450, wave: 'sawtooth', root: true },
+        bass: null,
+        drum: [0.95, 0, 0, 0.15, 0.7, 0, 0.25, 0, 0.9, 0, 0, 0.2, 0.6, 0, 0.3, 0],
+        click: [0, 0, 0.3, 0, 0, 0, 0, 0.35, 0, 0, 0.3, 0, 0, 0.2, 0, 0.3],
+        arp: { inst: 'wood', mask: [1, 0, 0, 1, 0, 1, 0, 0], prob: 0.45, oct: 0 },
+        mel: { inst: 'flute', prob: 0.3, oct: 1, lo: 0, hi: 7, phMin: 4, phMax: 10, restMin: 12, restMax: 28 },
+        wet: 0.15, fb: 0.22
+      },
+      uzay: {
+        bpm: 48, root: 52, scale: LYDIAN, spc: 16,
+        progs: [[0, 1, 0, 4], [0, 5, 1, 0], [2, 1, 0, 0], [0, 1, 5, 4]],
+        pad: { level: 0.042, att: 3.5, cutoff: 800, wave: 'sawtooth', seven: true },
+        bass: { level: 0.08, oct: -1, half: false },
+        arp: null,
+        bleep: { prob: 0.15, oct: 1 },
+        mel: { inst: 'bell', prob: 0.12, oct: 1, lo: 0, hi: 8, phMin: 4, phMax: 8, restMin: 12, restMax: 24 },
+        wet: 0.42, fb: 0.55
+      },
+      menu: {
+        bpm: 76, root: 60, scale: MAJOR, spc: 16,
+        progs: [[0, 3, 5, 4], [0, 4, 3, 3], [5, 3, 0, 4], [0, 5, 1, 4]],
+        pad: { level: 0.032, att: 1.8, cutoff: 800, wave: 'triangle' },
+        bass: { level: 0.1, oct: -2, half: false },
+        arp: { inst: 'harp', mask: [1, 0, 0, 1, 0, 0, 1, 0], prob: 0.55, oct: 0 },
+        mel: { inst: 'bell', prob: 0.3, oct: 1, lo: 0, hi: 8, phMin: 6, phMax: 12, restMin: 10, restMax: 20 },
+        wet: 0.28, fb: 0.32
+      }
+    };
+
+    var ctx = null;
+    var started = false;
+    var isOffline = false;
+    var g = null;            // audio graph nodes
+    var timer = null;
+    var moodName = 'menu';
+    var night = 0;
+    var danger = false;
+    var dangerNext = 0;
+    var volume = 0.8;
+    var muted = false;
+    var layer = null;        // current mood layer { name, cfg, gain, st }
+    var oldLayers = [];
+    var sources = {};
+    var srcId = 0;
+    var voiceEnds = [];
+    var sfxEnds = [];
+    var noiseBuf = null;
+    var lastStepSfx = -1;
+    var stats = { onsets: 0, dropped: 0, maxVoices: 0, sfx: 0 };
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function rint(a, b) { return Math.floor(rnd(a, b + 1)); }
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+    function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function degToMidi(cfg, d) {
+      var n = cfg.scale.length;
+      var o = Math.floor(d / n);
+      return cfg.root + cfg.scale[d - o * n] + 12 * o;
+    }
+
+    function chordTones(cfg, r, count, oct) {
+      var out = [];
+      for (var k = 0; k < count; k++) out.push(degToMidi(cfg, r + 2 * k) + 12 * oct);
+      return out;
+    }
+
+    // Smoothly move an AudioParam toward a value.
+    function glide(p, v, tc) {
+      try {
+        var t = ctx.currentTime;
+        p.cancelScheduledValues(t);
+        p.setValueAtTime(p.value, t);
+        p.setTargetAtTime(v, t, tc);
+      } catch (e) {}
+    }
+
+    // ---------- node bookkeeping ----------
+
+    function track(src, end, extra) {
+      var id = ++srcId;
+      sources[id] = { src: src, end: end };
+      src.onended = function () {
+        delete sources[id];
+        try { src.disconnect(); } catch (e) {}
+        if (extra) {
+          for (var i = 0; i < extra.length; i++) {
+            try { extra[i].disconnect(); } catch (e2) {}
+          }
+        }
+      };
+    }
+
+    function prune(list, t) {
+      var k = 0;
+      for (var i = 0; i < list.length; i++) if (list[i] > t) list[k++] = list[i];
+      list.length = k;
+    }
+
+    function room(t, n) {
+      prune(voiceEnds, t);
+      if (voiceEnds.length + n > MAX_VOICES) { stats.dropped++; return false; }
+      return true;
+    }
+
+    function addVoices(end, n) {
+      for (var i = 0; i < n; i++) voiceEnds.push(end);
+      if (voiceEnds.length > stats.maxVoices) stats.maxVoices = voiceEnds.length;
+      stats.onsets++;
+    }
+
+    function sfxRoom(t, n, limit) {
+      prune(sfxEnds, t);
+      if (sfxEnds.length + n > (limit || MAX_SFX_VOICES)) return false;
+      for (var i = 0; i < n; i++) sfxEnds.push(t + 0.6);
+      return true;
+    }
+
+    function osc(type, f, t, end) {
+      var o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      o.start(t);
+      o.stop(end);
+      return o;
+    }
+
+    function gainNode(v) {
+      var n = ctx.createGain();
+      n.gain.value = v;
+      return n;
+    }
+
+    function filter(type, f, q) {
+      var n = ctx.createBiquadFilter();
+      n.type = type;
+      n.frequency.value = f;
+      n.Q.value = q || 0.7;
+      return n;
+    }
+
+    // Percussive envelope: fast rise, exponential fall.
+    function percEnv(p, t, peak, att, dec) {
+      p.setValueAtTime(0, t);
+      p.linearRampToValueAtTime(peak, t + att);
+      p.exponentialRampToValueAtTime(0.0001, t + att + dec);
+    }
+
+    // ---------- instruments ----------
+
+    function pluck(midi, t, vel, dec, bright, peak, dest) {
+      var f = mtof(midi);
+      var end = t + dec + 0.05;
+      var o = osc('triangle', f, t, end);
+      var lp = filter('lowpass', Math.min(f * bright, 3500), 0.5);
+      lp.frequency.setValueAtTime(Math.min(f * bright, 3500), t);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(f * 1.2, 120), t + dec);
+      var a = gainNode(0);
+      percEnv(a.gain, t, peak * vel, 0.004, dec);
+      o.connect(lp); lp.connect(a); a.connect(dest);
+      track(o, end, [lp, a]);
+      return end;
+    }
+
+    function musicbox(midi, t, vel, dest) {
+      var f = mtof(midi);
+      var dec = 1.3;
+      var end = t + dec + 0.05;
+      var a = gainNode(0);
+      percEnv(a.gain, t, 0.07 * vel, 0.003, dec);
+      var o = osc('sine', f, t, end);
+      o.connect(a);
+      var extra = [a];
+      if (f * 4 < 3500) {
+        var o2 = osc('sine', f * 4, t, end);
+        var a2 = gainNode(0);
+        percEnv(a2.gain, t, 0.012 * vel, 0.002, 0.18);
+        o2.connect(a2); a2.connect(a);
+        track(o2, end, [a2]);
+      }
+      a.connect(dest);
+      track(o, end, extra);
+      return end;
+    }
+
+    function wood(midi, t, vel, peak, dest) {
+      var f = mtof(midi);
+      var dec = 0.45;
+      var end = t + dec + 0.05;
+      var o = osc('sine', f * 1.03, t, end);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+      var a = gainNode(0);
+      percEnv(a.gain, t, peak * vel, 0.002, dec);
+      o.connect(a); a.connect(dest);
+      track(o, end, [a]);
+      return end;
+    }
+
+    function flute(midi, t, vel, dur, dest) {
+      var f = mtof(midi);
+      var rel = 0.35;
+      var end = t + dur + rel + 0.05;
+      var o = osc('triangle', f, t, end);
+      o.detune.setValueAtTime(-18, t);
+      o.detune.linearRampToValueAtTime(0, t + 0.12);
+      var lp = filter('lowpass', 1800, 0.6);
+      var a = gainNode(0);
+      var pk = 0.06 * vel;
+      a.gain.setValueAtTime(0, t);
+      a.gain.linearRampToValueAtTime(pk, t + 0.09);
+      a.gain.linearRampToValueAtTime(pk * 0.75, t + Math.max(0.1, dur));
+      a.gain.exponentialRampToValueAtTime(0.0001, t + dur + rel);
+      o.connect(lp); lp.connect(a); a.connect(dest);
+      track(o, end, [lp, a]);
+      return end;
+    }
+
+    function bell(midi, t, vel, dest) {
+      var f = mtof(midi);
+      var dec = 2.2;
+      var end = t + dec + 0.05;
+      var a = gainNode(0);
+      percEnv(a.gain, t, 0.05 * vel, 0.01, dec);
+      var o = osc('sine', f, t, end);
+      var o2 = osc('sine', f * 2, t, end);
+      var a2 = gainNode(0.25);
+      o.connect(a); o2.connect(a2); a2.connect(a); a.connect(dest);
+      track(o2, end, [a2]);
+      track(o, end, [a]);
+      return end;
+    }
+
+    function bleep(midi, t, vel, dest) {
+      var f = mtof(midi);
+      var dec = 0.4;
+      var end = t + dec + 0.05;
+      var o = osc('sine', f, t, end);
+      o.frequency.exponentialRampToValueAtTime(f * 1.01, t + dec);
+      var a = gainNode(0);
+      percEnv(a.gain, t, 0.035 * vel, 0.015, dec);
+      o.connect(a); a.connect(dest);
+      track(o, end, [a]);
+      return end;
+    }
+
+    function bassNote(midi, t, dur, level, dest) {
+      var f = mtof(midi);
+      var end = t + dur + 0.05;
+      var o = osc('sine', f, t, end);
+      var a = gainNode(0);
+      a.gain.setValueAtTime(0, t);
+      a.gain.linearRampToValueAtTime(level, t + 0.04);
+      a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(a); a.connect(dest);
+      track(o, end, [a]);
+      return end;
+    }
+
+    function pad(midis, t, dur, p, dest) {
+      var end = t + dur + 0.05;
+      var lp = filter('lowpass', p.cutoff, 0.5);
+      var a = gainNode(0);
+      var rel = Math.min(p.att * 1.2, dur * 0.4);
+      a.gain.setValueAtTime(0, t);
+      a.gain.linearRampToValueAtTime(p.level, t + p.att);
+      a.gain.setValueAtTime(p.level, t + dur - rel);
+      a.gain.linearRampToValueAtTime(0, t + dur);
+      lp.connect(a); a.connect(dest);
+      for (var i = 0; i < midis.length; i++) {
+        var o = osc(p.wave, mtof(midis[i]), t, end);
+        o.detune.value = rnd(-7, 7);
+        o.connect(lp);
+        track(o, end, i === 0 ? [lp, a] : null);
+      }
+      return end;
+    }
+
+    function noise(t, dur, type, f0, f1, q, peak, att, dest) {
+      var end = t + dur + 0.02;
+      var s = ctx.createBufferSource();
+      s.buffer = noiseBuf;
+      var bp = filter(type, f0, q);
+      bp.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      var a = gainNode(0);
+      percEnv(a.gain, t, peak, att, dur);
+      s.connect(bp); bp.connect(a); a.connect(dest);
+      s.start(t, rnd(0, 0.3));
+      s.stop(end);
+      track(s, end, [bp, a]);
+      return end;
+    }
+
+    function thump(t, f0, f1, peak, dec, dest) {
+      var end = t + dec + 0.05;
+      var o = osc('sine', f0, t, end);
+      o.frequency.exponentialRampToValueAtTime(f1, t + 0.14);
+      var a = gainNode(0);
+      percEnv(a.gain, t, peak, 0.004, dec);
+      o.connect(a); a.connect(dest);
+      track(o, end, [a]);
+      return end;
+    }
+
+    function playInst(name, midi, t, vel, dur, dest) {
+      if (!room(t, 1)) return;
+      var end;
+      if (name === 'harp') end = pluck(midi, t, vel, 1.8, 3.2, 0.07, dest);
+      else if (name === 'oud') end = pluck(midi, t, vel, 0.9, 2.4, 0.08, dest);
+      else if (name === 'pluck') end = pluck(midi, t, vel, 1.1, 2.8, 0.065, dest);
+      else if (name === 'musicbox') end = musicbox(midi, t, vel, dest);
+      else if (name === 'wood') end = wood(midi, t, vel, 0.11, dest);
+      else if (name === 'flute') end = flute(midi, t, vel, dur, dest);
+      else if (name === 'bell') end = bell(midi, t, vel, dest);
+      else end = bleep(midi, t, vel, dest);
+      addVoices(end, 1);
+    }
+
+    // ---------- generative scheduler ----------
+
+    function newState(cfg, t) {
+      return {
+        next: t, step: 0, prog: pick(cfg.progs), pi: -1, chord: 0,
+        melDeg: cfg.mel ? Math.round((cfg.mel.lo + cfg.mel.hi) / 2) : 0,
+        phraseLeft: rint(4, 10), restLeft: rint(2, 8),
+        arpIdx: 0, arpDir: 1
+      };
+    }
+
+    function nextProg(cfg, cur) {
+      if (cfg.progs.length < 2) return cur;
+      var p = cur;
+      for (var i = 0; i < 4 && p === cur; i++) p = pick(cfg.progs);
+      return p;
+    }
+
+    function isChordTone(cfg, r, d) {
+      var n = cfg.scale.length;
+      var x = ((d - r) % n + n) % n;
+      return x === 0 || x === 2 || x === 4;
+    }
+
+    function playStep(L, t) {
+      var cfg = L.cfg, st = L.st, dest = L.gain;
+      var sd = 30 / cfg.bpm;
+      var pos = st.step % cfg.spc;
+      var dens = 1 - 0.55 * night;
+      var low = night > 0.6 ? -12 : 0;
+      var h = t + Math.random() * 0.012;
+      var vel;
+
+      if (pos === 0) {
+        st.pi++;
+        if (st.pi >= st.prog.length) { st.pi = 0; st.prog = nextProg(cfg, st.prog); }
+        st.chord = st.prog[st.pi];
+        var cdur = cfg.spc * sd;
+        if (cfg.pad) {
+          var tones = cfg.pad.root ? [degToMidi(cfg, st.chord) - 12, degToMidi(cfg, st.chord + 3) - 12]
+            : chordTones(cfg, st.chord, cfg.pad.seven ? 4 : 3, -1);
+          if (room(t, tones.length)) addVoices(pad(tones, t, cdur + cfg.pad.att * 0.8, cfg.pad, dest), tones.length);
+        }
+        if (cfg.bass && Math.random() < 0.9 - 0.3 * night) {
+          var bm = degToMidi(cfg, st.chord) + 12 * cfg.bass.oct;
+          if (bm > 52) bm -= 12;
+          if (room(t, 1)) addVoices(bassNote(bm, t, cfg.bass.half ? cdur * 0.45 : cdur * 0.8, cfg.bass.level, dest), 1);
+        }
+      } else if (cfg.bass && cfg.bass.half && pos === cfg.spc / 2 && Math.random() < 0.6 * dens) {
+        var bm2 = degToMidi(cfg, st.chord + pick([0, 4])) + 12 * cfg.bass.oct;
+        if (bm2 > 55) bm2 -= 12;
+        if (room(t, 1)) addVoices(bassNote(bm2, h, cfg.spc * sd * 0.4, cfg.bass.level * 0.8, dest), 1);
+      }
+
+      if (cfg.drum) {
+        var dp = cfg.drum[st.step % 16];
+        if (dp && Math.random() < dp * (1 - 0.35 * night)) {
+          vel = (st.step % 8 === 0 ? 1 : 0.6) * rnd(0.8, 1);
+          if (room(t, 1)) addVoices(thump(t, 105, 48, 0.2 * vel, 0.45, dest), 1);
+        }
+        var cp = cfg.click[st.step % 16];
+        if (cp && Math.random() < cp * dens && room(h, 1)) {
+          addVoices(noise(h, 0.05, 'bandpass', rnd(700, 1100), 600, 2, 0.05, 0.002, dest), 1);
+        }
+      }
+
+      if (cfg.arp && cfg.arp.mask[pos % 8] && Math.random() < cfg.arp.prob * dens) {
+        var notes = chordTones(cfg, st.chord, 3, cfg.arp.oct).concat(chordTones(cfg, st.chord, 2, cfg.arp.oct + 1));
+        if (Math.random() < 0.15) st.arpDir = -st.arpDir;
+        st.arpIdx += st.arpDir * (Math.random() < 0.2 ? 2 : 1);
+        if (st.arpIdx >= notes.length) { st.arpIdx = notes.length - 2; st.arpDir = -1; }
+        if (st.arpIdx < 0) { st.arpIdx = 1; st.arpDir = 1; }
+        vel = rnd(0.55, 0.95) * (pos === 0 ? 1.1 : 1);
+        playInst(cfg.arp.inst, notes[st.arpIdx] + low, h, vel, sd, dest);
+      }
+
+      if (cfg.mel) {
+        var m = cfg.mel;
+        if (st.restLeft > 0) {
+          st.restLeft--;
+        } else {
+          if ((pos % 2 === 0 || Math.random() < 0.3) && Math.random() < m.prob * dens) {
+            st.melDeg += pick([-2, -1, -1, 0, 1, 1, 1, 2, -3, 3]);
+            if (st.melDeg < m.lo) st.melDeg = m.lo + 1;
+            if (st.melDeg > m.hi) st.melDeg = m.hi - 1;
+            if (pos % 4 === 0 && Math.random() < 0.65) {
+              for (var k = 0; k < 4; k++) {
+                if (isChordTone(cfg, st.chord, st.melDeg + k)) { st.melDeg += k; break; }
+                if (isChordTone(cfg, st.chord, st.melDeg - k)) { st.melDeg -= k; break; }
+              }
+            }
+            var len = pick([1, 2, 2, 3, 4]) * sd;
+            vel = rnd(0.6, 1);
+            playInst(m.inst, degToMidi(cfg, st.melDeg) + 12 * (m.oct - 1) + low, h, vel, len, dest);
+          }
+          st.phraseLeft--;
+          if (st.phraseLeft <= 0) {
+            st.restLeft = Math.round(rint(m.restMin, m.restMax) * (1 + night));
+            st.phraseLeft = rint(m.phMin, m.phMax);
+          }
+        }
+      }
+
+      if (cfg.bleep && Math.random() < cfg.bleep.prob * dens) {
+        var bd = st.chord + rint(0, 6);
+        playInst('bleep', degToMidi(cfg, bd) + 12 * cfg.bleep.oct + low, h, rnd(0.5, 1), sd, dest);
+      }
+    }
+
+    function scheduleUntil(until) {
+      if (!started || !g) return;
+      var guard = 0;
+      if (layer) {
+        var sd = 30 / layer.cfg.bpm;
+        while (layer.st.next < until && guard++ < 4000) {
+          playStep(layer, layer.st.next);
+          layer.st.next += sd;
+          layer.st.step++;
+        }
+      }
+      if (danger) {
+        guard = 0;
+        while (dangerNext < until && guard++ < 1000) {
+          var t = dangerNext;
+          thump(t, 62, 40, 0.16, 0.3, g.danger);
+          thump(t + 0.27, 58, 38, 0.09, 0.28, g.danger);
+          dangerNext += rnd(1.3, 1.45);
+        }
+      }
+    }
+
+    function tick() {
+      try {
+        if (!started || !ctx) return;
+        var t = ctx.currentTime;
+        // Woke up late (tab backgrounded): skip ahead instead of bursting.
+        if (layer && layer.st.next < t + 0.02) layer.st.next = t + 0.05;
+        if (danger && dangerNext < t + 0.02) dangerNext = t + 0.05;
+        for (var i = oldLayers.length - 1; i >= 0; i--) {
+          if (t > oldLayers[i].end) {
+            try { oldLayers[i].gain.disconnect(); } catch (e) {}
+            oldLayers.splice(i, 1);
+          }
+        }
+        scheduleUntil(t + LOOKAHEAD);
+      } catch (e2) {}
+    }
+
+    function applyMoodLayer() {
+      var t = ctx.currentTime;
+      var cfg = MOODS[moodName];
+      if (layer) {
+        var og = layer.gain;
+        try {
+          og.gain.cancelScheduledValues(t);
+          og.gain.setValueAtTime(og.gain.value, t);
+          og.gain.linearRampToValueAtTime(0, t + FADE);
+        } catch (e) {}
+        oldLayers.push({ gain: og, end: t + FADE + 0.6 });
+      }
+      var lg = gainNode(0);
+      lg.gain.setValueAtTime(0, t);
+      lg.gain.linearRampToValueAtTime(1, t + FADE);
+      lg.connect(g.musicIn);
+      layer = { name: moodName, cfg: cfg, gain: lg, st: newState(cfg, t + 0.05) };
+      glide(g.wet.gain, cfg.wet, 0.6);
+      glide(g.fb.gain, cfg.fb, 0.6);
+    }
+
+    function applyNight() {
+      glide(g.night.gain, 1 - 0.45 * night, 0.8);
+      glide(g.musicLP.frequency, 4000 * (1 - 0.6 * night), 0.8);
+    }
+
+    function masterTarget() { return muted ? 0 : MASTER_LEVEL; }
+
+    function build() {
+      var n = {};
+      n.master = gainNode(0);
+      n.comp = ctx.createDynamicsCompressor();
+      n.comp.threshold.value = -10;
+      n.comp.knee.value = 6;
+      n.comp.ratio.value = 4;
+      n.comp.attack.value = 0.005;
+      n.comp.release.value = 0.25;
+      n.master.connect(n.comp);
+      n.comp.connect(ctx.destination);
+
+      n.musicVol = gainNode(volume);
+      n.musicVol.connect(n.master);
+      n.night = gainNode(1 - 0.45 * night);
+      n.night.connect(n.musicVol);
+      n.musicLP = filter('lowpass', 4000 * (1 - 0.6 * night), 0.5);
+      n.musicLP.connect(n.night);
+      n.musicIn = gainNode(1);
+      n.musicIn.connect(n.musicLP);
+
+      n.wet = gainNode(0.25);
+      n.delay = ctx.createDelay(1.5);
+      n.delay.delayTime.value = DELAY_TIME;
+      n.delayLP = filter('lowpass', 1800, 0.5);
+      n.fb = gainNode(0.3);
+      n.musicLP.connect(n.wet);
+      n.wet.connect(n.delay);
+      n.delay.connect(n.delayLP);
+      n.delayLP.connect(n.fb);
+      n.fb.connect(n.delay);
+      n.delayLP.connect(n.night);
+
+      n.danger = gainNode(danger ? 1 : 0);
+      n.dangerLP = filter('lowpass', 600, 0.5);
+      n.danger.connect(n.dangerLP);
+      n.dangerLP.connect(n.musicVol);
+
+      n.sfx = gainNode(0.9);
+      n.sfxLP = filter('lowpass', 4500, 0.5);
+      n.sfx.connect(n.sfxLP);
+      n.sfxLP.connect(n.master);
+
+      // Music fades in gently; effects are available at full level immediately.
+      var t = ctx.currentTime;
+      n.master.gain.setValueAtTime(masterTarget(), t);
+      n.musicVol.gain.setValueAtTime(0, t);
+      n.musicVol.gain.linearRampToValueAtTime(volume, t + 1.5);
+
+      if (!noiseBuf || noiseBuf.sampleRate !== ctx.sampleRate) {
+        var len = Math.floor(ctx.sampleRate * 0.5);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      return n;
+    }
+
+    // ---------- effects ----------
+
+    function sfxNote(type, midi, t, peak, dec, dest) {
+      var f = mtof(midi);
+      var end = t + dec + 0.05;
+      var o = osc(type, f, t, end);
+      var a = gainNode(0);
+      percEnv(a.gain, t, peak, 0.005, dec);
+      o.connect(a); a.connect(dest);
+      track(o, end, [a]);
+    }
+
+    function playSfx(name, t) {
+      var d = g.sfx;
+      var i;
+      if (name === 'step') {
+        if (t - lastStepSfx < 0.08) return;
+        if (!sfxRoom(t, 1, 6)) return;
+        lastStepSfx = t;
+        noise(t, 0.04, 'lowpass', rnd(500, 900), 300, 0.7, 0.09, 0.002, d);
+      } else if (name === 'ui') {
+        if (!sfxRoom(t, 1)) return;
+        sfxNote('triangle', 81, t, 0.07, 0.05, d);
+      } else if (name === 'pickup') {
+        if (!sfxRoom(t, 1)) return;
+        var o = osc('sine', 880, t, t + 0.15);
+        o.frequency.exponentialRampToValueAtTime(1320, t + 0.05);
+        var a = gainNode(0);
+        percEnv(a.gain, t, 0.12, 0.005, 0.1);
+        o.connect(a); a.connect(d);
+        track(o, t + 0.15, [a]);
+      } else if (name === 'craft') {
+        if (!sfxRoom(t, 2)) return;
+        wood(67, t, 1, 0.13, d);
+        wood(74, t + 0.11, 1, 0.13, d);
+      } else if (name === 'goal') {
+        if (!sfxRoom(t, 4)) return;
+        var ga = [72, 76, 79, 84];
+        for (i = 0; i < ga.length; i++) sfxNote('triangle', ga[i], t + i * 0.07, 0.15, 0.25, d);
+      } else if (name === 'levelup') {
+        if (!sfxRoom(t, 6)) return;
+        var la = [67, 72, 76];
+        for (i = 0; i < la.length; i++) sfxNote('triangle', la[i], t + i * 0.09, 0.11, 0.22, d);
+        var ct = t + 0.3;
+        var chord = [79, 84, 76];
+        for (i = 0; i < chord.length; i++) {
+          var oc = osc('triangle', mtof(chord[i]), ct, ct + 0.9);
+          var ac = gainNode(0);
+          ac.gain.setValueAtTime(0, ct);
+          ac.gain.linearRampToValueAtTime(0.07, ct + 0.02);
+          ac.gain.setValueAtTime(0.07, ct + 0.35);
+          ac.gain.exponentialRampToValueAtTime(0.0001, ct + 0.85);
+          oc.connect(ac); ac.connect(d);
+          track(oc, ct + 0.9, [ac]);
+        }
+      } else if (name === 'hurt') {
+        if (!sfxRoom(t, 2)) return;
+        thump(t, 150, 60, 0.19, 0.25, d);
+        noise(t, 0.1, 'lowpass', 400, 200, 0.7, 0.05, 0.003, d);
+      } else if (name === 'eat') {
+        if (!sfxRoom(t, 2)) return;
+        noise(t, 0.06, 'bandpass', rnd(1500, 2100), 900, 1.2, 0.26, 0.003, d);
+        noise(t + 0.13, 0.06, 'bandpass', rnd(1400, 2000), 800, 1.2, 0.22, 0.003, d);
+      } else if (name === 'defeat') {
+        if (!sfxRoom(t, 3)) return;
+        var da = [67, 64, 60];
+        for (i = 0; i < da.length; i++) sfxNote('triangle', da[i], t + i * 0.13, 0.12, i === 2 ? 0.32 : 0.2, d);
+      } else if (name === 'splash') {
+        if (!sfxRoom(t, 3)) return;
+        noise(t, 0.4, 'bandpass', 2500, 500, 0.9, 0.2, 0.01, d);
+        sfxNote('sine', rint(84, 88), t + 0.1, 0.03, 0.06, d);
+        sfxNote('sine', rint(86, 91), t + 0.19, 0.025, 0.06, d);
+      } else {
+        return;
+      }
+      stats.sfx++;
+    }
+
+    // ---------- public API ----------
+
+    function start(c) {
+      try {
+        if (!c) return;
+        if (started && ctx === c) return;
+        if (started) stop();
+        ctx = c;
+        isOffline = typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext;
+        g = build();
+        started = true;
+        layer = null;
+        oldLayers = [];
+        voiceEnds = [];
+        sfxEnds = [];
+        applyMoodLayer();
+        dangerNext = ctx.currentTime + 0.3;
+        if (!isOffline) timer = setInterval(tick, TICK_MS);
+        tick();
+      } catch (e) {}
+    }
+
+    function stop() {
+      try {
+        if (!started) return;
+        started = false;
+        if (timer) { clearInterval(timer); timer = null; }
+        var t = ctx.currentTime;
+        var old = g;
+        var olds = oldLayers.slice();
+        if (layer) olds.push({ gain: layer.gain });
+        glide(old.master.gain, 0, 0.1);
+        var cut = t + 0.45;
+        for (var id in sources) {
+          if (sources.hasOwnProperty(id) && sources[id].end > cut) {
+            try { sources[id].src.stop(cut); } catch (e) {}
+          }
+        }
+        layer = null;
+        oldLayers = [];
+        voiceEnds = [];
+        sfxEnds = [];
+        g = null;
+        ctx = null;
+        setTimeout(function () {
+          for (var k in old) {
+            if (old.hasOwnProperty(k)) { try { old[k].disconnect(); } catch (e) {} }
+          }
+          for (var j = 0; j < olds.length; j++) { try { olds[j].gain.disconnect(); } catch (e2) {} }
+        }, 800);
+      } catch (e3) {}
+    }
+
+    function setMood(name) {
+      try {
+        if (!MOODS.hasOwnProperty(name)) name = 'menu';
+        if (name === moodName) return;
+        moodName = name;
+        if (started) { applyMoodLayer(); tick(); }
+      } catch (e) {}
+    }
+
+    function setNight(a) {
+      try {
+        a = clamp(+a || 0, 0, 1);
+        if (Math.abs(a - night) < 0.005) return;
+        night = a;
+        if (started) applyNight();
+      } catch (e) {}
+    }
+
+    function setDanger(on) {
+      try {
+        on = !!on;
+        if (on === danger) return;
+        danger = on;
+        if (started) {
+          glide(g.danger.gain, on ? 1 : 0, on ? 1.2 : 0.6);
+          if (on) dangerNext = ctx.currentTime + 0.3;
+        }
+      } catch (e) {}
+    }
+
+    function setVolume(v) {
+      try {
+        volume = clamp(+v || 0, 0, 1);
+        if (started) glide(g.musicVol.gain, volume, 0.15);
+      } catch (e) {}
+    }
+
+    function setMuted(m) {
+      try {
+        muted = !!m;
+        if (started) glide(g.master.gain, masterTarget(), 0.2);
+      } catch (e) {}
+    }
+
+    function sfx(name) {
+      try {
+        if (!started || muted || !ctx) return;
+        playSfx(String(name), ctx.currentTime + 0.01);
+      } catch (e) {}
+    }
+
+    return {
+      start: start,
+      stop: stop,
+      setMood: setMood,
+      setNight: setNight,
+      setDanger: setDanger,
+      setVolume: setVolume,
+      setMuted: setMuted,
+      sfx: sfx,
+      // Test-only helpers.
+      _pump: function (until) { try { scheduleUntil(until); } catch (e) {} },
+      _stats: function () {
+        var n = 0;
+        for (var id in sources) if (sources.hasOwnProperty(id)) n++;
+        return { onsets: stats.onsets, dropped: stats.dropped, maxVoices: stats.maxVoices, sfx: stats.sfx, liveSources: n };
+      }
+    };
+  }
+
+  var musicT = 0;
+  function musicTick(dt) {
+    musicT += dt;
+    if (!music || musicT < 0.5) return;
+    musicT = 0;
+    music.setMood(playing ? world.id : 'menu');
+    music.setNight(nightAmount());
+    var danger = false;
+    if (playing && mode === 'gather') for (var id in creatures) {
+      var c = creatures[id], cs = CREATURE[c.type];
+      if (cs.chase > 0 && cs.dmg > 0 && Math.hypot(c.x - player.x, c.z - player.z) < 12) { danger = true; break; }
+    }
+    music.setDanger(danger);
+  }
+
   var frames = 0, beat = 0, beatFrames = 0;
   // One failing part must never stop the picture: the frame is always asked for again and always drawn,
   // and the first failure of each part is shown once so it can be reported.
