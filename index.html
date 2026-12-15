@@ -7582,7 +7582,7 @@
   }
   function growSet(cells, x, y, z, id) { if (!inside(x, y, z) || !loadedAt(x, z)) return; setBlock(x, y, z, id); var k = keyOf(x, y, z); edits.set(k, id); queueSave(k, id); cells.push([k, id]); }
   function gh(x, z, salt) { var v = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453; return v - Math.floor(v); }
-  function growTree(cells, x, y, z) {
+  function saplingTree(cells, x, y, z) {
     var th = 4 + Math.floor(gh(x, z, 61) * 2), dx, dy, dz, b;
     for (dy = 1; dy <= th + 1; dy++) { if (!inside(x, y + dy, z)) return false; b = blocks[idx(x, y + dy, z)]; if (b !== AIR && !PASSABLE[b] && b !== LEAVES) return false; } // no room: stays a sapling
     for (dy = th - 2; dy <= th + 1; dy++) {
@@ -7609,7 +7609,7 @@
       var x = keyX(k), y = keyY(k), z = keyZ(k), id = garden.get(k);
       if (!loadedAt(x, z) || blocks[idx(x, y, z)] !== id) return; // far away plants wait
       if (!soilAt(x, y - 1, z)) return;
-      if (id === SAPLING) { if (Math.abs(x + 0.5 - player.x) < 1.6 && Math.abs(z + 0.5 - player.z) < 1.6 && player.y > y - 3 && player.y < y + 8) return; if (!growTree(cells, x, y, z)) return; }
+      if (id === SAPLING) { if (Math.abs(x + 0.5 - player.x) < 1.6 && Math.abs(z + 0.5 - player.z) < 1.6 && player.y > y - 3 && player.y < y + 8) return; if (!saplingTree(cells, x, y, z)) return; }
       else growSet(cells, x, y, z, GROWS[id][0]);
       if (Math.hypot(x - player.x, z - player.z) < 20) { near = true; burst(x + 0.5, y + 0.7, z + 0.5, 0x8fe06a, 6, 1.6, 0.9, 1); }
     });
