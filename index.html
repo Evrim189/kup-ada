@@ -707,6 +707,7 @@
   function solidAt(x, y, z) {
     if (y < 0) return true;
     if (y >= H) return false;
+    if (!loadedAt(x, z)) return true; // ground not made yet: a wall, never someone else's blocks
     var b = blocks[idx(x, y, z)];
     return b !== AIR && !PASSABLE[b];
   }
@@ -1495,6 +1496,7 @@
     for (var k in set) { var p = k.split('_'), cx = +p[0], cz = +p[1]; if (chunkLoaded(cx, cz) && chunkMeshes[slotOf(cx, cz)]) buildChunk(cx, cz); }
   }
   function setBlock(x, y, z, id) {
+    if (!loadedAt(x, z)) return; // kept in edits by the caller; put in place when that ground is made
     blocks[idx(x, y, z)] = id;
     var set = {};
     dirtyChunks(x, z, set);
@@ -1558,6 +1560,7 @@
   var keys = {};
   var touchFwd = 0, touchSide = 0;
   function step(dt) {
+    if (!loadedAt(player.x, player.z)) loadAround(1); // moved faster than the world is made
     var inWater = player.y + 0.4 < waterY && wetAt(player.x, player.z);
     var fwd = 0, side = 0;
     if (playing) {
@@ -4566,9 +4569,10 @@
       if (epoch < 1) epoch = 1;
       for (i = 0; i < n && job.at < job.cells.length; i++, job.at++) {
         var c = job.cells[job.at], ci = c[0], jx = keyX(ci), jz = keyZ(ci), bi = idx(jx, keyY(ci), jz);
-        if (blocks[bi] === c[1]) continue;
-        blocks[bi] = c[1]; edits.set(ci, c[1]); queueSave(ci, c[1]); job.out.push(c);
-        dirtyChunks(jx, jz, set);
+        var here = loadedAt(jx, jz); // the builder may have walked far away: the cells are still recorded
+        if (here && blocks[bi] === c[1]) continue;
+        edits.set(ci, c[1]); queueSave(ci, c[1]); job.out.push(c);
+        if (here) { blocks[bi] = c[1]; dirtyChunks(jx, jz, set); }
       }
       rebuildDirty(set);
       if (++job.tick % 5 === 0) { blip('place'); burst(job.x + (Math.random() - 0.5) * 6, job.y + 0.3, job.z + (Math.random() - 0.5) * 6, 0xd8ccb0, 3, 1.6, 0.5); }
