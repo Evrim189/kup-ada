@@ -45,6 +45,12 @@
   }
   #water-tint.on { opacity: 1; }
 
+  #guide { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 4; pointer-events: none; display: none; }
+  body.playing #guide.on { display: block; }
+  #guide .g-arrow { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+  #guide .g-lab { position: absolute; left: 0; transform: translate(-50%, 0); white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: rgba(12, 24, 28, 0.82); border: 2px solid #7af0a0; color: #fff; font: 800 14px var(--font-display); }
+  body.kid #guide .g-lab { font-size: 20px; padding: 2px 10px; }
+  #guide.near .g-arrow { display: none; }
   #crosshair {
     position: fixed; left: 50%; top: 50%; width: 18px; height: 18px;
     transform: translate(-50%, -50%); pointer-events: none;
@@ -1053,6 +1059,7 @@
 
 <div id="rotate" role="dialog" aria-label="Telefonu yan çevir"><div class="phone" aria-hidden="true">📱</div><p>Yan çevir, daha rahat</p><button id="rotate-skip" type="button" aria-label="Kapat">✕</button></div>
 <div id="howto" role="dialog" aria-label="Üretim nasıl yapılır"><div class="ht-panel"><h2>Üretim nasıl yapılır?</h2><div class="ht-stage" id="ht-stage"></div><p class="ht-cap" id="ht-cap"></p><div class="ht-dots" id="ht-dots"></div><div class="ht-row"><button type="button" id="ht-prev" aria-label="Önceki">◀</button><button type="button" id="ht-next" aria-label="Sonraki">▶</button><button type="button" id="ht-close" class="go">Anladım</button></div></div></div>
+<div id="guide" aria-hidden="true"><svg class="g-arrow" id="g-arrow" viewBox="0 0 44 44"><path d="M22 3 L38 34 L22 26 L6 34 Z" fill="#7af0a0" stroke="#0a1417" stroke-width="3" stroke-linejoin="round"/></svg><span class="g-lab" id="g-lab"></span></div>
 <div id="start">
   <div class="card">
     <h1 class="logo">Küp Ada</h1>
@@ -1097,6 +1104,7 @@
     <details class="fold"><summary id="journal-title">Keşif defteri</summary><div id="journal"></div></details>
     <button id="tutor-start" type="button" class="ghost">Öğreticiyi baştan başlat</button>
     <button id="sound" type="button" class="ghost">Ses: açık</button>
+    <button id="voice" type="button" class="ghost">Sesli okuma: açık</button>
     <dl class="keys">
       <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Yürü</dd>
       <dt><kbd>Boşluk</kbd></dt><dd>Zıpla, suda yüz</dd>
@@ -2645,7 +2653,7 @@
     { t: 'Roket rampası kur ve uzaya git', have: function () { return prog.rocket; }, n: 1, ok: function () { return prog.rocket >= 1; } }
   ];
   var goalEl = document.getElementById('goal'), goalText = document.getElementById('goal-text'), goalNeed = document.getElementById('goal-need'), goalMake = document.getElementById('goal-make');
-  var goalT = 0, goalShown = '', goalFirst = true, goalNext = null, goalCould = false;
+  var goalT = 0, goalShown = '', goalFirst = true, goalNext = null, goalCould = false, goalTold = -1;
   var SOURCE = {};
   SOURCE[LOG] = 'ağaç gövdesine vur'; SOURCE[PLANKS] = 'kütükten üretilir'; SOURCE[STONE] = 'gri taşı kazmayla kır'; SOURCE[COBBLE] = 'taştan üretilir';
   SOURCE[IRON] = 'derinde, taş kazmayla kır'; SOURCE[WOOL] = "Pofuduk'a vur"; SOURCE[COAL] = 'taşların arasında siyah benekli blok'; SOURCE[SAND] = 'kumsaldan topla';
@@ -2700,13 +2708,14 @@
       else if (g.have) need = Math.min(g.have(), g.n) + '/' + g.n;
     }
     goalNext = next;
+    if (g && goalTold !== prog.goal && !bagOn && playing) { goalTold = prog.goal; tell('Hedef: ' + g.t); }
     if (!touchMode) label += ' (C)';
     var key = text + '|' + need + '|' + can + '|' + label;
     if (key === goalShown) return;
     goalShown = key;
     goalText.textContent = text; goalNeed.textContent = need; goalMake.hidden = !can; goalMake.textContent = label;
     goalEl.classList.toggle('can', can);
-    if (can && !goalCould) { var ready = 'Malzemen tamam! ' + (touchMode ? 'Yeşil Üret düğmesine bas.' : 'Üretmek için C tuşuna bas.'); say('🔨 ' + ready); tell(ready); }
+    if (can && !goalCould) { var ready = 'Malzemen tamam! ' + (touchMode ? 'Yeşil Üret düğmesine bas.' : 'Üretmek için C tuşuna bas.'); say('🔨 ' + ready); }
     goalCould = can;
   }
   goalMake.addEventListener('click', function (e) { e.stopPropagation(); goalCraft(); });
@@ -2827,6 +2836,13 @@
   var soundEl = document.getElementById('sound');
   function setMuted(m) { muted = m; soundEl.textContent = m ? 'Ses: kapalı' : 'Ses: açık'; if (music) music.setMuted(m); }
   soundEl.addEventListener('click', function () { initAudio(); setMuted(!muted); });
+  var voiceEl = document.getElementById('voice');
+  function setVoice(on) {
+    voiceOn = on; voiceEl.textContent = on ? 'Sesli okuma: açık' : 'Sesli okuma: kapalı';
+    try { localStorage.setItem('kupada.voice.v1', on ? 'on' : 'off'); } catch (e) {}
+    if (!on) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  voiceEl.addEventListener('click', function () { setVoice(!voiceOn); if (voiceOn) speak('Yazılar sesli okunacak.', true); });
   document.addEventListener('pointerlockerror', useDragMode);
   document.addEventListener('pointerlockchange', function () {
     if (dragMode || bagOn) return;
@@ -3804,6 +3820,7 @@
   function nextFact() {
     if (!factQueue.length) { factEl.hidden = true; factTimer = 0; return; }
     var factText = factQueue.shift();
+    tell(factText);
     // on a phone a note stays short: the whole fact is in the discovery journal
     if (touchMode && factText.length > 96) factText = factText.slice(0, factText.lastIndexOf(' ', 92)) + '…';
     factEl.textContent = factText;
@@ -4018,8 +4035,15 @@
   // tell: read a line of on-screen text aloud, without the pictures and signs in it
   var voiceOn = true;
   try { voiceOn = localStorage.getItem('kupada.voice.v1') !== 'off'; } catch (e) {}
-  function plainText(t) { return String(t).replace(/\s*[·→]\s*/g, ', ').replace(/[\u2190-\u21ff\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/\(\+?\d+ XP\)/g, '').replace(/\s+/g, ' ').trim(); }
-  function tell(text, now) { if (voiceOn && !kid) speak(plainText(text), now); }
+  function plainText(t) { return String(t).replace(/\s*[·→]\s*/g, ', ').replace(/[\u2190-\u21ff\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/\(\+?\d+ XP[^)]*\)/g, '').replace(/\((?:[A-ZİÇŞ]|Tab|Boşluk)\)/g, '').replace(/\s+/g, ' ').trim(); }
+  // A reader hears every line that comes up too (it can be turned off in the menu). The line said is the whole
+  // line; what is still waiting is dropped when a newer one comes, so the voice never runs far behind the screen.
+  function tell(text, now) {
+    if (!voiceOn || kid || muted || !playing) return;
+    var t = plainText(text); if (!t) return;
+    try { if (!now && window.speechSynthesis && window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e) {}
+    speak(t, now);
+  }
   var kidEl = document.getElementById('kid'), kidAct = document.getElementById('kid-act'), kidBlock = document.getElementById('kid-block');
   var kidEmoji = document.getElementById('kid-emoji'), kidPips = document.getElementById('kid-pips'), kidMakeBtn = document.getElementById('kid-make');
   var kidNextShoo = false;
@@ -5963,7 +5987,7 @@
     var t = tools.sword < 1 ? '🐉 Ejderha geçiyor. Kılıcın yokken sana dokunmaz, korkma.'
       : tools.shield ? '🐉 Ejderha geliyor! Kalkanın ateşi tutar. Alçalınca kılıçla vur.'
       : '🐉 Ejderha geliyor! Ateş püskürtürken bir çatının altına gir. Alçalınca kılıçla vur. Kalkan üretirsen ateşi yakmaz.';
-    say(t); tell(t);
+    say(t);
   }
   function dragonFiring(c) { return (Date.now() / 1000 + c.id * 1.7) % 9 < 2.2; }
   // A dragon circles high above the nearest player. While it breathes fire it dives at an adventure player,
@@ -6132,6 +6156,7 @@
     document.getElementById('death-why').textContent = cause === 'creature' || !cause ? label + ' sana vurdu ve canın bitti.' : label + ' yüzünden canın bitti.';
     document.getElementById('death-tip').textContent = why[1];
     deathEl.hidden = false; deathAt = Date.now();
+    tell(document.getElementById('death-why').textContent + ' ' + why[1], true);
     clearTimeout(deathTimer); deathTimer = setTimeout(deathClose, 6000);
     if (isHost()) {
       for (var id in creatures) {
@@ -6456,6 +6481,7 @@
       done: function () { return false; } }
   ];
   function inputKind() { return touchMode ? 'touch' : dragMode ? 'drag' : 'lock'; }
+  voiceEl.textContent = voiceOn ? 'Sesli okuma: açık' : 'Sesli okuma: kapalı';
   function tutorShow() {
     handEl.className = '';
     document.body.classList.toggle('tutoring', tut.on);
@@ -6473,7 +6499,7 @@
       tutorStepEl.textContent = TUTOR[tut.step].pic;
       if (inputKind() === 'touch') handEl.className = 'on h-' + TUTOR[tut.step].hand;
       if (playing) speak(tutorTextEl.textContent, true);
-    }
+    } else if (playing) tell(tutorTextEl.textContent, true);
     document.getElementById('tutor-skip').hidden = tut.step >= TUTOR.length - 1;
     tutorEl.hidden = false;
   }
@@ -6551,6 +6577,7 @@
     guard('book', function () { bookTick(dt); });
     guard('tools', function () { toolTick(dt); });
     guard('mine', function () { mineTick(dt); });
+    guard('guide', function () { guideTick(dt); });
     guard('music', function () { musicTick(dt); });
     guard('tutor', function () { tutorCheck(); });
     guard('creatures', function () { updateCreatures(dt); });
@@ -7929,6 +7956,7 @@
     document.getElementById('id-sub').textContent = left ? 'İstediğin gibi kur. Bitince eserine bak ve buraya dön. (' + (IDEA_NEED - left) + '/' + IDEA_NEED + ' blok)' : 'Bitti mi? "Yaptım"a bas: baktığın yerin resmi albüme girer.';
     document.getElementById('id-done').disabled = left > 0;
     if (kid && sayIt) speak(ideaText() + (left ? '' : ' Bitti mi? Yeşil düğmeye bas.'), true);
+    else if (sayIt) tell(ideaText(), true);
   }
   function openIdea() {
     if (!playing || bagOn || build.on || ideaEl.classList.contains('open')) return;
@@ -8496,7 +8524,7 @@
 
   // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
   var JOB_ICON = { mirror: '🦋', idea: '💡', fw: '🎆', way: '🗺️', wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
-  var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+  var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'], jobTold = '';
   var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
   var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
   var beacon = new THREE.Mesh(new THREE.BoxGeometry(0.8, 400, 0.8), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
@@ -8601,13 +8629,17 @@
     if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') return j.x > 0 && j.z > 0;
     return true;
   }
+  // every job that has a place says which way and how far
   function jobText(j) {
+    var tg = jobTarget(j), text = jobText0(j);
+    if (!tg) return text;
+    var d = dirTo(tg.x, tg.z);
+    return ARROWS[d.i] + ' ' + d.d + ' · ' + text;
+  }
+  function jobText0(j) {
     var left = Math.min(j.v || 0, j.n) + '/' + j.n;
     if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') {
-      var dx = j.x + 0.5 - player.x, dz = j.z + 0.5 - player.z, dist = Math.round(Math.hypot(dx, dz));
-      var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-      var a = Math.atan2(cos * dx - sin * dz, -sin * dx - cos * dz); // 0 is straight ahead, to the right is positive
-      return ARROWS[(Math.round(a / (Math.PI / 4)) + 8) % 8] + ' ' + dist + ' · ' + (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : j.t === 'mark' ? ['Taş çemberi bul', 'Eski kuleyi bul', 'Piramidi bul', 'Dev mantarı bul', 'Balonu bul', 'Taş kapıyı bul'][j.a] || 'Gizli yeri bul' : 'Tepeye çık');
+      return (j.t === 'go' ? 'Işığa git' : j.t === 'house' ? 'Uzaktaki evi bul' : j.t === 'mark' ? ['Taş çemberi bul', 'Eski kuleyi bul', 'Piramidi bul', 'Dev mantarı bul', 'Balonu bul', 'Taş kapıyı bul'][j.a] || 'Gizli yeri bul' : 'Tepeye çık');
     }
     if (j.t === 'walk') return 'Yürü, gez ' + left;
     if (j.t === 'pet') return 'Bir hayvanı besle, dost ol';
@@ -8641,7 +8673,8 @@
     if (!boardEl) return; // called while the page is still being set up
     if (kid) { if (boardShown !== 'kid') { boardEl.textContent = ''; boardCountEl.textContent = ''; boardShown = 'kid'; } beacon.visible = false; return; }
     var lines = [], i, target0 = null;
-    for (i = 0; i < 3; i++) { var j = prog.board[i]; lines.push(jobOk(j) ? JOB_ICON[j.t] + ' ' + jobText(j) : ''); if (jobOk(j) && (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') && (!target0 || i === jobOn)) target0 = j; }
+    for (i = 0; i < 3; i++) { var j = prog.board[i]; lines.push(jobOk(j) ? JOB_ICON[j.t] + ' ' + jobText(j) : '');
+      if (i === jobOn && jobOk(j)) { var jid = j.t + ':' + j.a + ':' + j.x + ':' + j.n; if (jobTold !== jid) { if (jobTold !== '') tell('İş: ' + jobText0(j).replace(/ \d+\/\d+$/, '')); jobTold = jid; } } if (jobOk(j) && (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') && (!target0 || i === jobOn)) target0 = j; }
     beacon.visible = !!target0 && playing;
     if (target0) beacon.position.set(target0.x + 0.5, 200, target0.z + 0.5);
     var key = lines.join('|') + '|' + jobOn + '|' + prog.jobs;
@@ -8737,6 +8770,118 @@
     for (i = 0; i < 3; i++) if (prog.board[i].t === 'walk' || prog.board[i].t === 'ride' || prog.board[i].t === 'fly') prog.board[i].v = Math.round(prog.board[i].v * 10) / 10;
     boardCheck();
     boardRender();
+  }
+
+  // ---------- Guide: an arrow round the crosshair and a green light show where the thing to do is ----------
+  GOALS[0].seek = LOG; GOALS[3].seek = STONE; GOALS[6].seek = LEAVES; GOALS[9].seek = IRON;
+  var guideEl = document.getElementById('guide'), guideArrow = document.getElementById('g-arrow'), guideLab = document.getElementById('g-lab');
+  var guideBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 400, 0.6), new THREE.MeshBasicMaterial({ color: 0x7af0a0, transparent: true, opacity: 0.45, depthWrite: false, fog: false }));
+  guideBeacon.visible = false; scene.add(guideBeacon);
+  var guideT = 1, guideAt = null, guideShown = '', seekCache = {};
+  // 0 is straight ahead, to the right is positive
+  function dirTo(x, z) {
+    var dx = x - player.x, dz = z - player.z, sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+    var a = Math.atan2(cos * dx - sin * dz, -sin * dx - cos * dz);
+    return { a: a, d: Math.round(Math.hypot(dx, dz)), i: (Math.round(a / (Math.PI / 4)) + 8) % 8 };
+  }
+  // the nearest block of a kind around the player; one that can be seen wins over one inside the ground
+  function nearestBlock(id) {
+    var now = performance.now(), c = seekCache[id];
+    if (c && now - c.t < 2000 && Math.hypot(player.x - c.px, player.z - c.pz) < 5 && (!c.r || blocks[idx(c.r.bx, c.r.by, c.r.bz)] === id)) return c.r;
+    var R = 22, px = Math.floor(player.x), py = player.y + 1, pz = Math.floor(player.z), best = null, bd = 1e9, open = null, od = 1e9;
+    for (var x = px - R; x <= px + R; x++) for (var z = pz - R; z <= pz + R; z++) {
+      if (!loadedAt(x, z)) continue;
+      var h2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (h2 >= od) continue;
+      for (var y = 1; y < H; y++) {
+        if (blocks[idx(x, y, z)] !== id) continue;
+        var d = h2 + (y - py) * (y - py) * 2;
+        if (d < bd) { bd = d; best = { x: x + 0.5, y: y, z: z + 0.5, bx: x, by: y, bz: z }; }
+        if (d < od && (!solidAt(x, y + 1, z) || !solidAt(x + 1, y, z) || !solidAt(x - 1, y, z) || !solidAt(x, y, z + 1) || !solidAt(x, y, z - 1))) { od = d; open = { x: x + 0.5, y: y, z: z + 0.5, bx: x, by: y, bz: z }; }
+      }
+    }
+    seekCache[id] = { t: now, px: player.x, pz: player.z, r: open || best };
+    return open || best;
+  }
+  function nearestCreature(pred) {
+    var best = null, bd = 1e9;
+    for (var id in creatures) {
+      var c = creatures[id];
+      if (!pred(c)) continue;
+      var d = Math.hypot(c.x - player.x, c.z - player.z);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best ? { x: best.x, y: best.y, z: best.z, live: true } : null;
+  }
+  function isHostile(c) { var sp = CREATURE[c.type]; return sp.dmg > 0 && sp.chase > 0; }
+  function nearestNb() {
+    if (!nbs) return null;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < nbs.length; i++) { var d = Math.hypot(nbs[i].x - player.x, nbs[i].z - player.z); if (d < bd) { bd = d; best = nbs[i]; } }
+    return best ? { x: best.x, y: best.y, z: best.z, live: true } : null;
+  }
+  function jobTarget(j) {
+    if (!j || !playing) return null;
+    if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') return { x: j.x + 0.5, z: j.z + 0.5, own: true };
+    if (j.t === 'pet') return nearestCreature(function (c) { return PETTABLE[c.type]; });
+    if (j.t === 'ride') return riding ? null : nearestCreature(function (c) { return RIDE[c.type] && (c.type !== 15 || mode === 'free'); });
+    if (j.t === 'wish') return nearestNb();
+    if (j.t === 'brk') return nearestBlock(j.a);
+    if (j.t === 'kill') return nearestCreature(isHostile);
+    return null;
+  }
+  // what a block is first made from: the thing to go and look for
+  function rawOf(id) {
+    for (var n = 0; n < 3; n++) { var r = recipeOf('out', id); if (!r) break; id = r.need[0][0]; }
+    return id;
+  }
+  function guideTarget() {
+    if (!playing || tut.on || bagOn) return null;
+    var t, tg;
+    if (kid) {
+      t = kidTask;
+      if (!t || kidTimer) return null;
+      if (t.k === 'find') tg = nearestCreature(function (c) { return t.c >= 0 ? c.type === t.c : (!isHostile(c) && c.type !== 7 && !kidSeen[c.type]); });
+      else if (t.k === 'gather') tg = nearestBlock(t.b);
+      else if (t.k === 'shoo' && pest) tg = { x: pest.mesh.position.x, y: pest.mesh.position.y, z: pest.mesh.position.z, live: true, own: true };
+      if (tg) tg.icon = t.k === 'find' ? (t.c >= 0 ? KIDC[t.c][0] : '🐾') : t.k === 'shoo' ? '🐞' : '⛏️';
+      return tg || null;
+    }
+    if (waypoint && waypoint.w === world.id + ':' + seed) return { x: waypoint.x + 0.5, z: waypoint.z + 0.5, own: true, icon: '🚩' };
+    if (mode === 'gather') {
+      var g = GOALS[prog.goal], seek = 0;
+      if (g && !g.ok()) {
+        var r = g.r && g.r(), plan = r && goalPlan(r);
+        if (plan && plan.miss && !plan.r) seek = rawOf(plan.miss[0]);
+        else if (g.seek && !(tools.pick < (PICK_NEED[g.seek] || 0))) seek = g.seek;
+      }
+      if (seek) { tg = nearestBlock(seek); if (tg) { tg.icon = '⛏️ ' + BLOCKS[seek].name; return tg; } }
+    }
+    if (boardActive()) {
+      var j = prog.board[jobOn];
+      if (jobOk(j)) { tg = jobTarget(j); if (tg) { tg.icon = JOB_ICON[j.t]; return tg; } }
+    }
+    return null;
+  }
+  function guideTick(dt) {
+    guideT += dt;
+    if (guideT > 0.3) { guideT = 0; guideAt = guideTarget(); }
+    var tg = guideAt;
+    if (!tg || !playing) { if (guideShown !== '') { guideShown = ''; guideEl.className = ''; } guideBeacon.visible = false; return; }
+    var d = dirTo(tg.x, tg.z), dy = tg.y === undefined ? 0 : tg.y - player.y;
+    var near = d.d < (tg.live ? 3 : 2) && Math.abs(dy) < 4;
+    var R = Math.min(120, Math.round(innerHeight * 0.2));
+    guideArrow.style.transform = 'translate(' + (Math.sin(d.a) * R).toFixed(1) + 'px,' + (-Math.cos(d.a) * R).toFixed(1) + 'px) rotate(' + d.a.toFixed(3) + 'rad)';
+    var text = (tg.icon || '') + (kid ? '' : ' ' + d.d + (dy > 5 ? ' ▲' : dy < -5 ? ' ▼' : ''));
+    var key = text + '|' + near + '|' + R;
+    if (key !== guideShown) {
+      guideShown = key;
+      guideLab.textContent = text; guideLab.style.top = (R + 26) + 'px';
+      guideEl.className = 'on' + (near ? ' near' : '');
+    }
+    guideBeacon.visible = !tg.own && !near;
+    if (guideBeacon.visible) guideBeacon.position.set(tg.x, 200, tg.z);
+    if (kid && kidTask && !kidTask.guided && !near) { kidTask.guided = 1; speak('Yeşil oku takip et.'); }
   }
 
   // ---------- Music follows the world, the night and danger ----------
