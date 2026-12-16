@@ -175,7 +175,7 @@
     background: #16292e; border: 3px solid #0a1417; box-shadow: 0 6px 0 #0a1417;
   }
   .card { max-height: 100%; overflow: auto; cursor: default; }
-  .worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; }
+  .worlds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
   .world {
     display: flex; flex-direction: column; gap: 0; padding: 0; text-align: center; overflow: hidden;
     border: 3px solid #0a1417; border-radius: 5px; background: #20383e; box-shadow: 0 3px 0 #0a1417;
@@ -365,7 +365,7 @@
   #book .bk-panel { display: flex; flex-direction: column; gap: 8px; width: min(700px, 100%); max-height: 100%; padding: 10px; background: #16292e; border: 3px solid #0a1417; border-radius: 8px; color: #fff; }
   #book .bk-head { display: flex; align-items: center; gap: 10px; font: 800 17px var(--font-display); }
   #book .bk-head span { flex: 1; }
-  #book .bk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; overflow-y: auto; min-height: 0; }
+  #book .bk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; overflow-y: auto; min-height: 0; }
   #book .bk-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 700 12px var(--font-display); cursor: pointer; min-width: 0; }
   #book .bk-card.on { border-color: #f2c94c; background: #2f5a64; }
   #book .bk-card .ic { font-size: 28px; line-height: 1.1; }
@@ -377,7 +377,7 @@
   #book button.x { background: #24424a; color: #fff; }
   body.kid #book .bk-card .ic { font-size: 34px; }
   body.kid #book .bk-card .nm, body.kid #book .bk-card .pr, body.kid #book .bk-foot p { display: none; }
-  @media (orientation: landscape) and (max-height: 500px) { #book .bk-grid { grid-template-columns: repeat(7, 1fr); gap: 5px; } #book .bk-card .ic { font-size: 22px; } #book .bk-card { padding: 4px 2px; font-size: 11px; } #book .bk-panel { width: min(780px, 100%); padding: 8px; gap: 6px; } }
+  @media (orientation: landscape) and (max-height: 500px) { #book .bk-grid { grid-template-columns: repeat(9, 1fr); gap: 5px; } #book .bk-card .ic { font-size: 22px; } #book .bk-card { padding: 4px 2px; font-size: 11px; } #book .bk-panel { width: min(780px, 100%); padding: 8px; gap: 6px; } }
   #btn-undo, #btn-bucket, #btn-mirror, #btn-rainbow, #btn-box { position: fixed; bottom: 122px; width: 48px; height: 48px; border-radius: 14px; font-size: 22px; line-height: 1; border: 2px solid #7ac850; background: var(--panel); color: #fff; cursor: pointer; display: none; padding: 0; }
   #btn-undo { left: 192px; } #btn-bucket { left: 248px; }
   body.playing.tools:not(.building) #btn-undo, body.playing.tools:not(.building) #btn-bucket, body.playing.tools:not(.building) #btn-mirror, body.playing.tools:not(.building) #btn-rainbow, body.playing.tools:not(.building) #btn-box { display: block; }
@@ -474,7 +474,7 @@
     .card { width: min(720px, 100%); padding: 10px 14px; }
     .card h1 { font-size: 26px; text-shadow: 0 3px 0 #b0486a; margin-bottom: 4px; }
     #intro { display: none; }
-    .worlds { grid-template-columns: repeat(6, 1fr); margin-bottom: 8px; }
+    .worlds { grid-template-columns: repeat(7, 1fr); margin-bottom: 8px; }
     .world strong { font-size: 11px; padding: 4px 2px; }
     #chars { margin-bottom: 8px; }
     #chars button canvas { width: 34px; height: 34px; }
@@ -895,10 +895,17 @@
 
   /* ---------- animal friends ---------- */
   #btn-friend { display: none; }
+  #btn-fish, #btn-ship { display: none; font-size: 24px !important; }
+  body.fishable #btn-fish { display: block; border-color: #4ad8ff; }
+  body.fishbite #btn-fish { background: rgba(242, 201, 76, 0.55); animation: htpulse 0.7s ease-in-out infinite; }
+  body.boating #btn-ship { display: block; border-color: #4ad8ff; }
+  body.boating #btn-fly, body.boating #btn-home { display: none !important; }
+  body.fishable.playing:not(.touch) #friend-hint, body.boating.playing:not(.touch) #friend-hint { display: block; }
   body.friend #btn-friend { display: block; border-color: #f08aa8; }
   #friend-hint { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); display: none; padding: 5px 12px; border-radius: 10px;
     background: var(--panel); border: 1px solid #f08aa8; color: var(--text); font: 700 13px var(--font-display); pointer-events: none; white-space: nowrap; }
   body.friend.playing:not(.touch) #friend-hint { display: block; }
+  @media (max-width: 1150px) { #friend-hint { left: auto; right: 14px; transform: none; } }
 
   /* ---------- paint your own block ---------- */
   #paint { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.7);
@@ -1051,6 +1058,8 @@
   <button id="btn-jump" type="button">Zıpla</button>
 </div>
 <div id="touch-more">
+  <button id="btn-fish" type="button" aria-label="Balık tut">🎣</button>
+  <button id="btn-ship" type="button" aria-label="Tekne değiştir">⛵</button>
   <button id="btn-friend" type="button">Besle</button>
   <button id="btn-fly" type="button">Uç</button>
   <button id="btn-down" type="button">Alçal</button>
@@ -1336,22 +1345,22 @@
   var WORLDS = [
     { id: 'ege', name: 'Ege Kıyısı', desc: 'Zeytinlik, beyaz taş, turkuaz deniz', seed: 20261215, shape: 'island',
       sky: 0xa9dcf5, fog: [45, 125], water: 0x1aa6c4, waterY: 13.85, ground: 0xd8c9a0, tree: 'round', trunk: 2, density: 0.02,
-      fauna: [3, 13, 12, 14],
+      fauna: [3, 13, 12, 14, 22, 23, 20],
       build: { count: 26, wall: WHITE, floor: COBBLE, roof: WHITE, accent: BLUE, gable: false, h: 3 },
       pal: { grass: [128, 158, 84], dirt: [150, 104, 76], stone: [224, 220, 208], sand: [240, 224, 184], log: [112, 94, 80], core: [206, 180, 150], leaves: [118, 142, 108] } },
     { id: 'kapadokya', name: 'Kapadokya', desc: 'Peri bacaları, gül rengi kaya, gün batımı', seed: 4821, shape: 'plateau', spires: true,
       sky: 0xf6cfa8, fog: [40, 120], water: null, waterY: -100, ground: 0xe8cea4, tree: 'round', trunk: 4, density: 0.006,
-      fauna: [13, 11, 3, 14],
+      fauna: [13, 11, 3, 14, 21, 21, 28],
       build: { count: 20, wall: STONE, floor: COBBLE, roof: COBBLE, accent: PLANKS, gable: false, h: 3, balloons: 16 },
       pal: { grass: [186, 176, 104], dirt: [112, 82, 70], stone: [222, 176, 150], sand: [232, 206, 164], log: [120, 90, 70], core: [210, 176, 140], leaves: [140, 160, 90] } },
     { id: 'yayla', name: 'Karadeniz Yaylası', desc: 'Sisli tepeler, çam ormanı, göl', seed: 61, shape: 'highland',
       sky: 0xc9d6d8, fog: [16, 78], water: 0x3f7f8f, waterY: 13.85, ground: 0xaaa08c, tree: 'pine', trunk: 5, density: 0.035,
-      fauna: [0, 11, 12, 14], sea: [5, 5, 5, 5, 6],
+      fauna: [0, 11, 12, 14, 20, 20, 21, 33], sea: [5, 5, 5, 5, 6],
       build: { count: 22, wall: PLANKS, corner: LOG, floor: PLANKS, roof: ROOF, accent: LOG, gable: true, h: 3, extra: HAY },
       pal: { grass: [62, 140, 76], dirt: [110, 80, 62], stone: [128, 134, 138], sand: [170, 160, 140], log: [92, 64, 48], core: [190, 160, 120], leaves: [36, 96, 70] } },
     { id: 'pembe', name: 'Pembe Ada', desc: 'Pastel renkli düş adası', seed: 777, shape: 'island',
       sky: 0xbfe3ea, fog: [45, 125], water: 0x1f8fa3, waterY: 13.85, ground: 0xcdb892, tree: 'round', trunk: 4, density: 0.018,
-      fauna: [0, 14, 11, 3],
+      fauna: [0, 14, 11, 3, 23, 29, 30],
       build: { count: 20, towers: 6, wall: BRICK, floor: PLANKS, roof: ROOF, accent: MARBLE, gable: true, h: 4 },
       pal: { grass: [78, 168, 136], dirt: [142, 98, 84], stone: [124, 116, 150], sand: [238, 216, 176], log: [122, 84, 92], core: [206, 170, 140], leaves: [232, 128, 164] } },
     { id: 'tasdevri', name: 'Taş Devri', desc: 'Mağaralar, mamutlar, ateş başı', seed: 9001, shape: 'highland', caves: true,
@@ -1363,7 +1372,12 @@
       sky: 0x05060f, fog: [70, 170], water: null, waterY: -100, ground: 0x8a8d96, tree: 'round', trunk: 4, density: 0,
       fauna: [18, 19, 19], night: [1, 4],
       build: { count: 14, towers: 4, wall: METAL, corner: NEON, floor: METAL, roof: SOLAR, accent: NEON, gable: false, h: 3 },
-      pal: { grass: [120, 150, 130], dirt: [110, 104, 110], stone: [112, 114, 126], sand: [170, 170, 180], log: [120, 120, 130], core: [180, 180, 190], leaves: [90, 160, 150] } }
+      pal: { grass: [120, 150, 130], dirt: [110, 104, 110], stone: [112, 114, 126], sand: [170, 170, 180], log: [120, 120, 130], core: [180, 180, 190], leaves: [90, 160, 150] } },
+    { id: 'safari', name: 'Safari Ovası', desc: 'Sarı otlar, akasyalar, fil ve zürafalar', seed: 3131, shape: 'island',
+      sky: 0xf0dfae, fog: [50, 135], water: 0x3a9aa8, waterY: 13.85, ground: 0xd8c08a, tree: 'round', trunk: 5, density: 0.008,
+      fauna: [24, 24, 25, 25, 26, 26, 27, 32, 30],
+      build: { count: 14, wall: BRICK, corner: LOG, floor: DIRT, roof: HAY, accent: LOG, gable: true, h: 3 },
+      pal: { grass: [198, 178, 92], dirt: [150, 104, 70], stone: [168, 150, 128], sand: [232, 208, 160], log: [110, 84, 60], core: [200, 170, 130], leaves: [122, 150, 70] } }
   ];
   var WORLD_BY_ID = {};
   WORLDS.forEach(function (w) { WORLD_BY_ID[w.id] = w; });
@@ -2365,6 +2379,17 @@
       moveY(player.vy * dt);
       return;
     }
+    if (mount && mount.boat && inWater) {
+      if (mount.sub) { // never pushed down by hand: in shallow water that would press the player into the sea bed
+        var subTop = waterY - 1.3;
+        player.vy = ((keys.Space ? 1 : 0) - (keys.KeyX || flyDown ? 1 : 0)) * 5;
+        if (player.y > subTop && player.vy >= 0) player.vy = -2;
+        else if (player.vy > 0 && player.y + player.vy * dt > subTop) player.vy = (subTop - player.y) / dt;
+        player.onGround = false; moveY(player.vy * dt);
+      }
+      else { player.vy = (waterY - 0.75 - player.y) * 8; player.onGround = false; moveY(player.vy * dt); }
+      return;
+    }
     if (flying || (mount && mount.fly)) {
       player.vy = ((keys.Space ? 1 : 0) - (keys.KeyX || flyDown ? 1 : 0)) * 7;
       player.onGround = false;
@@ -2521,7 +2546,7 @@
   // ---------- Gather and craft mode (per player, kept in this browser) ----------
   // Free build is the default. In gather mode a broken block goes into the bag and only bagged blocks can be placed.
   var mode = 'free', inv = [];
-  var tools = { pick: 0, sword: 0, axe: 0, shovel: 0, shears: 0, snorkel: 0, fins: 0, armor: 0, shield: 0 }, items = { fruit: 0, bread: 0, fish: 0, egg: 0 };
+  var tools = { pick: 0, sword: 0, axe: 0, shovel: 0, shears: 0, snorkel: 0, fins: 0, armor: 0, shield: 0 }, items = { fruit: 0, bread: 0, fish: 0, egg: 0, milk: 0, meat: 0 };
   var GEAR = ['axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor', 'shield'];
   var GEAR_NAMES = { axe: 'Balta (kütükten 2 çıkar)', shovel: 'Kürek (toprak ve kumdan 2 çıkar)', shears: 'Makas (2 yün)', snorkel: 'Şnorkel (uzun nefes)', fins: 'Palet (hızlı yüzme)', armor: 'Zırh (az hasar)', shield: 'Kalkan (ejderha ateşi yakmaz)' };
   var GEAR_SHORT = { axe: 'balta', shovel: 'kürek', shears: 'makas', snorkel: 'şnorkel', fins: 'palet', armor: 'zırh', shield: 'kalkan' };
@@ -2532,7 +2557,7 @@
   [STONE, COBBLE, MOSS, MARBLE, BRICK, WHITE, ROOF, COAL, BASALT, ICE].forEach(function (b) { PICK_NEED[b] = 1; });
   [FLINT, METAL, MOONROCK, CAVEART, SOLAR].forEach(function (b) { PICK_NEED[b] = 1; });
   PICK_NEED[IRON] = 2; PICK_NEED[GOLD] = 3; PICK_NEED[CRYSTAL] = 3;
-  var ITEM_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta' };
+  var ITEM_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta', milk: 'Süt', meat: 'Et' };
   for (var zi = 0; zi < BLOCKS.length; zi++) inv.push(0);
   var RECIPES = [
     { tool: ['pick', 1], need: [[PLANKS, 3], [LOG, 2]] },
@@ -2608,6 +2633,8 @@
         if (kept.items.bread > 0) items.bread = Math.min(kept.items.bread | 0, 999);
         if (kept.items.fish > 0) items.fish = Math.min(kept.items.fish | 0, 999);
         if (kept.items.egg > 0) items.egg = Math.min(kept.items.egg | 0, 999);
+        if (kept.items.milk > 0) items.milk = Math.min(kept.items.milk | 0, 999);
+        if (kept.items.meat > 0) items.meat = Math.min(kept.items.meat | 0, 999);
       }
     }
   } catch (e) {}
@@ -2636,7 +2663,7 @@
   }
   // Adventure goals: one clear thing to do next, from the first log to the rocket. Each is finished by what
   // the player has, so nothing is lost if the page is closed; the index only remembers what was rewarded.
-  var foodCount = function () { return items.fruit + items.bread + items.fish + items.egg; };
+  var foodCount = function () { return items.fruit + items.bread + items.fish + items.egg + items.milk + items.meat; };
   var GOALS = [
     { t: 'Ağaca vur, 3 kütük topla', have: function () { return inv[LOG]; }, n: 3, ok: function () { return inv[LOG] >= 3 || inv[PLANKS] >= 3 || tools.pick >= 1; } },
     { t: 'Kütükten tahta üret', r: function () { return recipeOf('out', PLANKS); }, ok: function () { return inv[PLANKS] >= 3 || tools.pick >= 1; } },
@@ -2732,12 +2759,12 @@
     return r.n + ' ' + BLOCKS[r.out].name;
   }
   function bagLine(full) {
-    var food = items.fruit + items.bread + items.fish + items.egg;
+    var food = foodCount();
     var line = 'Kazma: ' + TIER[tools.pick] + ' · Kılıç: ' + (tools.sword ? TIER[tools.sword + 1] : 'yok');
     if (!full) return line + ' · Yiyecek ' + food;
     var gear = GEAR.filter(function (g) { return tools[g]; }).map(function (g) { return GEAR_SHORT[g]; });
     return line + ' · Aletler: ' + (gear.length ? gear.join(', ') : 'yok') +
-      ' · Meyve ' + items.fruit + ' · Ekmek ' + items.bread + ' · Balık ' + items.fish + ' · Yumurta ' + items.egg;
+      ' · Meyve ' + items.fruit + ' · Ekmek ' + items.bread + ' · Balık ' + items.fish + ' · Yumurta ' + items.egg + ' · Süt ' + items.milk + ' · Et ' + items.meat;
   }
   function renderBag() {
     for (var k = 0; k < hotbarEl.children.length; k++) {
@@ -2820,9 +2847,12 @@
     klog('Fare kilitlenemedi: sürükleme moduna geçildi');
     setPlaying(true);
   }
+  var wokeUp = false;
   function start() {
     klog('Oyna\'ya basıldı');
     initAudio();
+    // the first view of a visit is never the dark: a visit that would open at night opens in the morning
+    if (!wokeUp) { wokeUp = true; if (nightAmount() > 0) { dayShift = (720000 - (Date.now() % 720000) + 20000) % 720000; lastNight = -1; } }
     if (touchMode || dragMode) { setPlaying(true); return; }
     try {
       var p = canvas.requestPointerLock();
@@ -2937,7 +2967,7 @@
     holdT += dt;
     if (holdT >= 0.3) { holdT = 0; primaryAction(); }
   }
-  [['btn-fly', function () { setFly(!flying); }], ['btn-home', function () { goHome(); }], ['btn-friend', function () { friendAct(); }]].forEach(function (q) {
+  [['btn-fly', function () { setFly(!flying); }], ['btn-home', function () { goHome(); }], ['btn-friend', function () { friendAct(); }], ['btn-fish', function () { fishAct(); }], ['btn-ship', function () { boatNext(); }]].forEach(function (q) {
     document.getElementById(q[0]).addEventListener('touchstart', function (e) { e.preventDefault(); if (playing) q[1](); }, { passive: false });
     document.getElementById(q[0]).addEventListener('click', function () { if (playing && !touchMode) q[1](); });
   });
@@ -2983,7 +3013,8 @@
       else if (n === 9 && !build.on) setRainbow(!rainbowOn);
     } else if (e.code === 'KeyE') placeBlock();
     else if (e.code === 'KeyM') setMuted(!muted);
-    else if (e.code === 'KeyQ') { if (build.on) buildStep(1); else setPage(page + 1); }
+    else if (e.code === 'KeyQ') { if (build.on) buildStep(1); else if (riding && riding.spec.boat) boatNext(); else setPage(page + 1); }
+    else if (e.code === 'Enter') fishAct();
     else if (e.code === 'KeyB') setBuild(!build.on);
     else if (e.code === 'KeyG') { if (build.on) buildStyle(); else setBucket(!bucketOn); }
     else if (e.code === 'Backspace') { e.preventDefault(); undoLast(); }
@@ -3484,6 +3515,13 @@
       rc(mx + 0.2, mg - 1, 0.9, 1, 0x5a3620); rc(mx + 1.6, mg - 1, 0.9, 1, 0x5a3620); rc(mx + 2.9, mg - 1, 0.9, 1, 0x5a3620);
       rc(mx - 0.3, mg - 3, 0.3, 1.4, 0x5a3620); rc(mx + 4.4, mg - 3.4, 0.4, 0.4, 0x111111);
       tree(17, gyAt(17), P.leaves, P.log, 2);
+    } else if (id === 'safari') {
+      var ag = gyAt(4);
+      rc(4, ag - 3, 0.5, 3, P.log); rc(2, ag - 4, 4.5, 0.8, P.leaves); rc(2.8, ag - 4.6, 3, 0.6, P.leaves);
+      var zg = gyAt(13), zy = [232, 190, 80];
+      rc(12, zg - 3, 2.4, 1.2, zy); rc(12.2, zg - 1.8, 0.4, 1.8, zy); rc(13.8, zg - 1.8, 0.4, 1.8, zy);
+      rc(14, zg - 6.2, 0.6, 3.4, zy); rc(14, zg - 6.8, 1.3, 0.7, zy); rc(14.1, zg - 7.2, 0.2, 0.4, 0x6a4424);
+      rc(12.5, zg - 2.8, 0.5, 0.5, 0x9a6428); rc(13.4, zg - 2.4, 0.4, 0.4, 0x9a6428); rc(14.1, zg - 4.6, 0.3, 0.4, 0x9a6428);
     } else if (space) {
       var cr = [2, 9, 16];
       for (var q = 0; q < cr.length; q++) { var t0 = gyAt(cr[q]); rc(cr[q], t0, 2, 0.5, P.stone, 0.55); rc(cr[q] + 0.3, t0 + 0.5, 1.4, 0.3, P.stone, 0.65); }
@@ -3685,11 +3723,11 @@
   // ---------- Progress: quests, levels, discovery journal ----------
   // Kept per player in this browser. Every first meeting (a block, an animal, a place) opens a journal
   // entry with a real-world fact; quests give a next thing to do; both give XP towards a level.
-  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, rockets: 0, sleeps: 0, flags: 0, notes: 0, bounces: 0, ideas: 0, ideaS: 0, ideaT: 0, ideaP: 0, mirrored: 0, cards: {}, harvest: 0, planted: 0, hearts: 0, tour: 0, wishes: {}, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {} };
+  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, rockets: 0, sleeps: 0, flags: 0, notes: 0, bounces: 0, ideas: 0, ideaS: 0, ideaT: 0, ideaP: 0, mirrored: 0, cards: {}, harvest: 0, planted: 0, hearts: 0, tour: 0, wishes: {}, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {}, farm: 0, howto: 0, fished: 0, sailed: 0, boat: 0, fishes: {} };
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip', 'howto'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip', 'howto', 'farm', 'fished', 'sailed', 'boat'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -3699,6 +3737,7 @@
       if (keptProg.wishes && typeof keptProg.wishes === 'object') { var wn = 0; for (var wk in keptProg.wishes) { var wv = keptProg.wishes[wk]; if (wn++ < 400 && Array.isArray(wv) && wv.length === 3 && wv.every(function (q) { return Number.isInteger(q) && q >= -1 && q < 1e6; })) prog.wishes[wk.slice(0, 60)] = wv; } }
       if (keptProg.cards && typeof keptProg.cards === 'object') for (var ck0 in keptProg.cards) if (keptProg.cards[ck0] >= 1 && keptProg.cards[ck0] <= 3) prog.cards[ck0.slice(0, 12)] = keptProg.cards[ck0] | 0;
       if (typeof keptProg.kidProj === 'string') prog.kidProj = keptProg.kidProj.slice(0, 8);
+      if (keptProg.fishes && typeof keptProg.fishes === 'object') for (var fk in keptProg.fishes) if (keptProg.fishes[fk] > 0 && keptProg.fishes[fk] < 1000 && +fk >= 0 && +fk < 40) prog.fishes[+fk] = keptProg.fishes[fk] | 0;
       ['worlds', 'ores', 'seen', 'done', 'kidMade', 'marks'].forEach(function (k) {
         if (keptProg[k] && typeof keptProg[k] === 'object') for (var key in keptProg[k]) if (keptProg[k][key]) prog[k][key] = 1;
       });
@@ -3769,10 +3808,25 @@
   J('c12', 'Tavuk', 'Dünyada insanlardan çok daha fazla tavuk vardır. Tavuk en kalabalık kuş türüdür.');
   J('c13', 'Keçi', 'Keçiler çok iyi tırmanır. Sarp kayalıklarda bile dengede durabilirler.');
   J('w-tasdevri', 'Taş Devri', 'İnsanlar çok uzun süre mağaralarda ve çadırlarda yaşadı, taştan alet yaptı. Neandertaller ateş yakar, hayvan postundan giysi dikerdi.');
+  J('w-safari', 'Safari Ovası', 'Savanlar, seyrek ağaçlı geniş otlaklardır. Afrika savanlarında fil, zürafa, zebra ve aslan bir arada yaşar.');
   J('w-uzay', 'Uzay Kolonisi', 'Ay\'da yerçekimi Dünya\'dakinin altıda biridir: orada altı kat yükseğe zıplarsın. Ay\'da hava da yoktur, o yüzden gökyüzü gündüz bile siyahtır.');
   J('c16', 'Mamut', 'Mamutlar filin tüylü akrabalarıydı ve buzul çağında yaşadı. Son mamutlar yaklaşık 4000 yıl önce yok oldu.');
   J('c17', 'Kılıç dişli kaplan', 'Kılıç dişli kaplanın üst dişleri 18 santimetreyi bulurdu. Adı kaplan olsa da bugünkü kaplanların atası değildir.');
   J('c18', 'Robot', 'Mars\'ta gerçekten robotlar dolaşıyor: gezgin araçlar toprak örneği toplar ve fotoğraf çekip Dünya\'ya yollar.');
+  J('c20', 'İnek', 'İnekler günde yaklaşık sekiz saat geviş getirir: yuttuğu otu ağzına geri getirip yeniden çiğner.');
+  J('c21', 'At', 'Atlar ayakta uyuyabilir. Bacaklarındaki özel bir kilit düzeni sayesinde uyurken düşmezler.');
+  J('c22', 'Köpek', 'Köpeklerin burnu insanınkinden çok daha iyi koku alır. Her köpeğin burun izi, parmak izi gibi kendine özgüdür.');
+  J('c23', 'Ördek', 'Ördeklerin tüyleri yağlıdır, bu yüzden suda ıslanmaz. Yavruları yumurtadan çıktıktan kısa süre sonra yüzebilir.');
+  J('c24', 'Fil', 'Fil karada yaşayan en büyük hayvandır. Hortumunda on binlerce kas vardır: onunla hem su içer hem yerden küçük bir fıstığı alabilir.');
+  J('c25', 'Zürafa', 'Zürafa en uzun boylu hayvandır. Boynu çok uzun olsa da içinde insanlardaki gibi yedi kemik vardır.');
+  J('c26', 'Zebra', 'Her zebranın çizgileri farklıdır, tıpkı parmak izi gibi.');
+  J('c27', 'Aslan', 'Aslanlar günün büyük bölümünü dinlenerek geçirir. Sürü hâlinde yaşayan tek büyük kedidir.');
+  J('c28', 'Deve', 'Develer hörgüçlerinde su değil yağ depolar. Bu sayede çölde uzun süre yemeden içmeden yürüyebilir.');
+  J('c29', 'Penguen', 'Penguenler kuştur ama uçamaz. Kanatlarını yüzgeç gibi kullanıp suda çok hızlı yüzer.');
+  J('c30', 'Papağan', 'Papağanlar duydukları sesleri taklit edebilir. Bazı türleri elli yıldan uzun yaşar.');
+  J('c31', 'Balina', 'Mavi balina yaşamış en büyük hayvandır. Balinalar balık değil memelidir: nefes almak için yüzeye çıkar.');
+  J('c32', 'Maymun', 'Maymunların çoğu ağaçlarda yaşar. Bazıları kuyruğunu beşinci bir el gibi kullanıp dallara tutunur.');
+  J('c33', 'Domuz', 'Domuzlar çok zeki hayvanlardır. Terleyemedikleri için serinlemek amacıyla çamurda yuvarlanırlar.');
   J('c19', 'Uzaylı', 'Başka gezegenlerde canlı olup olmadığını henüz bilmiyoruz. Bilim insanları bunu teleskoplarla ve uzay araçlarıyla araştırıyor.');
   J('b' + CAVEART, 'Mağara resmi', 'En eski mağara resimleri on binlerce yıl önce yapıldı. Boya olarak toprak, kömür ve hayvan yağı kullanıldı.');
   J('b' + FLINT, 'Çakmaktaşı', 'Çakmaktaşı kırılınca keskin kenarlı parçalara ayrılır. İlk bıçaklar ve ok uçları ondan yapıldı; demire vurunca kıvılcım çıkarır.');
@@ -3938,8 +3992,27 @@
     16: ['🦣', 'Mamut', 'Bu mamut. Çok eskiden yaşadı. Tüylü bir fil gibidir.'],
     17: ['🐯', 'Kılıç dişli kaplan', 'Bu kılıç dişli kaplan. Çok eskiden yaşadı. Dişleri çok uzun.'],
     18: ['🤖', 'Robot', 'Bu robot. İnsanlara yardım eder.'],
-    19: ['👽', 'Uzaylı', 'Bu uzaylı. Masallarda olur, gerçek mi bilmiyoruz.']
+    19: ['👽', 'Uzaylı', 'Bu uzaylı. Masallarda olur, gerçek mi bilmiyoruz.'],
+    20: ['🐄', 'İnek', 'Bu inek. İnek mö der, süt verir.'],
+    21: ['🐴', 'At', 'Bu at. At çok hızlı koşar.'],
+    22: ['🐶', 'Köpek', 'Bu köpek. Köpek hav hav der.'],
+    23: ['🦆', 'Ördek', 'Bu ördek. Ördek vak vak der, suda yüzer.'],
+    24: ['🐘', 'Fil', 'Bu fil. Filin uzun bir hortumu var.'],
+    25: ['🦒', 'Zürafa', 'Bu zürafa. Boynu çok uzun.'],
+    26: ['🦓', 'Zebra', 'Bu zebra. Siyah beyaz çizgileri var.'],
+    27: ['🦁', 'Aslan', 'Bu aslan. Aslan kükrer.'],
+    28: ['🐫', 'Deve', 'Bu deve. Sırtında hörgücü var.'],
+    29: ['🐧', 'Penguen', 'Bu penguen. Uçamaz ama çok iyi yüzer.'],
+    30: ['🦜', 'Papağan', 'Bu papağan. Rengârenk tüyleri var.'],
+    31: ['🐋', 'Balina', 'Bu balina. Denizin en büyük hayvanı.'],
+    32: ['🐒', 'Maymun', 'Bu maymun. Ağaçlara tırmanır.'],
+    33: ['🐷', 'Domuz', 'Bu domuz. Çamurda yuvarlanmayı sever.']
   };
+  // what an animal gives when asked nicely (the paw button), and which ones a sword hunts in adventure
+  var PRODUCE = { 0: 'wool', 12: 'egg', 13: 'milk', 20: 'milk', 23: 'egg', 28: 'milk' };
+  var PRODUCE_NAME = { milk: 'Süt', egg: 'Yumurta', wool: 'Yün' }, PRODUCE_ICON = { milk: '🥛', egg: '🥚', wool: '🧶' };
+  var MEAT = { 12: 1, 20: 3, 23: 1, 33: 2 };
+  function farmHere() { return world.fauna.filter(function (f) { return PRODUCE[f]; }); }
   var KID_PLACE = {
     sea: ['🌊', 'Deniz', 'Denizin altındasın. Burada balıklar yaşar.'],
     night: ['🌙', 'Gece', 'Gece oldu. Gökyüzü karardı.']
@@ -4024,26 +4097,49 @@
   // now: drop what is being said and say this instead (used for counting, which must keep up with the hands)
   function speak(text, now) {
     if (muted || !window.speechSynthesis) return;
+    var ss = window.speechSynthesis, mark = spU = {};
+    spAt = Date.now();
+    // Chrome can lock its voice for good when a line is cancelled and the next one starts in the same breath:
+    // so only cancel when something is being said, and let the next line start a moment later.
+    function go() {
+      if (spU !== mark) return;
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'tr-TR'; u.rate = 0.9;
+        if (trVoice) u.voice = trVoice;
+        u.onend = u.onerror = function () { if (spU === u) spU = null; };
+        spU = u; // kept, or the browser may drop it before it ends
+        ss.speak(u);
+      } catch (e) { spU = null; }
+    }
     try {
-      if (now) window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR'; u.rate = 0.9;
-      if (trVoice) u.voice = trVoice;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+      if (now && (ss.speaking || ss.pending)) { ss.cancel(); setTimeout(go, 90); } else go();
+    } catch (e) { spU = null; }
   }
+  var spU = null, spAt = 0;
   // tell: read a line of on-screen text aloud, without the pictures and signs in it
   var voiceOn = true;
   try { voiceOn = localStorage.getItem('kupada.voice.v1') !== 'off'; } catch (e) {}
-  function plainText(t) { return String(t).replace(/\s*[·→]\s*/g, ', ').replace(/[\u2190-\u21ff\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/\(\+?\d+ XP[^)]*\)/g, '').replace(/\((?:[A-ZİÇŞ]|Tab|Boşluk)\)/g, '').replace(/\s+/g, ' ').trim(); }
+  function plainText(t) { return String(t).replace(/\s*[·→]\s*/g, ', ').replace(/[\u2190-\u21ff\u2300-\u23ff\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/\(\+?\d+ XP[^)]*\)/g, '').replace(/\((?:[A-ZİÇŞ]|Tab|Boşluk)\)/g, '').replace(/\s+/g, ' ').trim(); }
   // A reader hears every line that comes up too (it can be turned off in the menu). The line said is the whole
   // line; what is still waiting is dropped when a newer one comes, so the voice never runs far behind the screen.
+  // A line is never cut off by the next one: up to two lines wait their turn, and an older waiting line gives way.
+  var tellWait = [], tellLast = '', tellAt = 0;
+  function tellBusy() { return !!spU && Date.now() - spAt < 20000; } // by our own count: the browser's flag can stay on for ever
   function tell(text, now) {
     if (!voiceOn || kid || muted || !playing) return;
     var t = plainText(text); if (!t) return;
-    try { if (!now && window.speechSynthesis && window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e) {}
-    speak(t, now);
+    if (t === tellLast && Date.now() - tellAt < 8000) return;
+    if (tellWait.indexOf(t) >= 0) return;
+    if (now || !tellBusy()) { if (now) tellWait.length = 0; tellLast = t; tellAt = Date.now(); speak(t, now); return; }
+    tellWait.push(t); if (tellWait.length > 2) tellWait.shift();
   }
+  setInterval(function () {
+    if (!tellWait.length) return;
+    if (!voiceOn || kid || muted || !playing) { tellWait.length = 0; return; }
+    if (tellBusy()) return;
+    tellLast = tellWait.shift(); tellAt = Date.now(); speak(tellLast);
+  }, 350);
   var kidEl = document.getElementById('kid'), kidAct = document.getElementById('kid-act'), kidBlock = document.getElementById('kid-block');
   var kidEmoji = document.getElementById('kid-emoji'), kidPips = document.getElementById('kid-pips'), kidMakeBtn = document.getElementById('kid-make');
   var kidNextShoo = false;
@@ -4076,7 +4172,10 @@
       var group = groups[Math.floor(Math.random() * groups.length)];
       return { k: 'colour', b: kidPick(group), n: group === 'd' || group === 'l' ? 1 : Math.min(n, 6) };
     }
-    if (r < 0.9) return { k: 'find', c: -1, n: 2 + Math.floor(Math.random() * 2) };
+    var farmers = farmHere();
+    if (r < 0.89 && farmers.length) return { k: 'farm', c: farmers[Math.floor(Math.random() * farmers.length)], n: 1 };
+    if (r < 0.915 && world.water !== null) return { k: 'fish', n: 1 };
+    if (r < 0.94) return { k: 'find', c: -1, n: 2 + Math.floor(Math.random() * 2) };
     var pool = world.fauna.slice();
     if (world.water !== null) pool.push(5);
     return { k: 'find', c: pool[Math.floor(Math.random() * pool.length)], n: 1 };
@@ -4094,14 +4193,16 @@
       var e = KID_BLOCKS[t.b];
       return e[1] ? NUM[t.n] + ' tane ' + e[1] + ' koy.' : capital(e[2]) + ' bul ve koy.';
     }
+    if (t.k === 'fish') return 'Balık tutalım. Suya git. ' + (touchMode ? 'Olta düğmesine bas.' : 'Enter tuşuna bas.') + ' Balık vurunca bir daha bas.';
+    if (t.k === 'farm') return 'Bir ' + KIDC[t.c][1].toLocaleLowerCase('tr') + ' bul. Yanına git, pati düğmesine bas. ' + PRODUCE_NAME[PRODUCE[t.c]] + ' al.';
     if (t.c >= 0) return 'Bir ' + KIDC[t.c][1].toLocaleLowerCase('tr') + ' bul. Yanına git.';
     return t.n === 1 ? 'Bir hayvan bul. Yanına git.' : NUM[t.n] + ' farklı hayvan bul.';
   }
   function kidRender() {
     if (!kidTask) return;
     var t = kidTask, pips = '';
-    kidAct.textContent = t.k === 'break' || t.k === 'gather' ? '⛏️' : t.k === 'find' ? '🔍' : t.k === 'make' ? '' : t.k === 'shoo' ? '🗡️' : t.k === 'build' ? '🏗️' : '➕';
-    var emoji = t.k === 'find' ? (t.c >= 0 ? KIDC[t.c][0] : '🐾') : t.k === 'sound' ? KID_WORDS[t.b][0] + '❓' : t.k === 'make' && !t.p.out ? t.p.e : t.k === 'shoo' ? '🐞' : t.k === 'build' ? '🏠' : '';
+    kidAct.textContent = t.k === 'break' || t.k === 'gather' ? '⛏️' : t.k === 'farm' ? '🐾' : t.k === 'fish' ? '🎣' : t.k === 'find' ? '🔍' : t.k === 'make' ? '' : t.k === 'shoo' ? '🗡️' : t.k === 'build' ? '🏗️' : '➕';
+    var emoji = t.k === 'fish' ? '🐟' : t.k === 'farm' ? KIDC[t.c][0] + PRODUCE_ICON[PRODUCE[t.c]] : t.k === 'find' ? (t.c >= 0 ? KIDC[t.c][0] : '🐾') : t.k === 'sound' ? KID_WORDS[t.b][0] + '❓' : t.k === 'make' && !t.p.out ? t.p.e : t.k === 'shoo' ? '🐞' : t.k === 'build' ? '🏠' : '';
     kidBlock.hidden = !!emoji; kidEmoji.hidden = !emoji; kidMakeBtn.hidden = t.k !== 'make';
     if (emoji) kidEmoji.textContent = emoji;
     else {
@@ -4144,6 +4245,8 @@
     else if (kind === 'make') ok = t.k === 'make';
     else if (kind === 'shoo') ok = t.k === 'shoo';
     else if (kind === 'stamp') ok = t.k === 'build';
+    else if (kind === 'farm') ok = t.k === 'farm' && PRODUCE[v] === PRODUCE[t.c];
+    else if (kind === 'fish') ok = t.k === 'fish';
     else if (kind === 'see' && t.k === 'find') {
       if (CREATURE[v].dmg > 0 && CREATURE[v].chase > 0) return;
       if (t.c >= 0) ok = v === t.c;
@@ -4178,7 +4281,7 @@
   function kidTick() {
     if (!kidTask || kidTimer || Date.now() <= kidDeadline) return;
     if (kidTask.k === 'gather') kidSkip[kidTask.p.id] = 1;
-    else if (kidTask.k === 'find' || kidTask.k === 'shoo' || kidTask.k === 'build') prog.kidLesson++;
+    else if (kidTask.k === 'find' || kidTask.k === 'farm' || kidTask.k === 'fish' || kidTask.k === 'shoo' || kidTask.k === 'build') prog.kidLesson++;
     else return;
     prog.kidStep++; kidStart();
   }
@@ -5214,7 +5317,7 @@
   // builder, and rises layer by layer. Each one adds people to the city of this map; the city grows through levels.
   var build = { on: false, i: 0, style: 0, rot: 0 }, bpCache = {}, cityJobs = [], cities = {};
   var CITY_LEVELS = [[0, 'Kamp'], [10, 'Köy'], [40, 'Kasaba'], [100, 'Şehir'], [220, 'Büyük şehir'], [450, 'Başkent']];
-  var WORLD_STYLE = { ege: 0, kapadokya: 1, yayla: 2, pembe: 3, tasdevri: 5, uzay: 6 };
+  var WORLD_STYLE = { ege: 0, kapadokya: 1, yayla: 2, pembe: 3, tasdevri: 5, uzay: 6, safari: 2 };
   try {
     var keptCities = JSON.parse(localStorage.getItem('kupada.city.v3') || 'null');
     if (keptCities && typeof keptCities === 'object') for (var ck0 in keptCities) {
@@ -5423,6 +5526,7 @@
   // ---------- Townsfolk: a few people walk around what you built (each player sees their own) ----------
   var folk = [], folkT = 0;
   var FOLK_WORLD = {
+    safari: ['Bugün su kıyısında filler vardı.', 'Zürafa en üstteki yaprakları yiyor, baksana!', 'Aslan gölgede uyuyor, sessiz geçelim.', 'Zebraların çizgilerini saymaya çalıştım, karıştırdım.', 'Maymun yine şapkamı kaptı!'],
     tasdevri: ['Ateşi söndürme, yakması çok zor!', 'Bugün bir mamut sürüsü gördüm.', 'Mağaranın duvarına av resmi yaptım.', 'Çakmaktaşından yeni bir bıçak yonttum.', 'Post çadır rüzgârı kesiyor, sağ ol!'],
     uzay: ['Yerçekimi az: zıplamayı dene!', 'Dünya buradan ne kadar mavi görünüyor.', 'Güneş panelleri bugün dolu dolu enerji verdi.', 'Serada ilk domatesler çıktı.', 'Kubbenin içinde hava var, dışarıda yok.']
   };
@@ -5644,10 +5748,24 @@
     { move: 'walk', hw: 0.8, h: 2.0, hp: 30, dmg: 0, chase: 0, wander: 0.7 },                                   // 16 Mamut
     { move: 'walk', hw: 0.35, h: 0.9, hp: 10, dmg: 2, chase: 2.9, wander: 1.2, nightOnly: true, loot: BONE },   // 17 Kılıç dişli
     { move: 'walk', hw: 0.3, h: 1.4, hp: 8, dmg: 0, chase: 1.2, wander: 0.9, follow: true },                    // 18 Robot
-    { move: 'walk', hw: 0.3, h: 1.3, hp: 6, dmg: 0, chase: 0, wander: 1.3 }                                     // 19 Uzaylı
+    { move: 'walk', hw: 0.3, h: 1.3, hp: 6, dmg: 0, chase: 0, wander: 1.3 },                                    // 19 Uzaylı
+    { move: 'walk', hw: 0.45, h: 1.3, hp: 8, dmg: 0, chase: 0, wander: 0.7 },                                   // 20 İnek
+    { move: 'walk', hw: 0.4, h: 1.5, hp: 8, dmg: 0, chase: 0, wander: 1.4 },                                    // 21 At
+    { move: 'walk', hw: 0.25, h: 0.6, hp: 6, dmg: 0, chase: 1.5, wander: 1.2, follow: true },                   // 22 Köpek
+    { move: 'walk', hw: 0.2, h: 0.45, hp: 4, dmg: 0, chase: 0, wander: 0.8 },                                   // 23 Ördek
+    { move: 'walk', hw: 0.9, h: 2.4, hp: 30, dmg: 0, chase: 0, wander: 0.7 },                                   // 24 Fil
+    { move: 'walk', hw: 0.5, h: 3.6, hp: 16, dmg: 0, chase: 0, wander: 0.9 },                                   // 25 Zürafa
+    { move: 'walk', hw: 0.4, h: 1.4, hp: 8, dmg: 0, chase: 0, wander: 1.5 },                                    // 26 Zebra
+    { move: 'walk', hw: 0.45, h: 1.1, hp: 12, dmg: 0, chase: 0, wander: 0.8 },                                  // 27 Aslan
+    { move: 'walk', hw: 0.45, h: 1.9, hp: 10, dmg: 0, chase: 0, wander: 0.9 },                                  // 28 Deve
+    { move: 'walk', hw: 0.22, h: 0.7, hp: 4, dmg: 0, chase: 0, wander: 0.7 },                                   // 29 Penguen
+    { move: 'fly', hw: 0.2, h: 0.3, hp: 1, dmg: 0, chase: 0, wander: 1.4 },                                     // 30 Papağan
+    { move: 'swim', hw: 1.2, h: 0.8, hp: 40, dmg: 0, chase: 0, wander: 1.6, surface: true, big: true },         // 31 Balina
+    { move: 'walk', hw: 0.25, h: 0.7, hp: 6, dmg: 0, chase: 0, wander: 1.5, climb: true },                      // 32 Maymun
+    { move: 'walk', hw: 0.35, h: 0.7, hp: 6, dmg: 0, chase: 0, wander: 0.9 }                                    // 33 Domuz
   ];
-  var CAP = { 16: 2, 18: 2, 19: 3, 0: 4, 3: 2, 11: 3, 12: 3, 13: 3, 14: 4, 5: 8, 6: 1, 7: 2, 8: 1, 9: 2, 10: 1 };
-  var SEA_TYPES = [5, 5, 5, 5, 5, 6, 7, 7, 8, 10];
+  var CAP = { 20: 3, 21: 2, 22: 2, 23: 3, 24: 2, 25: 2, 26: 3, 27: 1, 28: 2, 29: 3, 30: 3, 31: 1, 32: 3, 33: 2, 16: 2, 18: 2, 19: 3, 0: 4, 3: 2, 11: 3, 12: 3, 13: 3, 14: 4, 5: 8, 6: 1, 7: 2, 8: 1, 9: 2, 10: 1 };
+  var SEA_TYPES = [5, 5, 5, 5, 5, 6, 7, 7, 8, 10, 31];
   var VARIANT = [0xf2a23a, 0x4aa8e0, 0xe85a6a, 0xf2e15a, 0x9a7ae0];
   var creatures = {}, creatureSeq = (Math.random() * 1e6) | 0, hostLabel = null, hostList = null;
   var hp = 10, hurtCd = 0, regenT = 0, spawnT = 0, attackCd = 0, woolCd = {}, seeT = 0;
@@ -5787,6 +5905,105 @@
       add(0.09, 0.09, 0.09, 0xffe14a, 0.18, 1.54, 0);
       add(0.12, 0.3, 0.12, 0x58b868, -0.12, 0.15, 0);
       add(0.12, 0.3, 0.12, 0x58b868, 0.12, 0.15, 0);
+    } else if (type === 20) { // cow
+      add(0.8, 0.7, 1.3, 0xf4f0e6, 0, 0.95, 0);
+      add(0.82, 0.4, 0.5, 0x2a2420, 0, 1.05, 0.2); add(0.82, 0.3, 0.3, 0x2a2420, 0, 0.85, -0.4);
+      add(0.42, 0.42, 0.45, 0xf4f0e6, 0, 1.2, -0.85); add(0.3, 0.2, 0.1, 0xf0a8b0, 0, 1.08, -1.1);
+      add(0.06, 0.16, 0.06, 0xe8dcc0, -0.2, 1.48, -0.8); add(0.06, 0.16, 0.06, 0xe8dcc0, 0.2, 1.48, -0.8);
+      add(0.07, 0.07, 0.03, 0x14262b, -0.12, 1.28, -1.08); add(0.07, 0.07, 0.03, 0x14262b, 0.12, 1.28, -1.08);
+      add(0.3, 0.14, 0.3, 0xf0a8b0, 0, 0.55, 0.3); add(0.06, 0.5, 0.06, 0x2a2420, 0, 0.95, 0.68);
+      [[-0.28, -0.45], [0.28, -0.45], [-0.28, 0.45], [0.28, 0.45]].forEach(function (q) { add(0.18, 0.6, 0.18, 0xe8e2d4, q[0], 0.3, q[1]); });
+    } else if (type === 21 || type === 26) { // horse, zebra
+      var hc = type === 21 ? 0x8a5a34 : 0xf2f2ee, hd = type === 21 ? 0x3a2416 : 0x1c1c1c;
+      add(0.55, 0.6, 1.3, hc, 0, 1.15, 0);
+      m = add(0.28, 0.7, 0.3, hc, 0, 1.6, -0.62); m.rotation.x = 0.35;
+      add(0.28, 0.3, 0.55, hc, 0, 1.92, -0.95); add(0.07, 0.07, 0.03, 0x14262b, -0.15, 1.98, -1.0); add(0.07, 0.07, 0.03, 0x14262b, 0.15, 1.98, -1.0);
+      add(0.07, 0.14, 0.07, hd, -0.1, 2.12, -0.8); add(0.07, 0.14, 0.07, hd, 0.1, 2.12, -0.8);
+      m = add(0.1, 0.7, 0.16, hd, 0, 1.75, -0.48); m.rotation.x = 0.35;
+      add(0.1, 0.6, 0.1, hd, 0, 0.95, 0.7);
+      if (type === 26) { [-0.5, -0.25, 0, 0.25, 0.5].forEach(function (z) { add(0.6, 0.64, 0.11, 0x1c1c1c, 0, 1.15, z); }); add(0.3, 0.12, 0.32, 0x1c1c1c, 0, 1.5, -0.6); add(0.3, 0.1, 0.32, 0x1c1c1c, 0, 1.75, -0.7); add(0.3, 0.32, 0.1, 0x1c1c1c, 0, 1.92, -0.9); }
+      [[-0.18, -0.5], [0.18, -0.5], [-0.18, 0.5], [0.18, 0.5]].forEach(function (q) { add(0.16, 0.86, 0.16, type === 21 ? 0x6e4628 : 0xdcdcd8, q[0], 0.43, q[1]); });
+    } else if (type === 22) { // dog
+      add(0.3, 0.3, 0.65, 0xc89858, 0, 0.42, 0);
+      add(0.28, 0.28, 0.3, 0xd2a468, 0, 0.64, -0.42); add(0.16, 0.14, 0.16, 0xe8d0a8, 0, 0.58, -0.62); add(0.07, 0.06, 0.04, 0x14262b, 0, 0.64, -0.71);
+      add(0.08, 0.16, 0.06, 0x6a4424, -0.13, 0.76, -0.38); add(0.08, 0.16, 0.06, 0x6a4424, 0.13, 0.76, -0.38);
+      add(0.05, 0.05, 0.03, 0x14262b, -0.08, 0.7, -0.57); add(0.05, 0.05, 0.03, 0x14262b, 0.08, 0.7, -0.57);
+      m = add(0.07, 0.3, 0.07, 0xc89858, 0, 0.66, 0.36); m.rotation.x = -0.5;
+      [[-0.1, -0.22], [0.1, -0.22], [-0.1, 0.22], [0.1, 0.22]].forEach(function (q) { add(0.09, 0.28, 0.09, 0xb08448, q[0], 0.14, q[1]); });
+    } else if (type === 23) { // duck
+      add(0.26, 0.24, 0.38, 0xfafafa, 0, 0.28, 0); add(0.2, 0.1, 0.12, 0xfafafa, 0, 0.36, 0.24);
+      add(0.16, 0.18, 0.16, 0xfafafa, 0, 0.5, -0.18); add(0.14, 0.05, 0.12, 0xf2a23a, 0, 0.46, -0.31);
+      add(0.04, 0.04, 0.02, 0x14262b, -0.06, 0.54, -0.265); add(0.04, 0.04, 0.02, 0x14262b, 0.06, 0.54, -0.265);
+      add(0.08, 0.04, 0.12, 0xf2a23a, -0.07, 0.02, -0.02); add(0.08, 0.04, 0.12, 0xf2a23a, 0.07, 0.02, -0.02);
+      add(0.03, 0.14, 0.03, 0xf2a23a, -0.07, 0.1, 0); add(0.03, 0.14, 0.03, 0xf2a23a, 0.07, 0.1, 0);
+    } else if (type === 24) { // elephant
+      add(1.7, 1.5, 2.4, 0x8c8c96, 0, 1.65, 0);
+      add(1.15, 1.15, 1.0, 0x8c8c96, 0, 1.95, -1.6);
+      add(0.14, 1.0, 0.9, 0x7a7a86, -0.72, 2.0, -1.3); add(0.14, 1.0, 0.9, 0x7a7a86, 0.72, 2.0, -1.3);
+      add(0.32, 0.9, 0.32, 0x80808a, 0, 1.2, -2.15); add(0.26, 0.55, 0.26, 0x80808a, 0, 0.5, -2.2); add(0.22, 0.2, 0.3, 0x80808a, 0, 0.3, -2.4);
+      add(0.1, 0.1, 0.7, 0xf4f0e0, -0.36, 1.45, -2.3); add(0.1, 0.1, 0.7, 0xf4f0e0, 0.36, 1.45, -2.3);
+      add(0.1, 0.1, 0.04, 0x14262b, -0.32, 2.15, -2.11); add(0.1, 0.1, 0.04, 0x14262b, 0.32, 2.15, -2.11);
+      add(0.08, 0.8, 0.08, 0x6a6a74, 0, 1.6, 1.24);
+      [[-0.55, -0.8], [0.55, -0.8], [-0.55, 0.8], [0.55, 0.8]].forEach(function (q) { add(0.5, 0.9, 0.5, 0x7a7a86, q[0], 0.45, q[1]); });
+    } else if (type === 25) { // giraffe
+      add(0.7, 0.8, 1.4, 0xe8be50, 0, 1.9, 0);
+      add(0.35, 1.9, 0.35, 0xe8be50, 0, 3.15, -0.6); add(0.36, 0.36, 0.65, 0xe8be50, 0, 4.2, -0.8); add(0.3, 0.2, 0.2, 0xf4e0b0, 0, 4.12, -1.14);
+      add(0.06, 0.2, 0.06, 0x7a4a20, -0.1, 4.48, -0.62); add(0.06, 0.2, 0.06, 0x7a4a20, 0.1, 4.48, -0.62);
+      add(0.07, 0.07, 0.03, 0x14262b, -0.19, 4.26, -0.95); add(0.07, 0.07, 0.03, 0x14262b, 0.19, 4.26, -0.95);
+      [[0.36, 2.05, -0.4], [0.36, 1.75, 0.2], [-0.36, 2.0, 0.1], [-0.36, 1.7, -0.45], [0.18, 3.2, -0.6], [-0.18, 2.8, -0.6], [0.18, 3.8, -0.6]].forEach(function (q) { add(q[0] > 0.3 || q[0] < -0.3 ? 0.03 : 0.03, 0.26, 0.26, 0x9a5c22, q[0], q[1], q[2]); });
+      add(0.07, 0.6, 0.07, 0x7a4a20, 0, 1.75, 0.74);
+      [[-0.24, -0.5], [0.24, -0.5], [-0.24, 0.5], [0.24, 0.5]].forEach(function (q) { add(0.2, 1.5, 0.2, 0xdcb048, q[0], 0.75, q[1]); });
+    } else if (type === 27) { // lion
+      add(0.6, 0.6, 1.2, 0xd8aa58, 0, 0.85, 0);
+      add(0.85, 0.85, 0.4, 0x8a5424, 0, 1.05, -0.62); add(0.5, 0.5, 0.36, 0xe0b868, 0, 1.05, -0.9);
+      add(0.2, 0.14, 0.1, 0xf4e6c8, 0, 0.94, -1.1); add(0.08, 0.06, 0.04, 0x3a2416, 0, 1.02, -1.14);
+      add(0.07, 0.07, 0.03, 0x14262b, -0.13, 1.14, -1.085); add(0.07, 0.07, 0.03, 0x14262b, 0.13, 1.14, -1.085);
+      add(0.08, 0.08, 0.7, 0xd8aa58, 0, 0.9, 0.9); add(0.14, 0.14, 0.16, 0x8a5424, 0, 0.9, 1.3);
+      [[-0.2, -0.42], [0.2, -0.42], [-0.2, 0.42], [0.2, 0.42]].forEach(function (q) { add(0.18, 0.56, 0.18, 0xc89848, q[0], 0.28, q[1]); });
+    } else if (type === 28) { // camel
+      add(0.6, 0.6, 1.4, 0xd0a868, 0, 1.3, 0); add(0.42, 0.42, 0.55, 0xc49a58, 0, 1.78, 0.05);
+      m = add(0.26, 0.9, 0.26, 0xd0a868, 0, 1.85, -0.75); m.rotation.x = 0.3;
+      add(0.26, 0.28, 0.5, 0xd0a868, 0, 2.3, -1.05); add(0.07, 0.07, 0.03, 0x14262b, -0.14, 2.36, -1.1); add(0.07, 0.07, 0.03, 0x14262b, 0.14, 2.36, -1.1);
+      add(0.06, 0.1, 0.06, 0xb88a48, -0.1, 2.48, -0.88); add(0.06, 0.1, 0.06, 0xb88a48, 0.1, 2.48, -0.88);
+      add(0.06, 0.5, 0.06, 0xb88a48, 0, 1.25, 0.74);
+      [[-0.2, -0.52], [0.2, -0.52], [-0.2, 0.52], [0.2, 0.52]].forEach(function (q) { add(0.15, 1.0, 0.15, 0xb88a48, q[0], 0.5, q[1]); });
+    } else if (type === 29) { // penguin
+      add(0.34, 0.5, 0.3, 0x1c2430, 0, 0.37, 0); add(0.24, 0.4, 0.04, 0xfafafa, 0, 0.35, -0.155);
+      add(0.26, 0.24, 0.26, 0x1c2430, 0, 0.74, 0); add(0.18, 0.1, 0.04, 0xfafafa, 0, 0.7, -0.135);
+      add(0.08, 0.06, 0.12, 0xf2a23a, 0, 0.72, -0.19);
+      add(0.04, 0.04, 0.02, 0xffffff, -0.07, 0.8, -0.135); add(0.04, 0.04, 0.02, 0xffffff, 0.07, 0.8, -0.135);
+      add(0.06, 0.36, 0.16, 0x1c2430, -0.2, 0.4, 0); add(0.06, 0.36, 0.16, 0x1c2430, 0.2, 0.4, 0);
+      add(0.12, 0.05, 0.16, 0xf2a23a, -0.09, 0.03, -0.04); add(0.12, 0.05, 0.16, 0xf2a23a, 0.09, 0.03, -0.04);
+    } else if (type === 30) { // parrot (body, then the two wings, as the butterfly)
+      add(0.16, 0.2, 0.3, 0xe03a3a, 0, 0.2, 0);
+      add(0.34, 0.04, 0.22, 0x2a6ad0, -0.24, 0.26, 0.02);
+      add(0.34, 0.04, 0.22, 0x2a6ad0, 0.24, 0.26, 0.02);
+      add(0.16, 0.16, 0.16, 0xe03a3a, 0, 0.36, -0.16); add(0.07, 0.08, 0.08, 0xf2e15a, 0, 0.33, -0.27);
+      add(0.03, 0.03, 0.02, 0x14262b, -0.06, 0.4, -0.245); add(0.03, 0.03, 0.02, 0x14262b, 0.06, 0.4, -0.245);
+      add(0.1, 0.04, 0.3, 0xf2e15a, 0, 0.16, 0.28); add(0.06, 0.04, 0.2, 0x3aa860, 0, 0.18, 0.42);
+    } else if (type === 31) { // whale
+      add(1.7, 1.3, 3.6, 0x4a6e9a, 0, 0.65, 0); add(1.5, 0.3, 3.2, 0xdde6ee, 0, 0.1, 0);
+      add(1.3, 1.0, 1.0, 0x4a6e9a, 0, 0.6, -2.2); add(0.9, 0.7, 1.2, 0x4a6e9a, 0, 0.6, 2.3);
+      add(2.2, 0.2, 0.8, 0x3e5e86, 0, 0.7, 3.1);
+      add(0.8, 0.14, 0.6, 0x3e5e86, -1.2, 0.3, -0.8); add(0.8, 0.14, 0.6, 0x3e5e86, 1.2, 0.3, -0.8);
+      add(0.12, 0.12, 0.04, 0x14262b, -0.66, 0.75, -2.3); add(0.12, 0.12, 0.04, 0x14262b, 0.66, 0.75, -2.3);
+      add(0.16, 0.5, 0.16, 0xdff4ff, 0, 1.55, -1.2); add(0.5, 0.12, 0.5, 0xdff4ff, 0, 1.85, -1.2);
+    } else if (type === 32) { // monkey
+      add(0.3, 0.4, 0.25, 0x7a5030, 0, 0.5, 0);
+      add(0.3, 0.28, 0.28, 0x7a5030, 0, 0.86, -0.02); add(0.2, 0.18, 0.04, 0xe0b890, 0, 0.84, -0.17);
+      add(0.08, 0.1, 0.04, 0xe0b890, -0.18, 0.88, -0.02); add(0.08, 0.1, 0.04, 0xe0b890, 0.18, 0.88, -0.02);
+      add(0.04, 0.04, 0.02, 0x14262b, -0.05, 0.88, -0.195); add(0.04, 0.04, 0.02, 0x14262b, 0.05, 0.88, -0.195);
+      add(0.08, 0.44, 0.08, 0x6a4428, -0.2, 0.46, 0); add(0.08, 0.44, 0.08, 0x6a4428, 0.2, 0.46, 0);
+      add(0.1, 0.3, 0.1, 0x6a4428, -0.08, 0.15, 0); add(0.1, 0.3, 0.1, 0x6a4428, 0.08, 0.15, 0);
+      m = add(0.06, 0.5, 0.06, 0x6a4428, 0, 0.6, 0.24); m.rotation.x = -0.7;
+    } else if (type === 33) { // pig
+      add(0.5, 0.45, 0.8, 0xf0a8b0, 0, 0.5, 0);
+      add(0.4, 0.4, 0.35, 0xf0a8b0, 0, 0.58, -0.55); add(0.2, 0.14, 0.08, 0xd8808c, 0, 0.52, -0.76);
+      add(0.04, 0.05, 0.02, 0x7a3a44, -0.05, 0.52, -0.805); add(0.04, 0.05, 0.02, 0x7a3a44, 0.05, 0.52, -0.805);
+      add(0.1, 0.1, 0.05, 0xd8808c, -0.14, 0.82, -0.5); add(0.1, 0.1, 0.05, 0xd8808c, 0.14, 0.82, -0.5);
+      add(0.05, 0.05, 0.03, 0x14262b, -0.1, 0.66, -0.73); add(0.05, 0.05, 0.03, 0x14262b, 0.1, 0.66, -0.73);
+      add(0.06, 0.12, 0.06, 0xd8808c, 0, 0.66, 0.42);
+      [[-0.16, -0.26], [0.16, -0.26], [-0.16, 0.26], [0.16, 0.26]].forEach(function (q) { add(0.13, 0.28, 0.13, 0xe0949e, q[0], 0.14, q[1]); });
     } else if (type === 15) {
       add(0.9, 0.7, 2.4, 0x8a2a2a, 0, 0.6, 0);
       add(0.6, 0.2, 2.0, 0xe0b060, 0, 0.2, 0);
@@ -5885,7 +6102,7 @@
         var pool = world.sea || SEA_TYPES;
         type = pool[Math.floor(Math.random() * pool.length)];
         var s = CREATURE[type];
-        if (sea >= 16 || (count[type] || 0) >= CAP[type] || waterY - bed < 3) return;
+        if (sea >= 16 || (count[type] || 0) >= CAP[type] || waterY - bed < (s.big ? 6 : 3)) return;
         var y = s.surface ? waterY - 1.1 : s.deep ? bed + 0.2 : bed + 0.5 + Math.random() * (waterY - bed - 1.8);
         var school = type === 5 ? 3 : 1;
         for (var k = 0; k < school; k++) {
@@ -5914,7 +6131,7 @@
       if (under !== GRASS && under !== MOONROCK && !(world.shape === 'plateau' && under === SAND)) return;
     }
     if (type < 0) return;
-    addCreature(++creatureSeq, type, x, type === 14 ? g + 1.2 : g, z, a);
+    addCreature(++creatureSeq, type, x, CREATURE[type].move === 'fly' ? g + 1.2 : g, z, a);
   }
   function simulateWalk(c, spec, dt, players) {
     var speed, i, best = null, bd = spec.follow ? 49 : 22 * 22;
@@ -6072,6 +6289,15 @@
     else if (mode === 'gather') {
       if (hit.type === 0) {
         if (!(woolCd[hit.id] > 0)) { woolCd[hit.id] = 4; inv[WOOL] += tools.shears ? 2 : 1; flashName(tools.shears ? '+2 Yün' : '+1 Yün'); }
+      } else if (MEAT[hit.type] && tools.sword >= 1) {
+        hit.hunt = (hit.hunt || 0) + 1;
+        if (hit.hunt >= 2) {
+          items.meat += MEAT[hit.type]; flashName('🍖 +' + MEAT[hit.type] + ' Et');
+          burst(hit.x, hit.y + 0.6, hit.z, 0xf4f0e6, 14, 3, 0.8);
+          keepBag(); renderBag();
+          if (isHost()) removeCreature(hit.id); else if (room) room.emit('hit', { id: hit.id, d: dmg, k: 1 }).catch(function () {});
+          return true;
+        }
       } else if (hit.type === 12) {
         if (!(woolCd[hit.id] > 0)) { woolCd[hit.id] = 8; items.egg++; flashName('+1 Yumurta'); }
       } else if (hit.type === 5) {
@@ -6103,6 +6329,7 @@
     if (!d || !Number.isInteger(d.id) || !creatures[d.id]) return;
     var from = avatars[msg.peer] && avatars[msg.peer].t;
     var dmg = Number.isInteger(d.d) && d.d >= 2 && d.d <= 6 ? d.d : 2;
+    if (d.k === 1 && MEAT[creatures[d.id].type]) { removeCreature(d.id); return; }
     applyHit(creatures[d.id], from ? from.x : player.x, from ? from.z : player.z, dmg);
   }
   function setHealth(v) {
@@ -6117,6 +6344,8 @@
     if (mode !== 'gather') return;
     if (hunger >= 10) { flashName('Tok'); return; }
     if (items.bread > 0) { items.bread--; setHunger(hunger + 5); flashName('Ekmek yedin'); }
+    else if (items.meat > 0) { items.meat--; setHunger(hunger + 5); flashName('Et yedin'); }
+    else if (items.milk > 0) { items.milk--; setHunger(hunger + 3); flashName('Süt içtin'); }
     else if (items.fish > 0) { items.fish--; setHunger(hunger + 3); flashName('Balık yedin'); }
     else if (items.egg > 0) { items.egg--; setHunger(hunger + 2); flashName('Yumurta yedin'); }
     else if (items.fruit > 0) { items.fruit--; setHunger(hunger + 2); flashName('Meyve yedin'); }
@@ -6144,7 +6373,7 @@
     var why = CAUSES[cause] || CAUSES.creature, label = cause === 'creature' || !cause ? (who || 'Yaratık') : why[0];
     flashName('−' + amount + ' can · ' + label);
     if (bagOn) { bagUI.close(); closeMap(); closePaint(); closePages(); closeBook(); closeIdea(); }
-    closeHowto();
+    closeHowto(); fishStop();
     setHealth(hp - amount);
     if (music) music.sfx(hp > 0 ? 'hurt' : 'defeat');
     hurtCd = 1; regenT = 0;
@@ -6210,7 +6439,7 @@
       m.position.y += (c.ty + (spec.move === 'walk' ? Math.abs(Math.sin(c.walk * 5)) * 0.05 : 0) - m.position.y) * f;
       var dy = c.tyaw - m.rotation.y;
       m.rotation.y += Math.atan2(Math.sin(dy), Math.cos(dy)) * f;
-      if (c.type === 14) { m.children[1].rotation.z = flap; m.children[2].rotation.z = -flap; }
+      if (spec.move === 'fly') { m.children[1].rotation.z = flap; m.children[2].rotation.z = -flap; }
       var dist = Math.hypot(m.position.x - player.x, m.position.z - player.z), dh = Math.abs(m.position.y - player.y);
       if (look && playing && ((dist < 7 && dh < 6) || (c.type === 15 && dist < 24))) { discover('c' + c.type); kidEvent('see', c.type); }
       if (c.type === 15) {
@@ -6578,6 +6807,7 @@
     guard('tools', function () { toolTick(dt); });
     guard('mine', function () { mineTick(dt); });
     guard('guide', function () { guideTick(dt); });
+    guard('fish', function () { fishTick(dt); });
     guard('music', function () { musicTick(dt); });
     guard('tutor', function () { tutorCheck(); });
     guard('creatures', function () { updateCreatures(dt); });
@@ -6592,6 +6822,8 @@
 
   // ---------- Pixel icons for tools and food (bag screen) ----------
   var SPRITES = { pick: '..hhhhhh.....hhhhhhhh...hh....shhh........sshh.......ss.hh......ss..hh.....ss....h....ss.........ss.........ss..........s.......................', sword: '..........hh.........hhh........hhh........hhh........hhh........hhh.....s..hhh......sshhh........sss........ssss.......ss..ss......s...........', axe: '.....hhh........hhhhs......hhhhss......hhhss........h.ss.........ss.........ss.........ss.........ss.........ss.........ss......................', shovel: '.........hh.........hhhh.......hhhhh.......hhhh.......shhh.......ss.........ss.........ss.........ss.........ss.........sss..........s..........', shears: 'h.........h.hh.......hh..hh.....hh....hh...hh......hh.hh........hhh.........hhh........rr.rr......rr...rr....r.r...r.r...rrr...rrr..............', snorkel: '.........oo..........o...........o...kkkkkkk.o..kbbbkbbbko..kbbbkbbbko..kbbbkbbbko...kkk.kkk.o..........oo......................................', fins: '....gg..........gg.........gggg........gggg.......gggggg......gggggg.....gggggggg....gggggggg...gggggggggg..gg.gg.gg.gg.g..g..g..g..............', armor: '.hh......hh.hhhh.hh.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhh...hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh.....hhhhhh...............', fruit: '......s..........sgg.......rrsrrg.....rrrrrrr....rrrrrrrrr...rrwrrrrrr...rrwrrrrrr...rrrrrrrrr...rrrrrrrrr....rrrrrrr......rr.rr................', bread: '...........................yyyyyy.....yywywywy...yyyyyyyyyy..yyyyyyyyyy..yccccccccy..yccccccccy..yyyyyyyyyy.....................................', fish: '............................bbbb...b..bbbbbbb.bb.bbkbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbb.bbbbbbbb.bb...bbbbb...b....................................', egg: '................wwww.......wwwwww.....wwwwwwww....wwwwwwww...wwwwwwwwww..wwwwwwwwww..wwwwwwwwww..wwwwwwwwww...wwwwwwww.....wwwwww...............' };
+  SPRITES.milk = '................bbbb........bbbb........wwww.......wwwwww.....wwwwwwww....wwwwwwww....wbbbbbbw....wbbbbbbw....wwwwwwww....wwwwwwww..............';
+  SPRITES.meat = '.................rrrr.......rrrrrr.....rrrorrr.....rrrrrrr.....rrrrrr.......rrrr.......ww.........www........ww.w........w......................';
   SPRITES.shield = '.............ssssssssss..shhhrrhhhs..shhhrrhhhs..srrrrrrrrs..srrrrrrrrs..shhhrrhhhs..shhhrrhhhs...shhrrhhs.....shrrhs.......srrs.........ss.....';
   var SPR_COL = { s: '#8a5a2b', r: '#d8443c', g: '#4fae5a', o: '#f08a3c', k: '#1c2a30', b: '#5db3e6', w: '#f6f1e4', y: '#c98a3c', c: '#f0d59a' };
   var SPR_HEAD = ['#9aa3a8', '#b98a4e', '#9a9a9a', '#e2e6ea'];
@@ -6620,8 +6852,8 @@
     var TOOL_NAMES = { pick: 'Kazma', sword: 'Kılıç', axe: 'Balta', shovel: 'Kürek', shears: 'Makas', snorkel: 'Şnorkel', fins: 'Palet', armor: 'Zırh', shield: 'Kalkan' };
     var TOOL_MAX = { pick: 3, sword: 2, axe: 1, shovel: 1, shears: 1, snorkel: 1, fins: 1, armor: 1, shield: 1 };
     var TIER_NAMES = { pick: ['', 'Tahta', 'Taş', 'Demir'], sword: ['', 'Taş', 'Demir'] };
-    var FOODS = ['fruit', 'bread', 'fish', 'egg'];
-    var FOOD_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta' };
+    var FOODS = ['fruit', 'bread', 'fish', 'egg', 'milk', 'meat'];
+    var FOOD_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta', milk: 'Süt', meat: 'Et' };
     var TABS = [['all', 'Hepsi'], ['tool', 'Aletler'], ['block', 'Bloklar'], ['food', 'Yiyecek']];
 
     var isOpen = false;
@@ -7219,9 +7451,11 @@
   // ---------- Animal friends: feed one and it is yours; some can be ridden (each player sees their own) ----------
   var RIDE = {
     0: { speed: 5.2, jump: 8, lift: 0.7 }, 13: { speed: 6.4, jump: 11, lift: 0.75 }, 16: { speed: 6.2, jump: 9.5, lift: 1.9 }, 18: { speed: 6.6, jump: 9, lift: 1.1 },
+    21: { speed: 9, jump: 10.5, lift: 0.95 }, 26: { speed: 8.4, jump: 10, lift: 0.85 }, 24: { speed: 5.6, jump: 9, lift: 2.3 }, 25: { speed: 7, jump: 9.5, lift: 2.2 },
+    28: { speed: 6.8, jump: 9.5, lift: 1.45 }, 27: { speed: 8, jump: 10, lift: 0.7 }, 20: { speed: 4.4, jump: 8, lift: 0.9 }, 31: { speed: 7, water: true, lift: 0.9 },
     10: { speed: 9, water: true, lift: 0.25 }, 6: { speed: 4.6, water: true, lift: 0.2 }, 15: { speed: 13, fly: true, lift: 1.4 }
   };
-  var PETTABLE = { 0: 1, 3: 1, 11: 1, 12: 1, 13: 1, 14: 1, 16: 1, 18: 1, 19: 1 };
+  var PETTABLE = { 20: 1, 21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 30: 1, 32: 1, 33: 1, 0: 1, 3: 1, 11: 1, 12: 1, 13: 1, 14: 1, 16: 1, 18: 1, 19: 1 };
   var PET_NAMES = ['Pamuk', 'Fındık', 'Boncuk', 'Zeytin', 'Minnoş', 'Şeker', 'Bulut', 'Çıtır', 'Karamel', 'Limon', 'Tarçın', 'Paşa'];
   var pet = null, riding = null, friendT = 0, friendShown = '', friendWorld = '';
   var friendBtn = document.getElementById('btn-friend'), friendHint = document.getElementById('friend-hint');
@@ -7265,18 +7499,22 @@
       var c = creatures[id], ride = RIDE[c.type];
       if (!PETTABLE[c.type] && !ride) continue;
       if (c.type === 15 && (mode !== 'free' || kid)) continue; // the dragon gives rides only where it is harmless
-      var reach = c.type === 15 ? 9 : c.type === 16 ? 4.4 : 3.4;
+      var reach = c.type === 15 ? 9 : CREATURE[c.type].hw > 0.7 ? 4.8 : 3.4;
       var d = Math.hypot(c.x - player.x, c.z - player.z);
       if (d < Math.min(reach, best ? bd : reach) && Math.abs(c.y - player.y) < (c.type === 15 ? 9 : 3)) { bd = d; best = { c: c, type: c.type }; }
     }
     if (!best && !riding) { var nb = nbNear(3.2); if (nb) best = { nb: nb }; }
+    if (!best && !riding && world.water !== null && player.y < waterY + 3 &&
+        ((parked && Math.hypot(parked.x - player.x, parked.z - player.z) < 5) || wetAt(player.x, player.z) || nearWaterCell(2))) best = { boat: 1 };
     return best;
   }
   function friendLabel(t) {
     if (riding) return 'İn';
     if (!t) return '';
     if (t.nb) return 'Konuş';
-    if (t.pet) return RIDE[t.type] ? 'Bin' : 'Sev';
+    if (t.boat) return BOATS[boatKind].on;
+    if (t.pet) return PRODUCE[t.type] && !(pet.prodT > 0) ? PRODUCE_NAME[PRODUCE[t.type]] + ' al' : RIDE[t.type] ? 'Bin' : 'Sev';
+    if (PRODUCE[t.type] && !(woolCd[t.c.id] > 0)) return PRODUCE_NAME[PRODUCE[t.type]] + ' al';
     return PETTABLE[t.type] ? 'Besle' : 'Bin';
   }
   function mountUp(type, fromPet) {
@@ -7293,6 +7531,7 @@
   function dismount(quiet) {
     if (!riding) return;
     var r = riding; riding = null;
+    if (r.spec.boat) { boatPark(r, quiet); if (!quiet) flashName('İndin'); return; }
     dropMesh(r.mesh);
     document.body.classList.remove('flying');
     if (r.wasPet && pet) { pet.hidden = false; pet.mesh.visible = true; pet.tag.visible = true; petBeside(); }
@@ -7303,22 +7542,25 @@
     if (!playing || bagOn) return;
     if (riding) { dismount(); return; }
     var t = friendNear();
-    if (!t) { flashName('Yakında kimse yok: bir hayvanın ya da komşunun yanına git'); return; }
+    if (!t) { flashName(world.water !== null ? 'Yakında kimse yok: bir hayvanın, komşunun ya da suyun yanına git' : 'Yakında kimse yok: bir hayvanın ya da komşunun yanına git'); return; }
     if (t.nb) { nbTalk(t.nb); return; }
+    if (t.boat) { boardBoat(); return; }
     if (t.pet) {
+      if (PRODUCE[t.type] && !(pet.prodT > 0)) { pet.prodT = 25; farmTake(t.type, pet.x, pet.y, pet.z); return; }
       if (RIDE[t.type]) { mountUp(t.type, true); return; }
       hearts(pet.x, pet.y + 1, pet.z); pet.hop = 0.5;
       flashName(pet.name + ' seni seviyor');
       return;
     }
     var c = t.c;
+    if (PRODUCE[c.type] && !(woolCd[c.id] > 0)) { woolCd[c.id] = 25; farmTake(c.type, c.x, c.y, c.z); return; }
     if (!PETTABLE[c.type]) { // dolphin, turtle, dragon: a ride without taming
       if (isHost()) removeCreature(c.id);
       mountUp(c.type, false);
       return;
     }
     if (mode === 'gather' && !kid) {
-      var food = items.fruit > 0 ? 'fruit' : items.bread > 0 ? 'bread' : items.egg > 0 ? 'egg' : items.fish > 0 ? 'fish' : '';
+      var food = items.fruit > 0 ? 'fruit' : items.bread > 0 ? 'bread' : items.egg > 0 ? 'egg' : items.fish > 0 ? 'fish' : items.milk > 0 ? 'milk' : '';
       if (!food) { flashName('Beslemek için yiyecek gerek: yaprak kır, meyve düşer'); return; }
       items[food]--; keepBag(); renderBag();
     }
@@ -7333,9 +7575,22 @@
     if (kid) speak(creatureName(c.type) + ' artık senin dostun. Adı ' + name + '.'); else say('🐾 ' + creatureName(c.type) + ' artık dostun: adı ' + name + '. Seninle gelir, ara sıra hediye getirir.' + can);
     jobEvent('pet', 0); checkQuests();
   }
+  // milk, an egg or wool from an animal that was asked: in every mode, nothing is hurt
+  function farmTake(type, x, y, z) {
+    var kind = PRODUCE[type];
+    if (kind === 'wool') inv[WOOL] += mode === 'gather' && tools.shears ? 2 : 1; else items[kind]++;
+    prog.farm++; keepBag(); renderBag(); keepProg();
+    hearts(x, y + CREATURE[type].h, z);
+    var have = kind === 'wool' ? inv[WOOL] : items[kind];
+    flashName(PRODUCE_ICON[kind] + ' +1 ' + PRODUCE_NAME[kind] + (mode === 'gather' ? '' : ' · ' + have + ' oldu'));
+    if (kid) speak(creatureName(type) + ' ' + PRODUCE_NAME[kind].toLocaleLowerCase('tr') + ' verdi.', true);
+    discover('c' + type); jobEvent('farm', 0); kidEvent('farm', type); checkQuests();
+  }
   function petGift() {
     var what;
-    if (pet.type === 12) { items.egg++; what = 'bir yumurta'; }
+    if (PRODUCE[pet.type] === 'milk') { items.milk++; what = 'biraz süt'; }
+    else if (PRODUCE[pet.type] === 'egg') { items.egg++; what = 'bir yumurta'; }
+    else if (pet.type === 12) { items.egg++; what = 'bir yumurta'; }
     else if (pet.type === 0) { inv[WOOL]++; what = 'biraz yün'; }
     else { items.fruit++; what = 'bir meyve'; }
     keepBag(); renderBag();
@@ -7347,23 +7602,31 @@
     if (wid !== friendWorld) { // another world: the ride stays behind, the friend comes along
       friendWorld = wid;
       if (riding) dismount(true);
+      if (parked) { dropMesh(parked.mesh); parked = null; }
+      fishStop();
       if (pet) pet.stuck = 99;
     }
     if (riding) {
       var rm = riding.mesh, bob = riding.spec.fly || riding.spec.water ? Math.sin(performance.now() / 300) * 0.06 : 0;
       rm.position.set(player.x, player.y + bob - (riding.spec.water ? 0.35 : 0), player.z);
       rm.rotation.y = player.yaw;
+      if (riding.spec.boat) {
+        rm.position.y = riding.spec.sub ? player.y - 0.6 : waterY - 0.3 + bob;
+        var sm = riding.last ? Math.hypot(player.x - riding.last[0], player.z - riding.last[1]) : 0;
+        riding.last = [player.x, player.z];
+        if (sm > 0 && sm < 3) prog.sailed += sm;
+      }
       if (rm.userData.wings) { var wing = Math.sin(performance.now() / 170) * 0.5; rm.userData.wings[0].rotation.z = -wing; rm.userData.wings[1].rotation.z = wing; }
       if (riding.spec.water) {
         var wet = player.y + 0.4 < waterY && wetAt(player.x, player.z);
         riding.dry = wet ? 0 : (riding.dry || 0) + dt;
-        if (riding.dry > 2.5) { say(creatureName(riding.type) + ' suda kalır: indin.'); dismount(); }
+        if (riding.dry > 2.5) { say(riding.spec.boat ? riding.spec.name + ' karaya oturdu: indin.' : creatureName(riding.type) + ' suda kalır: indin.'); dismount(); }
       }
     }
     if (pet && !pet.hidden && playing) {
       var spec = CREATURE[pet.type], dx = player.x - pet.x, dz = player.z - pet.z, d = Math.hypot(dx, dz);
       if (d > 30 || pet.stuck > 2.5 || !loadedAt(pet.x, pet.z)) petBeside();
-      else if (pet.type === 14) {
+      else if (CREATURE[pet.type].move === 'fly') {
         pet.walk += dt;
         var ta = performance.now() / 900;
         pet.x += (player.x + Math.cos(ta) * 1.4 - pet.x) * Math.min(1, dt * 3); pet.z += (player.z + Math.sin(ta) * 1.4 - pet.z) * Math.min(1, dt * 3);
@@ -7380,19 +7643,254 @@
       m.position.x += (pet.x - m.position.x) * f; m.position.z += (pet.z - m.position.z) * f;
       m.position.y += (pet.y + Math.abs(Math.sin(pet.walk * 5)) * 0.05 + (pet.hop > 0 ? Math.sin(pet.hop * Math.PI * 2) * 0.35 : 0) - m.position.y) * f;
       var dyaw = pet.yaw - m.rotation.y; m.rotation.y += Math.atan2(Math.sin(dyaw), Math.cos(dyaw)) * f;
-      if (pet.type === 14) { var flap = Math.sin(performance.now() / 45) * 0.7; m.children[1].rotation.z = flap; m.children[2].rotation.z = -flap; }
+      if (CREATURE[pet.type].move === 'fly') { var flap = Math.sin(performance.now() / 45) * 0.7; m.children[1].rotation.z = flap; m.children[2].rotation.z = -flap; }
       pet.tag.position.set(m.position.x, m.position.y + spec.h + 0.5, m.position.z);
+      if (pet.prodT > 0) pet.prodT -= dt;
       if (mode === 'gather' && !kid) { pet.giftT += dt; if (pet.giftT > 80) { pet.giftT = 0; petGift(); } }
     }
     friendT += dt;
     if (friendT < 0.25) return;
     friendT = 0;
-    var label = playing ? friendLabel(friendNear()) : '';
-    if (label === friendShown) return;
-    friendShown = label;
+    var label = playing ? friendLabel(friendNear()) : '', canFish = fishable(), onBoat = !!(riding && riding.spec.boat), bite = !!(fish && fish.bite);
+    var fkey = label + '|' + canFish + '|' + onBoat + '|' + bite + '|' + !!fish;
+    if (fkey === friendShown) return;
+    friendShown = fkey;
     document.body.classList.toggle('friend', !!label);
+    document.body.classList.toggle('fishable', canFish);
+    document.body.classList.toggle('boating', onBoat);
+    document.body.classList.toggle('fishbite', bite);
     friendBtn.textContent = label || 'Besle';
-    friendHint.textContent = label ? 'V · ' + label : '';
+    friendHint.textContent = (label ? 'V · ' + label : '') + (canFish ? (label ? '   ' : '') + 'Enter · ' + (bite ? 'Çek!' : fish ? 'Oltayı topla' : 'Balık tut') : '') + (onBoat ? '   Q · tekne değiştir' : '');
+  }
+
+  // ---------- Boats and fishing: a rowing boat, a sailing boat and a submarine wait wherever there is water ----------
+  // Like pets and rides they are local to each player. The paw button by the water brings the boat; on board the
+  // ship button changes the vessel. Fishing has no clock and nothing to lose: the fish waits until the line is pulled.
+  var BOATS = [
+    { name: 'Kayık', on: 'Kayığa bin', speed: 7, water: true, boat: true, lift: 0.5 },
+    { name: 'Yelkenli', on: 'Yelkenliye bin', speed: 11, water: true, boat: true, lift: 0.7 },
+    { name: 'Denizaltı', on: 'Denizaltıya bin', speed: 8, water: true, boat: true, sub: true, lift: 0.1 }
+  ];
+  var boatKind = (prog.boat | 0) % BOATS.length, parked = null, fish = null, fishJump = null, waterSeek = null;
+  function makeBoatMesh(k) {
+    var g = new THREE.Group(), m;
+    function add(w, h, d, color, x, y, z) { var b = part(w, h, d, color); b.position.set(x, y, z); g.add(b); return b; }
+    if (k === 0) {
+      add(1.3, 0.14, 2.6, 0x7a4a26, 0, 0.07, 0);
+      add(0.12, 0.42, 2.6, 0x9a6234, -0.65, 0.28, 0); add(0.12, 0.42, 2.6, 0x9a6234, 0.65, 0.28, 0);
+      add(1.3, 0.42, 0.12, 0x9a6234, 0, 0.28, 1.3); add(0.9, 0.42, 0.12, 0x9a6234, 0, 0.28, -1.36); add(0.5, 0.36, 0.3, 0x9a6234, 0, 0.3, -1.6);
+      add(1.2, 0.08, 0.3, 0xc89858, 0, 0.36, 0.5);
+      m = add(0.08, 0.08, 1.9, 0xd8c8a0, -0.95, 0.5, 0.2); m.rotation.y = 0.35; m = add(0.08, 0.08, 1.9, 0xd8c8a0, 0.95, 0.5, 0.2); m.rotation.y = -0.35;
+    } else if (k === 1) {
+      add(1.4, 0.16, 3.2, 0xdfe6ee, 0, 0.08, 0);
+      add(0.12, 0.5, 3.2, 0xf4f4f0, -0.7, 0.33, 0); add(0.12, 0.5, 3.2, 0xf4f4f0, 0.7, 0.33, 0);
+      add(1.4, 0.5, 0.12, 0xf4f4f0, 0, 0.33, 1.6); add(1.0, 0.5, 0.3, 0xf4f4f0, 0, 0.33, -1.7); add(0.5, 0.44, 0.4, 0xf4f4f0, 0, 0.34, -2.05);
+      add(1.52, 0.1, 3.3, 0x2a6ad0, 0, 0.5, 0).scale.set(1, 1, 1);
+      add(1.28, 0.12, 3.06, 0xc89858, 0, 0.5, 0);
+      // mast and sail stand behind the helm: in front they would cover the middle of the view
+      add(0.1, 3.2, 0.1, 0x6a4424, 0, 2.1, 0.9);
+      [[1.3, 0.9], [1.1, 1.5], [0.9, 2.1], [0.65, 2.7], [0.4, 3.2]].forEach(function (q) { add(0.05, 0.6, q[0], 0xfafafa, 0, q[1], 0.9 + q[0] / 2 + 0.08); });
+      add(0.05, 0.6, 0.5, 0xe04040, 0, 2.1, 1.3);
+      add(0.05, 0.22, 0.4, 0xe04040, 0, 3.6, 1.12);
+    } else {
+      add(1.3, 1.1, 3.0, 0xf2c94c, 0, 0.75, 0);
+      add(1.0, 0.9, 0.6, 0xf2c94c, 0, 0.75, -1.8); add(0.6, 0.6, 0.4, 0xe0b030, 0, 0.75, -2.3);
+      add(0.9, 0.8, 0.6, 0xf2c94c, 0, 0.75, 1.8);
+      add(0.1, 0.9, 0.5, 0xe0b030, 0, 0.75, 2.3); add(0.9, 0.1, 0.5, 0xe0b030, 0, 0.75, 2.3);
+      add(0.7, 0.5, 0.9, 0xe0b030, 0, 1.55, 0.9);
+      add(0.1, 0.7, 0.1, 0x8a8a8a, 0, 2.1, 1.1); add(0.1, 0.1, 0.3, 0x8a8a8a, 0, 2.45, 1.0);
+      [-0.8, 0, 0.8].forEach(function (z) { add(1.34, 0.36, 0.36, 0x2ad0d0, 0, 0.85, z); });
+      add(1.36, 0.14, 3.0, 0xd83a3a, 0, 0.3, 0);
+    }
+    scene.add(g);
+    return g;
+  }
+  // the nearest water next to the player (R in blocks), as the middle of its block
+  function nearWaterCell(R) {
+    if (world.water === null) return null;
+    var px = Math.floor(player.x), pz = Math.floor(player.z), best = null, bd = 1e9;
+    for (var x = px - R; x <= px + R; x++) for (var z = pz - R; z <= pz + R; z++) {
+      if (!loadedAt(x, z) || !wetAt(x, z) || solidAt(x, Math.floor(waterY), z)) continue;
+      var d = Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z);
+      if (d < bd) { bd = d; best = { x: x + 0.5, z: z + 0.5 }; }
+    }
+    return best;
+  }
+  // water further off, for the guide arrow
+  function nearestWater() {
+    if (world.water === null || !playing) return null;
+    var now = performance.now();
+    if (waterSeek && now - waterSeek.t < 2500 && Math.hypot(player.x - waterSeek.px, player.z - waterSeek.pz) < 6) return waterSeek.r;
+    var px = Math.floor(player.x), pz = Math.floor(player.z), best = null, bd = 1e9;
+    for (var x = px - 44; x <= px + 44; x += 2) for (var z = pz - 44; z <= pz + 44; z += 2) {
+      if (!loadedAt(x, z) || !wetAt(x, z)) continue;
+      var d = Math.hypot(x - px, z - pz);
+      if (d < bd) { bd = d; best = { x: x + 0.5, y: waterY, z: z + 0.5 }; }
+    }
+    if (best && bd < 3) best = null; // already there
+    waterSeek = { t: now, px: player.x, pz: player.z, r: best };
+    return best;
+  }
+  function landNear(R) {
+    var px = Math.floor(player.x), pz = Math.floor(player.z), best = null, bd = 1e9;
+    for (var x = px - R; x <= px + R; x++) for (var z = pz - R; z <= pz + R; z++) {
+      if (!loadedAt(x, z) || wetAt(x, z)) continue;
+      var g = groundAt(x + 0.5, z + 0.5, waterY + 4), d = Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z);
+      if (g !== null && g >= waterY - 0.2 && d < bd) { bd = d; best = { x: x + 0.5, y: g, z: z + 0.5 }; }
+    }
+    return best;
+  }
+  function boardBoat() {
+    if (riding || world.water === null) return;
+    var cell = parked && Math.hypot(parked.x - player.x, parked.z - player.z) < 5 ? { x: parked.x, z: parked.z } : wetAt(player.x, player.z) ? { x: player.x, z: player.z } : nearWaterCell(3);
+    if (!cell) { flashName('Tekne için suyun yanına git'); return; }
+    if (parked) { dropMesh(parked.mesh); parked = null; }
+    setFly(false); fishStop();
+    player.x = cell.x; player.z = cell.z; player.y = waterY - 0.75; player.vy = 0;
+    var spec = BOATS[boatKind];
+    riding = { type: 'boat', spec: spec, wasPet: false, mesh: makeBoatMesh(boatKind), boat: boatKind, last: [player.x, player.z] };
+    document.body.classList.toggle('flying', !!spec.sub);
+    flashName(spec.name + (spec.sub ? ' · Zıpla yukarı, Alçal aşağı' : ' · yola çık'));
+    if (kid) speak(spec.name + '. ' + (spec.sub ? 'Alçal düğmesi suyun altına dalar.' : 'Hadi denize açılalım.') + ' İnmek için pati düğmesine bas.');
+    else if (!prog.sailed) say('⛵ ' + spec.name + ': yürür gibi sür. ' + (touchMode ? '⛵ düğmesi' : 'Q tuşu') + ' yelkenli ve denizaltıya geçer, ' + (touchMode ? '🎣 düğmesi' : 'Enter') + ' olta atar. İnmek için ' + (touchMode ? 'İn düğmesi' : 'V') + '.');
+    if (music) music.sfx('goal');
+    friendT = 1;
+  }
+  function boatPark(r, quiet) {
+    document.body.classList.remove('flying');
+    fishStop();
+    if (quiet) { dropMesh(r.mesh); return; }
+    parked = { kind: r.boat, x: player.x, z: player.z, mesh: r.mesh };
+    r.mesh.position.set(player.x, r.spec.sub ? waterY - 1.1 : waterY - 0.3, player.z);
+    var land = landNear(4);
+    if (land) { player.x = land.x; player.y = land.y; player.z = land.z; player.vy = 0; }
+    else if (player.y < waterY - 1) player.y = waterY - 1;
+    keepProg(); checkQuests(); friendT = 1;
+  }
+  function boatNext() {
+    if (!playing || bagOn) return;
+    boatKind = (boatKind + 1) % BOATS.length; prog.boat = boatKind; keepProg();
+    var spec = BOATS[boatKind];
+    if (riding && riding.spec.boat) {
+      fishStop();
+      dropMesh(riding.mesh);
+      riding.mesh = makeBoatMesh(boatKind); riding.spec = spec; riding.boat = boatKind;
+      document.body.classList.toggle('flying', !!spec.sub);
+    }
+    flashName(spec.name + (spec.sub ? ' · Zıpla yukarı, Alçal aşağı' : ''));
+    if (kid) speak(spec.name + '.', true);
+    friendT = 1;
+  }
+  // ---- fishing ----
+  // [name, smallest cm, biggest cm]. 0-7 the sea, 8-10 lakes, 11 a rare big one.
+  var FISH = [['Hamsi', 8, 16], ['İstavrit', 12, 25], ['Çipura', 20, 40], ['Levrek', 30, 70], ['Palamut', 35, 65], ['Kalkan', 40, 80], ['Lüfer', 25, 55], ['Barbunya', 12, 25],
+    ['Alabalık', 20, 50], ['Sazan', 30, 80], ['Turna', 40, 100], ['Orkinos', 100, 250]];
+  var FISH_SEA = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 6, 7, 7, 11], FISH_LAKE = [8, 8, 8, 9, 9, 10];
+  var fishBob = new THREE.Group();
+  (function () { var a = part(0.22, 0.14, 0.22, 0xf4f4f0), b = part(0.22, 0.14, 0.22, 0xe03a3a); b.position.y = 0.14; var c = part(0.05, 0.25, 0.05, 0x14262b); c.position.y = 0.32; fishBob.add(a); fishBob.add(b); fishBob.add(c); })();
+  fishBob.visible = false; scene.add(fishBob);
+  var fishLineGeo = new THREE.BufferGeometry(); fishLineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  var fishLine = new THREE.Line(fishLineGeo, new THREE.LineBasicMaterial({ color: 0xf4f4f0 }));
+  fishLine.frustumCulled = false; fishLine.visible = false; scene.add(fishLine);
+  function fishable() {
+    if (!playing || bagOn || world.water === null || tut.on) return false;
+    if (riding) return !!riding.spec.boat && !riding.spec.sub;
+    if (player.y + 1.2 < waterY && wetAt(player.x, player.z)) return false; // swimming
+    return !!fish || (player.y < waterY + 6 && !!nearWaterCell(6));
+  }
+  function fishSpot() {
+    var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw), d, x, z;
+    for (d = 2.5; d <= 9; d += 0.5) { x = player.x - sin * d; z = player.z - cos * d; if (loadedAt(x, z) && wetAt(x, z) && !solidAt(Math.floor(x), Math.floor(waterY), Math.floor(z))) return { x: x, z: z }; }
+    var c = nearWaterCell(7); // not facing the water: the line still finds it
+    return c && Math.hypot(c.x - player.x, c.z - player.z) > 1.2 ? c : null;
+  }
+  function fishStop() {
+    if (!fish) return;
+    fish = null; fishBob.visible = false; fishLine.visible = false; friendT = 1;
+  }
+  function fishAct() {
+    if (!playing || bagOn) return;
+    if (!fishable()) { flashName(world.water === null ? 'Burada su yok: balık için başka bir dünyaya git' : 'Balık tutmak için suyun kenarına git ya da kayığa bin'); return; }
+    if (fish && fish.bite) { fishCatch(); return; }
+    if (fish) { fishStop(); flashName('Oltayı topladın'); return; }
+    var spot = fishSpot();
+    if (!spot) { flashName('Suya doğru dön'); return; }
+    fish = { x: spot.x, z: spot.z, t: 0, wait: 2.2 + Math.random() * 3.6, bite: false, px: player.x, pz: player.z };
+    fishBob.position.set(spot.x, waterY - 0.2, spot.z); fishBob.visible = true; fishLine.visible = true;
+    blip('place'); burst(spot.x, waterY, spot.z, 0xbfeaff, 8, 1.6, 0.5, 4);
+    flashName('Olta atıldı · bekle');
+    if (kid) speak('Bekle. Balık vurunca düğmeye bas.', true);
+    friendT = 1;
+  }
+  function fishCatch() {
+    var spot = fish, r = Math.random(), text, spoken;
+    fishStop();
+    prog.fished++;
+    burst(spot.x, waterY, spot.z, 0xbfeaff, 16, 3, 0.7, 5);
+    if (r < 0.05) {
+      text = '🥾 Eski bir çizme! Denizi temizledin.'; spoken = 'Eski bir çizme çıktı. Denizi temizledin.';
+    } else if (r < 0.1 && !kid && fishBottle()) {
+      text = '🍾 Şişeden bir harita çıktı! Mavi ışık gizli bir yeri gösteriyor.'; spoken = text;
+    } else {
+      var pool = world.sea ? FISH_LAKE : FISH_SEA, k = pool[Math.floor(Math.random() * pool.length)], f = FISH[k];
+      var cm = Math.round(f[1] + Math.pow(Math.random(), 1.6) * (f[2] - f[1])), fresh = !prog.fishes[k], record = cm > (prog.fishes[k] || 0);
+      if (record) prog.fishes[k] = cm;
+      items.fish++;
+      text = '🐟 ' + f[0] + ' · ' + cm + ' cm' + (fresh ? ' · yeni tür!' : record ? ' · rekor!' : '') + ' · ' + items.fish + ' balık';
+      spoken = 'Bir ' + f[0].toLocaleLowerCase('tr') + ' tuttun!' + (fresh ? ' Yeni bir balık.' : '');
+      if (fishJump) dropMesh(fishJump.mesh);
+      fishJump = { mesh: makeCreatureMesh(5, k), t: 0, x: spot.x, z: spot.z };
+      if (fresh && !kid) say('🎣 Yeni tür: ' + f[0] + ' (' + cm + ' cm). Defterindeki Balıkçı kartında tuttukların yazar.');
+    }
+    keepBag(); renderBag(); keepProg();
+    flashName(text);
+    if (kid) speak(spoken, true);
+    if (music) music.sfx('pickup'); else blip('place');
+    if (!kid) addXp(2);
+    jobEvent('fish', 0); kidEvent('fish', 0); checkQuests();
+  }
+  // a bottle with a map: the flag goes to the nearest hidden place not yet opened
+  function fishBottle() {
+    var pgx = Math.floor(player.x / gen.MARK), pgz = Math.floor(player.z / gen.MARK), near = null, nd = 1e9;
+    for (var mgz = pgz - 2; mgz <= pgz + 2; mgz++) for (var mgx = pgx - 2; mgx <= pgx + 2; mgx++) {
+      var mk = gen.mark(mgx, mgz); if (!mk || prog.marks[world.id + ':' + seed + ':' + mgx + '_' + mgz]) continue;
+      var md = Math.hypot(mk.x - player.x, mk.z - player.z); if (md > 20 && md < nd) { nd = md; near = mk; }
+    }
+    if (!near) return false;
+    waypoint = { x: Math.floor(near.x), z: Math.floor(near.z), w: world.id + ':' + seed };
+    return true;
+  }
+  function fishList() {
+    var got = [];
+    for (var k = 0; k < FISH.length; k++) if (prog.fishes[k]) got.push(FISH[k][0] + ' ' + prog.fishes[k] + ' cm');
+    return got.length ? ' Tuttukların (' + got.length + '/' + FISH.length + '): ' + got.join(', ') + '.' : '';
+  }
+  function fishTick(dt) {
+    if (fishJump) {
+      fishJump.t += dt;
+      var q = Math.min(1, fishJump.t / 0.7);
+      fishJump.mesh.position.set(fishJump.x + (player.x - fishJump.x) * q, waterY + Math.sin(q * Math.PI) * 2.2 + (player.y + 1 - waterY) * q, fishJump.z + (player.z - fishJump.z) * q);
+      fishJump.mesh.rotation.z = q * 6; fishJump.mesh.scale.setScalar(1.6);
+      if (q >= 1) { dropMesh(fishJump.mesh); fishJump = null; }
+    }
+    if (!fish) return;
+    if (!playing || world.water === null || Math.hypot(player.x - fish.px, player.z - fish.pz) > 5) { fishStop(); return; }
+    var now = performance.now();
+    if (!fish.bite) {
+      fish.t += dt;
+      if (fish.t >= fish.wait) {
+        fish.bite = true; friendT = 1;
+        burst(fish.x, waterY, fish.z, 0xffffff, 14, 2.6, 0.6, 5);
+        blip('break');
+        flashName('🐟 Vurdu! ' + (touchMode ? '🎣 düğmesine bas' : 'Enter tuşuna bas'));
+        if (kid) speak('Balık vurdu! Düğmeye bas.', true); else tell('Balık vurdu!', true);
+      }
+    }
+    fishBob.position.y = waterY - (fish.bite ? 0.42 + Math.sin(now / 60) * 0.08 : 0.2 + Math.sin(now / 400) * 0.04);
+    var pos = fishLineGeo.attributes.position, sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+    pos.setXYZ(0, player.x - sin * 0.5 + cos * 0.35, player.y + EYE + (riding ? riding.spec.lift : 0) - 0.35, player.z - cos * 0.5 - sin * 0.35);
+    pos.setXYZ(1, fish.x, fishBob.position.y + 0.4, fish.z);
+    pos.needsUpdate = true;
   }
 
   // ---------- Neighbours: someone lives in each house and has a wish ----------
@@ -7428,14 +7926,22 @@
     { ids: [BRICK, COBBLE], n: 8, icon: '🧱', ask: 'Bahçeme küçük bir duvar örer misin? Sekiz tuğla ya da kırık taş yeter.' },
     { ids: [REDWOOL, YELLOW, BLUE, WOOL, WHITE], n: 6, icon: '🌈', ask: 'Bahçeme renkli bir heykel yapar mısın? Altı renkli blok, nasıl istersen.', rich: true },
     { ids: [PLANKS, LOG], n: 10, icon: '🛖', ask: 'Köpeğime bir kulübe lazım. On tahta ya da kütükle yapar mısın?' },
-    { ids: [ROOF], n: 6, icon: '🏠', ask: 'Kümesimin çatısı yok. Altı kiremit koyar mısın?', rich: true }
+    { ids: [ROOF], n: 6, icon: '🏠', ask: 'Kümesimin çatısı yok. Altı kiremit koyar mısın?', rich: true },
+    { give: 'milk', n: 1, icon: '🥛', ask: 'Sütlaç yapacağım. Bir süt getirir misin? İnek, keçi ya da deve verir.' },
+    { give: 'fish', n: 1, icon: '🐟', ask: 'Akşama balık pişireceğim. Bir balık tutup getirir misin?' }
   ];
   var nbs = [], nbScanT = 0, nbCheckT = 0, nbWorld = '', nbSaid = 0, nbTried = {};
   function nbKey(lx, lz) { return world.id + ':' + seed + ':' + lx + '_' + lz; }
   function wishFits(w) {
     // free: costs nothing anywhere. rich: needs wool or gold, so only where blocks are free. Space has no soil, plants or trees.
     var adv = mode === 'gather' && !kid, space = world.id === 'uzay';
-    if (w.give) return adv && !space && (!w.hen || world.fauna.indexOf(12) >= 0);
+    if (w.give) {
+      if (space) return false;
+      if (w.give === 'egg') return world.fauna.indexOf(12) >= 0 || world.fauna.indexOf(23) >= 0;
+      if (w.give === 'milk') return world.fauna.some(function (f) { return PRODUCE[f] === 'milk'; });
+      if (w.give === 'fish') return world.water !== null && typeof castLine === 'function';
+      return adv;
+    }
     if (kid && kidLocked(w.ids[0])) return false;
     if (w.free) return true;
     if (w.soil && space) return false;
@@ -7827,7 +8333,10 @@
     { id: 'garden', icon: '🌱', name: 'Bahçe', tiers: [1, 10, 40], val: function () { return prog.harvest; }, how: 'Toprağa tohum ya da çilek ek. Büyüyünce kır, topla. Yağmurda hızlı büyür.', go: function () { pickBlock(SEED); } },
     { id: 'nb', icon: '💛', name: 'Komşular', tiers: [1, 5, 20], val: function () { return prog.hearts; }, how: 'Evlerin önündeki komşuların yanına git, Konuş. Dileğini yerine getir.', go: function () { openMap(); } },
     { id: 'pet', icon: '🐾', name: 'Hayvan dostu', tiers: [1, 3, 8], val: function () { return prog.pets; }, how: 'Bir hayvanın yanına git, Besle. Dostun olur, seninle gelir.' },
-    { id: 'ride', icon: '🐎', name: 'Binici', tiers: [50, 300, 2000], val: function () { return Math.floor(prog.rode); }, how: 'At, deve, mamut ya da yunusun yanında Bin düğmesine bas.' },
+    { id: 'farm', icon: '🥛', name: 'Çiftlik', tiers: [1, 10, 40], val: function () { return prog.farm; }, how: 'İnek, keçi, deve, tavuk, ördek ya da Pofuduk\'un yanına git. Pati düğmesi süt, yumurta ya da yün verir. Kimse incinmez.' },
+    { id: 'fish', icon: '🎣', name: 'Balıkçı', tiers: [1, 10, 40], val: function () { return prog.fished; }, how: 'Suyun kenarında ya da kayıkta olta düğmesine bas (klavyede Enter). Bekle. Balık vurunca bir daha bas. Kaçırmak yok, acele yok.' },
+    { id: 'sail', icon: '⛵', name: 'Denizci', tiers: [50, 400, 2000], val: function () { return Math.floor(prog.sailed); }, how: 'Suyun kenarında pati düğmesi kayığını getirir. Teknedeyken yelkenliye ve denizaltıya geçebilirsin. Denizaltı suyun altına dalar.' },
+    { id: 'ride', icon: '🐎', name: 'Binici', tiers: [50, 300, 2000], val: function () { return Math.floor(prog.rode); }, how: 'At, deve, fil, zürafa, mamut, yunus ya da balinanın yanında Bin düğmesine bas. Önce besleyip dost olman gerekebilir.' },
     { id: 'chest', icon: '🗝️', name: 'Hazine', tiers: [1, 3, 10], val: function () { return prog.chests; }, how: 'Haritada soru işaretli yerlere git. Sandığı bul, kır.', go: function () { openMap(); } },
     { id: 'flag', icon: '🗺️', name: 'Kâşif', tiers: [1, 5, 20], val: function () { return prog.flags; }, how: 'Haritayı aç, bir yere dokun, mavi ışığa kadar git.', go: function () { openMap(); } },
     { id: 'paint', icon: '🎨', name: 'Ressam', tiers: [1, 4, 8], val: function () { return prog.painted; }, how: 'Kendi bloğunu boya, sonra dünyaya koy.', go: function () { openPaint(0); } },
@@ -7855,7 +8364,7 @@
     });
     var sel = CARDS[bookSel];
     document.getElementById('bk-title').textContent = '📒 Etkinlik defteri · ★ ' + bookStars() + '/' + CARDS.length * 3;
-    document.getElementById('bk-how').textContent = sel.icon + ' ' + sel.name + ': ' + sel.how;
+    document.getElementById('bk-how').textContent = sel.icon + ' ' + sel.name + ': ' + sel.how + (sel.id === 'fish' ? fishList() : '');
     document.getElementById('bk-go').style.visibility = sel.go ? 'visible' : 'hidden';
   }
   function openBook() {
@@ -8523,7 +9032,7 @@
   }
 
   // ---------- Job board: three small jobs at a time, a new one whenever one is done ----------
-  var JOB_ICON = { mirror: '🦋', idea: '💡', fw: '🎆', way: '🗺️', wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
+  var JOB_ICON = { fish: '🎣', sail: '⛵', farm: '🥛', mirror: '🦋', idea: '💡', fw: '🎆', way: '🗺️', wish: '💛', grow: '🌾', bounce: '🤸', notes: '🎵', fly: '🕊️', mark: '🗝️', myb: '🎨', pet: '🐾', ride: '🐎', go: '🧭', house: '🏠', peak: '⛰️', walk: '👣', brk: '⛏️', place: '🧱', craft: '🔨', kill: '⚔️', stamp: '🏗️' };
   var ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'], jobTold = '';
   var boardEl = document.getElementById('board'), boardCountEl = document.getElementById('board-count');
   var jobOn = 0, boardShown = '', boardT = 0, boardLast = null;
@@ -8586,26 +9095,33 @@
         if (tools.sword >= 1) opts.push('kill');
       } else if (!(prog.board[2] && prog.board[2].t === 'place')) opts.push('place');
       if (!pet) opts.push('pet');
+      if (farmHere().length) opts.push('farm');
+      if (world.water !== null) opts.push('fish', 'sail');
       if (nbs.length) opts.push('wish');
       if (landRide()) opts.push('ride');
       var pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : 'place';
       if (pick === 'brk') j = { t: 'brk', a: ids[Math.floor(Math.random() * ids.length)], n: Math.min(20, 5 + lv * 2) };
       else if (pick === 'craft') j = { t: 'craft', a: crafts[Math.floor(Math.random() * crafts.length)], n: 1 };
       else if (pick === 'pet') j = { t: 'pet', n: 1 };
+      else if (pick === 'farm') j = { t: 'farm', n: 2 };
+      else if (pick === 'fish') j = { t: 'fish', n: 2 + Math.min(3, Math.floor(lv / 2)) };
+      else if (pick === 'sail') j = { t: 'sail', n: 80 + lv * 20 };
       else if (pick === 'wish') j = { t: 'wish', n: 1 };
       else if (pick === 'ride') j = { t: 'ride', n: 60 + lv * 15 };
       else if (pick === 'kill') j = { t: 'kill', n: 2 + Math.floor(lv / 3), b: prog.kills };
       else j = { t: 'place', n: Math.min(60, 20 + lv * 8) };
       j.xp = 8 + lv * 2;
     } else {
-      var TOUR = ['wish', 'grow', 'myb', 'way', 'bounce', 'mirror', 'idea']; // new ones at the end: the save keeps how far the child got
+      var TOUR = ['wish', 'grow', 'myb', 'way', 'bounce', 'mirror', 'idea', 'farm', 'fish', 'sail']; // new ones at the end: the save keeps how far the child got
       while (prog.tour < TOUR.length) { // once each, in order; one that cannot be done here is passed over
         var tt = TOUR[prog.tour];
         if (tt === 'wish' && !nbs.length) break; // waits until a neighbour is in sight
         prog.tour++;
         if ((tt === 'grow' || tt === 'bounce' || tt === 'mirror' || tt === 'idea') && adv) continue;
+        if (tt === 'farm' && !farmHere().length) continue;
+        if ((tt === 'fish' || tt === 'sail') && world.water === null) continue;
         jobOn = 2;
-        return { t: tt, n: tt === 'grow' ? 2 : tt === 'myb' ? 3 : tt === 'bounce' ? 3 : tt === 'mirror' ? 8 : 1, xp: 14, v: 0, w: world.id };
+        return { t: tt, n: tt === 'grow' ? 2 : tt === 'myb' ? 3 : tt === 'bounce' ? 3 : tt === 'mirror' ? 8 : tt === 'sail' ? 40 : 1, xp: 14, v: 0, w: world.id };
       }
       var tr = Math.random(), toy = null;
       if (tr < 0.14) toy = { t: 'myb', n: 6 + lv };
@@ -8643,6 +9159,9 @@
     }
     if (j.t === 'walk') return 'Yürü, gez ' + left;
     if (j.t === 'pet') return 'Bir hayvanı besle, dost ol';
+    if (j.t === 'farm') return 'Hayvanlardan süt, yumurta ya da yün al ' + left;
+    if (j.t === 'fish') return (touchMode ? 'Suya git, 🎣 ile balık tut ' : 'Suya git, balık tut (Enter) ') + left;
+    if (j.t === 'sail') return (touchMode ? 'Suyun kenarında tekneye bin, gez ' : 'Suyun kenarında tekneye bin (V), gez ') + Math.floor(Math.min(j.v || 0, j.n)) + '/' + j.n;
     if (j.t === 'wish') return touchMode ? 'Komşuyla konuş, dileğini yap' : 'Bir komşunun dileğini yerine getir (evinin önünde bekliyor)';
     if (j.t === 'myb') return 'Kendi boyadığın bloktan koy ' + left;
     if (j.t === 'way') return (touchMode ? 'Haritayı aç (🗺️ düğmesi)' : 'Haritayı aç (Y)') + ', bir yere dokun, bayrağa git';
@@ -8761,13 +9280,14 @@
     for (var i = 0; i < 3; i++) {
       var j = prog.board[i];
       if (j.t === 'walk') j.v = (j.v || 0) + moved;
-      else if (j.t === 'ride') { if (riding) j.v = (j.v || 0) + moved; }
+      else if (j.t === 'ride') { if (riding && !riding.spec.boat) j.v = (j.v || 0) + moved; }
+      else if (j.t === 'sail') { if (riding && riding.spec.boat) j.v = (j.v || 0) + moved; }
       else if (j.t === 'fly') { if (flying || (riding && riding.spec.fly)) j.v = (j.v || 0) + moved; }
       else if (j.t === 'kill') j.v = prog.kills - j.b;
       else if ((j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') && Math.hypot(j.x + 0.5 - player.x, j.z + 0.5 - player.z) < (j.t === 'go' || j.t === 'peak' ? 4 : 7)) j.v = 1;
     }
-    if (riding && moved) prog.rode += moved;
-    for (i = 0; i < 3; i++) if (prog.board[i].t === 'walk' || prog.board[i].t === 'ride' || prog.board[i].t === 'fly') prog.board[i].v = Math.round(prog.board[i].v * 10) / 10;
+    if (riding && moved && !riding.spec.boat) prog.rode += moved;
+    for (i = 0; i < 3; i++) if (prog.board[i].t === 'walk' || prog.board[i].t === 'ride' || prog.board[i].t === 'sail' || prog.board[i].t === 'fly') prog.board[i].v = Math.round(prog.board[i].v * 10) / 10;
     boardCheck();
     boardRender();
   }
@@ -8824,10 +9344,12 @@
     if (!j || !playing) return null;
     if (j.t === 'go' || j.t === 'peak' || j.t === 'house' || j.t === 'mark') return { x: j.x + 0.5, z: j.z + 0.5, own: true };
     if (j.t === 'pet') return nearestCreature(function (c) { return PETTABLE[c.type]; });
+    if (j.t === 'farm') return nearestCreature(function (c) { return PRODUCE[c.type] && !(woolCd[c.id] > 0); });
     if (j.t === 'ride') return riding ? null : nearestCreature(function (c) { return RIDE[c.type] && (c.type !== 15 || mode === 'free'); });
     if (j.t === 'wish') return nearestNb();
     if (j.t === 'brk') return nearestBlock(j.a);
     if (j.t === 'kill') return nearestCreature(isHostile);
+    if (j.t === 'fish' || j.t === 'sail') return (riding && riding.spec.boat) || fish ? null : nearestWater();
     return null;
   }
   // what a block is first made from: the thing to go and look for
@@ -8842,9 +9364,11 @@
       t = kidTask;
       if (!t || kidTimer) return null;
       if (t.k === 'find') tg = nearestCreature(function (c) { return t.c >= 0 ? c.type === t.c : (!isHostile(c) && c.type !== 7 && !kidSeen[c.type]); });
+      else if (t.k === 'farm') tg = nearestCreature(function (c) { return PRODUCE[c.type] === PRODUCE[t.c] && !(woolCd[c.id] > 0); });
+      else if (t.k === 'fish') tg = fish || (riding && riding.spec.boat) ? null : nearestWater();
       else if (t.k === 'gather') tg = nearestBlock(t.b);
       else if (t.k === 'shoo' && pest) tg = { x: pest.mesh.position.x, y: pest.mesh.position.y, z: pest.mesh.position.z, live: true, own: true };
-      if (tg) tg.icon = t.k === 'find' ? (t.c >= 0 ? KIDC[t.c][0] : '🐾') : t.k === 'shoo' ? '🐞' : '⛏️';
+      if (tg) tg.icon = t.k === 'fish' ? '🎣' : t.k === 'farm' ? KIDC[t.c][0] : t.k === 'find' ? (t.c >= 0 ? KIDC[t.c][0] : '🐾') : t.k === 'shoo' ? '🐞' : '⛏️';
       return tg || null;
     }
     if (waypoint && waypoint.w === world.id + ':' + seed) return { x: waypoint.x + 0.5, z: waypoint.z + 0.5, own: true, icon: '🚩' };
@@ -9632,6 +10156,7 @@
 
     function setMood(name) {
       try {
+        if (name === 'safari' && !MOODS.safari) MOODS.safari = MOODS.kapadokya;
         if (!MOODS.hasOwnProperty(name)) name = 'menu';
         if (name === moodName) return;
         moodName = name;
