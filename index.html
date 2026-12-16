@@ -241,6 +241,29 @@
     border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font: 700 13px var(--font-display); cursor: pointer;
   }
   body.touch #btn-menu, body.drag #btn-menu { display: block; }
+  #btn-cam { position: fixed; right: 92px; top: 16px; display: none; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font: 700 13px var(--font-display); cursor: pointer; }
+  body.touch.playing #btn-cam, body.drag.playing #btn-cam { display: block; }
+  body.touch #btn-cam { right: calc(max(8px, env(safe-area-inset-right)) + 70px); top: 8px; padding: 6px 10px; }
+  /* ---------- avatar editor ---------- */
+  #look { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.78);
+    padding: 10px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left)); -webkit-user-select: none; user-select: none; }
+  #look.open { display: flex; }
+  #look .lk-panel { display: flex; gap: 12px; width: min(760px, 100%); max-height: 100%; padding: 12px; background: #16292e; border: 3px solid #0a1417; border-radius: 8px; box-shadow: 0 6px 0 #0a1417; }
+  #look .lk-left { display: flex; flex-direction: column; gap: 8px; align-items: stretch; flex: 0 0 auto; }
+  #lk-view { width: 200px; height: 270px; border-radius: 8px; background: linear-gradient(#2a6a7a, #123a44); display: block; touch-action: none; }
+  #look .lk-left button { min-height: 40px; border-radius: 10px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 800 14px var(--font-display); cursor: pointer; }
+  #look #lk-done { background: #f08aa8; color: #2a1018; }
+  #look .lk-right { flex: 1 1 auto; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  #look h2 { margin: 0 0 6px; font: 800 18px var(--font-display); color: #fff; }
+  #look .lk-row { margin: 0 0 8px; }
+  #look .lk-row b { display: block; margin: 0 0 4px; font: 700 11px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  #look .lk-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  #look .lk-opts button { min-width: 38px; min-height: 38px; padding: 4px 10px; border-radius: 9px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 700 13px var(--font-body); cursor: pointer; }
+  #look .lk-opts button.sw { width: 38px; padding: 0; }
+  #look .lk-opts button.on { border-color: #f2c94c; box-shadow: 0 0 0 2px #f2c94c; }
+  @media (max-height: 420px) { #look .lk-panel { padding: 8px; gap: 8px; } #lk-view { width: 130px; height: 176px; } #look h2 { display: none; } #look .lk-left button { min-height: 34px; } #look .lk-opts button { min-width: 34px; min-height: 34px; } #look .lk-opts button.sw { width: 34px; } }
+  @media (max-width: 600px) and (orientation: portrait) { #look .lk-panel { flex-direction: column; } #look .lk-left { flex-direction: row; flex-wrap: wrap; } #lk-view { width: 130px; height: 176px; } #look .lk-left button { flex: 1 1 40%; max-height: 48px; align-self: center; } }
+  h2.pick .mini { margin-left: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--panel-line); background: #24424a; color: #fff; font: 700 12px var(--font-display); letter-spacing: 0; text-transform: none; cursor: pointer; vertical-align: middle; }
   #notes {
     position: fixed; left: 50%; top: 200px; transform: translateX(-50%); z-index: 4;
     width: min(400px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none;
@@ -1036,6 +1059,7 @@
 <div id="photo" hidden><img id="photo-img" alt="Şehrinin fotoğrafı"><p>Kaydetmek için resme basılı tut. Bilgisayarda sağ tıkla ve "Resmi farklı kaydet"i seç.</p><button id="photo-close" type="button">Kapat</button></div>
 <div id="toast" role="status"></div>
 <button id="btn-menu" type="button">Menü</button>
+<button id="btn-cam" type="button" aria-label="Kamera: kendini gör ya da gözünden bak">👁 Kamera</button>
 <button id="btn-bag" type="button">Çanta</button>
 <div id="notes">
 <div id="goal" hidden><span id="goal-text"></span><span id="goal-need"></span><button id="goal-make" type="button" hidden>Üret</button><button id="goal-help" type="button" aria-label="Üretim nasıl yapılır" title="Üretim nasıl yapılır">?</button></div>
@@ -1069,13 +1093,14 @@
 <div id="rotate" role="dialog" aria-label="Telefonu yan çevir"><div class="phone" aria-hidden="true">📱</div><p>Yan çevir, daha rahat</p><button id="rotate-skip" type="button" aria-label="Kapat">✕</button></div>
 <div id="howto" role="dialog" aria-label="Üretim nasıl yapılır"><div class="ht-panel"><h2>Üretim nasıl yapılır?</h2><div class="ht-stage" id="ht-stage"></div><p class="ht-cap" id="ht-cap"></p><div class="ht-dots" id="ht-dots"></div><div class="ht-row"><button type="button" id="ht-prev" aria-label="Önceki">◀</button><button type="button" id="ht-next" aria-label="Sonraki">▶</button><button type="button" id="ht-close" class="go">Anladım</button></div></div></div>
 <div id="guide" aria-hidden="true"><svg class="g-arrow" id="g-arrow" viewBox="0 0 44 44"><path d="M22 3 L38 34 L22 26 L6 34 Z" fill="#7af0a0" stroke="#0a1417" stroke-width="3" stroke-linejoin="round"/></svg><span class="g-lab" id="g-lab"></span></div>
+<div id="look" role="dialog" aria-label="Avatarını düzenle"><div class="lk-panel"><div class="lk-left"><canvas id="lk-view" width="400" height="540"></canvas><button id="lk-rand" type="button">🎲 Karışık</button><button id="lk-done" type="button">Tamam</button></div><div class="lk-right"><h2>Avatarın</h2><div id="lk-rows"></div></div></div></div>
 <div id="start">
   <div class="card">
     <h1 class="logo">Küp Ada</h1>
     <p id="intro">Kur, keşfet, hayvanlarla dost ol, kendi bloğunu boya.</p>
     <h2 class="pick">Dünya</h2>
     <div class="worlds" id="worlds" role="group" aria-label="Dünya seç"></div>
-    <h2 class="pick">Karakter</h2>
+    <h2 class="pick">Karakter <button id="look-open" type="button" class="mini">✏️ Avatarını düzenle</button></h2>
     <div id="chars" role="group" aria-label="Karakter seç"></div>
     <p id="char-hint" class="hint"></p>
     <div id="who-row">
@@ -2412,7 +2437,7 @@
   // ---------- Voxel raycast (DDA) ----------
   var REACH = 6;
   function raycast() {
-    var ox = player.x, oy = player.y + EYE, oz = player.z;
+    var from = aimFrom(), ox = from[0], oy = from[1], oz = from[2];
     var cp = Math.cos(player.pitch);
     var dx = -Math.sin(player.yaw) * cp, dy = Math.sin(player.pitch), dz = -Math.cos(player.yaw) * cp;
     var x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
@@ -3011,7 +3036,8 @@
       if (n >= 1 && n <= HOTBAR.length) { selectSlot(n - 1); kidSayBlock(); }
       else if (n === 0 && !build.on) setMirror(!mirror);
       else if (n === 9 && !build.on) setRainbow(!rainbowOn);
-    } else if (e.code === 'KeyE') placeBlock();
+    } else if (e.code === 'F2') { e.preventDefault(); setCam(!camMode); }
+    else if (e.code === 'KeyE') placeBlock();
     else if (e.code === 'KeyM') setMuted(!muted);
     else if (e.code === 'KeyQ') { if (build.on) buildStep(1); else if (riding && riding.spec.boat) boatNext(); else setPage(page + 1); }
     else if (e.code === 'Enter') fishAct();
@@ -3545,28 +3571,128 @@
   ];
   var myChar = 0;
   try { var keptChar = parseInt(localStorage.getItem('kupada.char.v1'), 10); if (keptChar >= 0 && keptChar < CHARS.length) myChar = keptChar; } catch (e) {}
-  function makeAvatar(label, k) {
-    var ch = CHARS[k];
-    function box(w, hh, d, color) { return new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), new THREE.MeshBasicMaterial({ color: color })); }
-    function on(parent, w, hh, d, color, x, y, z) { var m = box(w, hh, d, color); m.position.set(x, y, z); parent.add(m); return m; }
-    var g = new THREE.Group();
-    var legs = box(0.46, 0.7, 0.26, ch.legs); legs.position.y = 0.35;
-    var body = box(0.52, 0.75, 0.3, ch.shirt); body.position.y = 1.075;
-    var head = box(0.46, 0.46, 0.46, ch.skin); head.position.y = 1.68;
-    on(head, 0.08, 0.08, 0.03, 0x14262b, -0.1, 0.04, -0.235); on(head, 0.08, 0.08, 0.03, 0x14262b, 0.1, 0.04, -0.235);
-    on(body, 0.14, 0.7, 0.2, ch.shirt, -0.33, 0, 0); on(body, 0.14, 0.7, 0.2, ch.shirt, 0.33, 0, 0);
-    if (ch.kind === 'brim') { on(head, 0.74, 0.06, 0.74, ch.hat, 0, 0.26, 0); on(head, 0.4, 0.18, 0.4, ch.hat, 0, 0.36, 0); }
-    else if (ch.kind === 'tall') { on(head, 0.66, 0.06, 0.66, ch.hat, 0, 0.26, 0); on(head, 0.36, 0.22, 0.36, ch.hat, 0, 0.4, 0); on(head, 0.2, 0.22, 0.2, ch.hat, 0, 0.62, 0); on(head, 0.3, 0.2, 0.1, 0xf4f4f4, 0, -0.3, -0.2); }
-    else if (ch.kind === 'helmet') { on(head, 0.58, 0.58, 0.5, ch.hat, 0, 0.02, 0.05); on(head, 0.4, 0.3, 0.04, 0x2a6ad0, 0, 0.02, -0.24); }
-    else if (ch.kind === 'plume') { on(head, 0.5, 0.2, 0.5, 0x8a93a2, 0, 0.2, 0); on(head, 0.08, 0.26, 0.3, ch.hat, 0, 0.42, 0.05); }
-    else if (ch.kind === 'hair') { on(head, 0.5, 0.14, 0.5, ch.hat, 0, 0.27, 0); on(head, 0.5, 0.4, 0.1, ch.hat, 0, 0.0, 0.24); on(body, 0.2, 0.3, 0.04, 0xe8dcc0, 0.1, 0.1, -0.17); }
-    else if (ch.kind === 'antenna') { on(head, 0.04, 0.24, 0.04, 0x5a6270, 0, 0.34, 0); on(head, 0.1, 0.1, 0.1, ch.hat, 0, 0.48, 0); on(head, 0.34, 0.1, 0.03, ch.hat, 0, 0.04, -0.24); }
-    else if (ch.kind === 'cap') { on(head, 0.5, 0.14, 0.5, ch.hat, 0, 0.28, 0); on(head, 0.5, 0.05, 0.5, 0x2a4a8a, 0, 0.2, 0); }
-    else { on(head, 0.42, 0.1, 0.42, ch.hat, 0, 0.28, 0); [-0.14, 0, 0.14].forEach(function (x) { on(head, 0.08, 0.1, 0.08, ch.hat, x, 0.38, -0.17); }); on(head, 0.5, 0.5, 0.1, 0x8a5a2c, 0, -0.05, 0.24); }
-    g.add(legs); g.add(body); g.add(head);
-    scene.add(g);
-    return { group: g, head: head, t: null, k: k };
+  // ---------- The look: what the player changed on top of the chosen character ----------
+  // A look is ten small numbers, each an index into a list below. The lists only grow at the end. 0 always means
+  // "as the character comes". Nothing here is bought or earned: every choice is open from the start.
+  var LOOK = [
+    { key: 'skin', name: 'Ten', sw: true, list: [null, 0xf6d7b8, 0xeebf98, 0xd9a172, 0xb87a4a, 0x8a5a34, 0x5e3a22, 0x9ad0a0, 0xa8b8e8] },
+    { key: 'hair', name: 'Saç', list: ['Karakterin', 'Kısa', 'Uzun', 'İki örgü', 'Kıvırcık', 'Dik', 'Topuz', 'Saçsız'] },
+    { key: 'hairC', name: 'Saç rengi', sw: true, list: [0x5a3a22, 0x1c1a24, 0xe8c860, 0xc8502a, 0xd8d8e0, 0xf08ac0, 0x4a9ae8, 0x58c070, 0x8a4ad0] },
+    { key: 'face', name: 'Yüz', list: ['Gülen', 'İri göz', 'Göz kırpan', 'Gözlüklü', 'Çilli', 'Şaşkın', 'Bıyıklı', 'Al yanak', 'Güneş gözlüğü'] },
+    { key: 'top', name: 'Üst', sw: true, list: [null, 0xe04848, 0xf08a3a, 0xf2c94c, 0x58c070, 0x2ab0a8, 0x3a7ae0, 0x8a4ad0, 0xf08ac0, 0xf4f4f0, 0x2a2e3a, 0x8a5a34] },
+    { key: 'pat', name: 'Desen', list: ['Düz', 'Çizgili', 'Tulum', 'Kalp', 'Yıldız', 'Düğmeli', 'Cepli', 'Kuşak'] },
+    { key: 'legs', name: 'Alt', sw: true, list: [null, 0x2a4a8a, 0x4a8ad0, 0x2a2e3a, 0x8a5a34, 0x58a050, 0xc84a84, 0xf4f4f0, 0xe0a030, 0x8a4ad0] },
+    { key: 'shoes', name: 'Ayakkabı', sw: true, list: [null, 0xf4f4f0, 0x2a2e3a, 0xe04848, 0x3a7ae0, 0xf2c94c, 0x8a5a34, 0xf08ac0, 0x58c070] },
+    { key: 'hat', name: 'Başlık', list: ['Karakterin', 'Yok', 'Kasket', 'Bere', 'Taç', 'Fiyonk', 'Kedi kulağı', 'Çiçek tacı', 'Kulaklık', 'Parti şapkası'] },
+    { key: 'item', name: 'Elinde', list: ['Boş', 'Sihirli değnek', 'Çiçek', 'Fener', 'Balon', 'Bayrak', 'Oyuncak ayı', 'Şemsiye', 'Fırıldak'] }
+  ];
+  function cleanLook(v) {
+    var out = [], i;
+    for (i = 0; i < LOOK.length; i++) { var n = Array.isArray(v) ? v[i] : 0; out.push(Number.isInteger(n) && n >= 0 && n < LOOK[i].list.length ? n : 0); }
+    return out;
   }
+  var myLook = cleanLook(null);
+  try { myLook = cleanLook(JSON.parse(localStorage.getItem('kupada.look.v1') || 'null')); } catch (e) { myLook = cleanLook(null); }
+  // the colours a character ends up with once the look is laid over it
+  function lookColors(k, L) {
+    var ch = CHARS[k], legs = L[6] ? LOOK[6].list[L[6]] : ch.legs;
+    var dim = ((legs >> 16 & 255) * 0.55 << 16) | ((legs >> 8 & 255) * 0.55 << 8) | ((legs & 255) * 0.55 | 0);
+    return { skin: L[0] ? LOOK[0].list[L[0]] : ch.skin, top: L[4] ? LOOK[4].list[L[4]] : ch.shirt, legs: legs, shoes: L[7] ? LOOK[7].list[L[7]] : dim, hair: LOOK[2].list[L[2]], hat: ch.hat };
+  }
+  function makeAvatar(label, k, look, parent) {
+    var ch = CHARS[k], L = cleanLook(look), C = lookColors(k, L), DARK = 0x14262b;
+    function box(w, hh, d, color) { return new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), new THREE.MeshBasicMaterial({ color: color })); }
+    function on(par, w, hh, d, color, x, y, z) { var m = box(w, hh, d, color); m.position.set(x, y, z); par.add(m); return m; }
+    function pivot(x, y) { var q = new THREE.Group(); q.position.set(x, y, 0); g.add(q); return q; }
+    var g = new THREE.Group();
+    var gear = L[8] === 0 ? ch.kind : '', bareHead = gear !== 'helmet' && gear !== 'antenna';
+    var hand = gear === 'helmet' ? ch.hat : C.skin;
+    // legs and arms hang from their own joints, so they can swing
+    var legL = pivot(-0.118, 0.7), legR = pivot(0.118, 0.7), armL = pivot(-0.33, 1.42), armR = pivot(0.33, 1.42);
+    [legL, legR].forEach(function (q) { on(q, 0.225, 0.6, 0.26, C.legs, 0, -0.3, 0); on(q, 0.235, 0.12, 0.31, C.shoes, 0, -0.64, -0.02); });
+    [armL, armR].forEach(function (q) { on(q, 0.14, 0.5, 0.2, C.top, 0, -0.22, 0); on(q, 0.13, 0.2, 0.18, hand, 0, -0.57, 0); });
+    var body = box(0.52, 0.75, 0.3, C.top); body.position.y = 1.075;
+    var head = box(0.46, 0.46, 0.46, C.skin); head.position.y = 1.68;
+    // chest pattern
+    var F = -0.156, lite = 0xfafafa;
+    if (L[5] === 1) { on(body, 0.525, 0.1, 0.305, lite, 0, 0.18, 0); on(body, 0.525, 0.1, 0.305, lite, 0, -0.08, 0); [armL, armR].forEach(function (q) { on(q, 0.145, 0.08, 0.205, lite, 0, -0.2, 0); }); }
+    else if (L[5] === 2) { on(body, 0.3, 0.34, 0.02, C.legs, 0, -0.2, F); on(body, 0.07, 0.42, 0.02, C.legs, -0.13, 0.17, F); on(body, 0.07, 0.42, 0.02, C.legs, 0.13, 0.17, F); on(body, 0.05, 0.05, 0.02, 0xf2c94c, -0.13, 0.02, F - 0.01); on(body, 0.05, 0.05, 0.02, 0xf2c94c, 0.13, 0.02, F - 0.01); }
+    else if (L[5] === 3) { on(body, 0.08, 0.08, 0.02, 0xff5a7a, -0.05, 0.14, F); on(body, 0.08, 0.08, 0.02, 0xff5a7a, 0.05, 0.14, F); on(body, 0.18, 0.08, 0.02, 0xff5a7a, 0, 0.08, F); on(body, 0.1, 0.06, 0.02, 0xff5a7a, 0, 0.02, F); on(body, 0.04, 0.05, 0.02, 0xff5a7a, 0, -0.03, F); }
+    else if (L[5] === 4) { on(body, 0.07, 0.26, 0.02, 0xf2c94c, 0, 0.08, F); on(body, 0.26, 0.07, 0.02, 0xf2c94c, 0, 0.1, F); on(body, 0.16, 0.14, 0.02, 0xf2c94c, 0, 0.08, F); }
+    else if (L[5] === 5) { [0.22, 0.04, -0.14].forEach(function (y) { on(body, 0.05, 0.05, 0.02, lite, 0, y, F); }); on(body, 0.02, 0.7, 0.01, DARK, 0, 0, F + 0.004); }
+    else if (L[5] === 6) { on(body, 0.14, 0.12, 0.02, lite, 0.12, 0.1, F); on(body, 0.14, 0.03, 0.025, DARK, 0.12, 0.15, F); }
+    else if (L[5] === 7) { on(body, 0.53, 0.09, 0.31, 0xf2c94c, 0, -0.26, 0); on(body, 0.09, 0.11, 0.02, lite, 0, -0.26, F); }
+    else if (L[5] === 0 && L[4] === 0) { // the character's own trim
+      if (ch.kind === 'hair') on(body, 0.2, 0.3, 0.04, 0xe8dcc0, 0.1, 0.1, -0.17);
+      if (ch.kind === 'cap') { on(body, 0.525, 0.08, 0.305, lite, 0, 0.3, 0); on(body, 0.1, 0.06, 0.02, 0xc83a3a, 0, 0.16, F); }
+    }
+    // face
+    if (bareHead) {
+      var Z = -0.235, fc = L[3], mouth = 0x7a2a2a, eye = function (x, w, hh) { on(head, w || 0.08, hh || 0.08, 0.03, DARK, x, 0.04, Z); };
+      if (fc === 1) { [-0.1, 0.1].forEach(function (x) { on(head, 0.13, 0.13, 0.02, 0xffffff, x, 0.04, Z); on(head, 0.07, 0.08, 0.03, DARK, x, 0.03, Z - 0.004); }); on(head, 0.1, 0.035, 0.03, mouth, 0, -0.11, Z); }
+      else if (fc === 2) { eye(-0.1); on(head, 0.1, 0.03, 0.03, DARK, 0.1, 0.04, Z); on(head, 0.16, 0.04, 0.03, mouth, 0, -0.1, Z); on(head, 0.04, 0.04, 0.03, mouth, 0.1, -0.07, Z); }
+      else if (fc === 3) { [-0.1, 0.1].forEach(function (x) { on(head, 0.16, 0.14, 0.02, DARK, x, 0.04, Z); on(head, 0.11, 0.09, 0.03, 0xbfe6f6, x, 0.04, Z); on(head, 0.05, 0.05, 0.035, DARK, x, 0.03, Z); }); on(head, 0.06, 0.03, 0.02, DARK, 0, 0.05, Z); on(head, 0.14, 0.035, 0.03, mouth, 0, -0.12, Z); }
+      else if (fc === 4) { eye(-0.1); eye(0.1); on(head, 0.14, 0.04, 0.03, mouth, 0, -0.1, Z); [[-0.15, -0.03], [-0.1, -0.05], [0.15, -0.03], [0.1, -0.05]].forEach(function (q) { on(head, 0.03, 0.03, 0.02, 0xa06a40, q[0], q[1], Z); }); }
+      else if (fc === 5) { eye(-0.1, 0.08, 0.1); eye(0.1, 0.08, 0.1); on(head, 0.08, 0.09, 0.03, 0x4a1a1a, 0, -0.11, Z); }
+      else if (fc === 6) { eye(-0.1); eye(0.1); on(head, 0.24, 0.05, 0.035, C.hair, 0, -0.07, Z); on(head, 0.05, 0.05, 0.035, C.hair, -0.12, -0.1, Z); on(head, 0.05, 0.05, 0.035, C.hair, 0.12, -0.1, Z); }
+      else if (fc === 7) { eye(-0.1); eye(0.1); on(head, 0.14, 0.04, 0.03, mouth, 0, -0.1, Z); on(head, 0.08, 0.05, 0.02, 0xf08a90, -0.15, -0.06, Z); on(head, 0.08, 0.05, 0.02, 0xf08a90, 0.15, -0.06, Z); }
+      else if (fc === 8) { on(head, 0.4, 0.1, 0.035, DARK, 0, 0.04, Z); on(head, 0.48, 0.03, 0.03, DARK, 0, 0.07, Z + 0.01); on(head, 0.14, 0.04, 0.03, mouth, 0, -0.1, Z); }
+      else { eye(-0.1); eye(0.1); on(head, 0.14, 0.04, 0.03, mouth, 0, -0.1, Z); }
+    }
+    // hair: a low cap of hair shows under most head wear
+    var topFree = L[8] === 1 || L[8] === 5 || L[8] === 6 || L[8] === 7 || L[8] === 8, hs = L[1], hc = C.hair;
+    function cap() { on(head, 0.5, 0.1, 0.5, hc, 0, 0.22, 0); on(head, 0.5, 0.2, 0.08, hc, 0, 0.1, 0.22); on(head, 0.5, 0.12, 0.08, hc, 0, 0.2, -0.22); }
+    if (bareHead || L[8] !== 0) {
+      if (hs === 1) cap();
+      else if (hs === 2) { cap(); on(head, 0.5, 0.56, 0.09, hc, 0, -0.14, 0.24); on(head, 0.07, 0.4, 0.3, hc, -0.25, -0.06, 0.08); on(head, 0.07, 0.4, 0.3, hc, 0.25, -0.06, 0.08); }
+      else if (hs === 3) { cap(); [-0.29, 0.29].forEach(function (x) { on(head, 0.1, 0.1, 0.1, 0xf08aa8, x, 0.0, 0.02); on(head, 0.11, 0.34, 0.11, hc, x, -0.22, 0.02); }); }
+      else if (hs === 4) { on(head, 0.6, 0.26, 0.6, hc, 0, 0.22, 0.02); on(head, 0.6, 0.3, 0.14, hc, 0, 0.02, 0.25); on(head, 0.1, 0.3, 0.4, hc, -0.27, 0.04, 0.08); on(head, 0.1, 0.3, 0.4, hc, 0.27, 0.04, 0.08); }
+      else if (hs === 5) { cap(); if (topFree) [[-0.14, -0.1], [0.02, -0.14], [0.15, -0.06], [-0.08, 0.06], [0.1, 0.1]].forEach(function (q) { on(head, 0.09, 0.16, 0.09, hc, q[0], 0.33, q[1]); }); }
+      else if (hs === 6) { cap(); on(head, 0.2, 0.18, 0.2, hc, 0, topFree ? 0.36 : 0.16, topFree ? 0.1 : 0.32); }
+    }
+    // head wear
+    if (gear === 'brim') { on(head, 0.74, 0.06, 0.74, ch.hat, 0, 0.26, 0); on(head, 0.4, 0.18, 0.4, ch.hat, 0, 0.36, 0); }
+    else if (gear === 'tall') { on(head, 0.66, 0.06, 0.66, ch.hat, 0, 0.26, 0); on(head, 0.36, 0.22, 0.36, ch.hat, 0, 0.4, 0); on(head, 0.2, 0.22, 0.2, ch.hat, 0, 0.62, 0); on(head, 0.3, 0.2, 0.1, 0xf4f4f4, 0, -0.3, -0.2); }
+    else if (gear === 'helmet') { on(head, 0.58, 0.58, 0.5, ch.hat, 0, 0.02, 0.05); on(head, 0.4, 0.3, 0.04, 0x2a6ad0, 0, 0.02, -0.24); }
+    else if (gear === 'plume') { on(head, 0.5, 0.2, 0.5, 0x8a93a2, 0, 0.2, 0); on(head, 0.08, 0.26, 0.3, ch.hat, 0, 0.42, 0.05); }
+    else if (gear === 'hair') { if (!hs) { on(head, 0.5, 0.14, 0.5, ch.hat, 0, 0.27, 0); on(head, 0.5, 0.4, 0.1, ch.hat, 0, 0.0, 0.24); } }
+    else if (gear === 'antenna') { on(head, 0.04, 0.24, 0.04, 0x5a6270, 0, 0.34, 0); on(head, 0.1, 0.1, 0.1, ch.hat, 0, 0.48, 0); on(head, 0.34, 0.1, 0.03, ch.hat, 0, 0.04, -0.24); }
+    else if (gear === 'cap') { on(head, 0.5, 0.14, 0.5, ch.hat, 0, 0.28, 0); on(head, 0.5, 0.05, 0.5, 0x2a4a8a, 0, 0.2, 0); }
+    else if (gear === 'crown') { on(head, 0.42, 0.1, 0.42, ch.hat, 0, 0.28, 0); [-0.14, 0, 0.14].forEach(function (x) { on(head, 0.08, 0.1, 0.08, ch.hat, x, 0.38, -0.17); }); if (!hs) on(head, 0.5, 0.5, 0.1, 0x8a5a2c, 0, -0.05, 0.24); }
+    else if (L[8] === 2) { on(head, 0.5, 0.14, 0.5, C.top, 0, 0.28, 0); on(head, 0.4, 0.04, 0.2, C.top, 0, 0.23, -0.32); }
+    else if (L[8] === 3) { on(head, 0.52, 0.2, 0.52, 0xe04848, 0, 0.25, 0); on(head, 0.54, 0.07, 0.54, lite, 0, 0.17, 0); on(head, 0.14, 0.14, 0.14, lite, 0, 0.42, 0); }
+    else if (L[8] === 4) { on(head, 0.42, 0.08, 0.42, 0xf2c94c, 0, 0.27, 0); [[-0.16, -0.16], [0, -0.17], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]].forEach(function (q) { on(head, 0.08, 0.1, 0.08, 0xf2c94c, q[0], 0.36, q[1]); }); on(head, 0.05, 0.05, 0.03, 0xe04848, 0, 0.28, -0.215); }
+    else if (L[8] === 5) { on(head, 0.16, 0.14, 0.08, 0xf05a8a, -0.11, 0.3, -0.08); on(head, 0.16, 0.14, 0.08, 0xf05a8a, 0.11, 0.3, -0.08); on(head, 0.07, 0.08, 0.1, 0xc83a6a, 0, 0.3, -0.08); }
+    else if (L[8] === 6) { [-0.15, 0.15].forEach(function (x) { on(head, 0.13, 0.13, 0.08, hs ? hc : 0x5a3a22, x, 0.29, 0); on(head, 0.06, 0.07, 0.085, 0xf0a0b0, x, 0.28, -0.003); }); }
+    else if (L[8] === 7) { on(head, 0.52, 0.05, 0.52, 0x58a050, 0, 0.24, 0); [[-0.2, -0.24, 0xf05a8a], [0, -0.26, 0xf2c94c], [0.2, -0.24, 0xfafafa], [-0.26, 0, 0x8a4ad0], [0.26, 0, 0xf08a3a], [0, 0.26, 0xf05a8a]].forEach(function (q) { on(head, 0.09, 0.09, 0.09, q[2], q[0], 0.27, q[1]); }); }
+    else if (L[8] === 8) { on(head, 0.52, 0.05, 0.1, DARK, 0, 0.25, 0); on(head, 0.07, 0.22, 0.2, 0xe04848, -0.26, 0.02, 0); on(head, 0.07, 0.22, 0.2, 0xe04848, 0.26, 0.02, 0); }
+    else if (L[8] === 9) { on(head, 0.3, 0.12, 0.3, 0x3a7ae0, 0, 0.29, 0); on(head, 0.2, 0.12, 0.2, 0xf2c94c, 0, 0.41, 0); on(head, 0.11, 0.12, 0.11, 0x3a7ae0, 0, 0.53, 0); on(head, 0.08, 0.08, 0.08, 0xe04848, 0, 0.63, 0); }
+    // what the right hand carries: for looks only, it is no tool
+    var it = new THREE.Group(); it.position.set(0, -0.6, -0.06); armR.add(it);
+    if (L[9] === 1) { on(it, 0.04, 0.04, 0.5, 0x7a5230, 0, 0, -0.22); on(it, 0.12, 0.12, 0.04, 0xf2c94c, 0, 0, -0.5); on(it, 0.04, 0.2, 0.04, 0xf2c94c, 0, 0, -0.5); on(it, 0.2, 0.04, 0.04, 0xf2c94c, 0, 0, -0.5); }
+    else if (L[9] === 2) { on(it, 0.03, 0.03, 0.36, 0x3f8a3a, 0, 0, -0.16); on(it, 0.14, 0.14, 0.05, 0xf05a8a, 0, 0, -0.36); on(it, 0.06, 0.06, 0.06, 0xf2c94c, 0, 0, -0.38); }
+    else if (L[9] === 3) { on(it, 0.03, 0.03, 0.18, 0x5a6270, 0, 0, -0.1); on(it, 0.14, 0.18, 0.14, 0xffd66a, 0, -0.1, -0.2); on(it, 0.17, 0.04, 0.17, 0x3a3e4a, 0, 0.0, -0.2); on(it, 0.17, 0.04, 0.17, 0x3a3e4a, 0, -0.2, -0.2); }
+    else if (L[9] === 4) { on(it, 0.015, 0.015, 0.9, 0xf4f4f0, 0, 0, -0.45); on(it, 0.32, 0.32, 0.36, 0xe04848, 0, 0, -1.05); }
+    else if (L[9] === 5) { on(it, 0.04, 0.04, 0.9, 0x8a6a4a, 0, 0, -0.4); on(it, 0.32, 0.03, 0.22, C.top, 0.17, 0, -0.72); }
+    else if (L[9] === 6) { on(it, 0.16, 0.14, 0.2, 0x9a6a3a, 0, 0.0, -0.12); on(it, 0.15, 0.14, 0.14, 0x9a6a3a, 0, 0, -0.28); on(it, 0.05, 0.05, 0.05, 0x7a4a26, -0.07, 0, -0.36); on(it, 0.05, 0.05, 0.05, 0x7a4a26, 0.07, 0, -0.36); }
+    else if (L[9] === 7) { on(it, 0.03, 0.03, 0.8, 0x5a6270, 0, 0, -0.36); on(it, 0.7, 0.7, 0.06, 0x3a7ae0, 0, 0, -0.76); on(it, 0.44, 0.44, 0.06, 0xf2c94c, 0, 0, -0.82); }
+    else if (L[9] === 8) { on(it, 0.03, 0.03, 0.5, 0x8a6a4a, 0, 0, -0.22); on(it, 0.3, 0.08, 0.03, 0xe04848, 0, 0, -0.48); on(it, 0.08, 0.3, 0.03, 0x3a7ae0, 0, 0, -0.5); }
+    it.rotation.x = L[9] === 4 || L[9] === 5 || L[9] === 7 ? 1.35 : 0.9;
+    g.add(body); g.add(head);
+    (parent || scene).add(g);
+    return { group: g, head: head, legL: legL, legR: legR, armL: armL, armR: armR, t: null, k: k, lk: k + ':' + L.join(','), ph: 0, amp: 0 };
+  }
+  // limbs: moved = blocks walked this tick; sit folds the legs forward; swing (0..1) lifts the right arm
+  function avatarPose(a, moved, dt, sit, swing) {
+    var want = moved > 0.002 ? 1 : 0;
+    a.amp += (want - a.amp) * Math.min(1, dt * 10);
+    a.ph += moved * 3.4;
+    var s = Math.sin(a.ph) * 0.75 * a.amp;
+    if (sit) { a.legL.rotation.x = 1.45; a.legR.rotation.x = 1.45; a.legL.rotation.z = -0.25; a.legR.rotation.z = 0.25; a.armL.rotation.x = 0.5; a.armR.rotation.x = 0.5; }
+    else { a.legL.rotation.x = s; a.legR.rotation.x = -s; a.legL.rotation.z = a.legR.rotation.z = 0; a.armL.rotation.x = -s * 0.8; a.armR.rotation.x = s * 0.8 + 0.25; }
+    if (swing > 0) a.armR.rotation.x = 0.4 + Math.sin(swing * Math.PI) * 1.3;
+  }
+  function freeAvatar(a) { if (!a) return; if (a.group.parent) a.group.parent.remove(a.group); a.group.traverse(function (o) { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); }
   // Your own arm, fixed to the camera, with the pickaxe or sword you own. Drawn over the world so it never sinks into a wall.
   var arm = new THREE.Group(), armT = 0, armPick = null, armSword = null;
   scene.add(camera); camera.add(arm);
@@ -3578,9 +3704,9 @@
   function armRefresh() {
     if (!arm) return;
     while (arm.children.length) { var old = arm.children[0]; arm.remove(old); old.traverse(function (o) { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); }
-    var ch = CHARS[myChar], TOOL = [0, 0x9a6a3a, 0x8a8f96, 0xdfe5ea];
-    armPart(arm, 0.16, 0.16, 0.34, ch.shirt, 0, 0, 0.02, 10);
-    armPart(arm, 0.15, 0.15, 0.14, ch.skin, 0, 0, -0.22, 11);
+    var lc = lookColors(myChar, myLook), TOOL = [0, 0x9a6a3a, 0x8a8f96, 0xdfe5ea];
+    armPart(arm, 0.16, 0.16, 0.34, lc.top, 0, 0, 0.02, 10);
+    armPart(arm, 0.15, 0.15, 0.14, myLook[8] === 0 && CHARS[myChar].kind === 'helmet' ? lc.hat : lc.skin, 0, 0, -0.22, 11);
     var pick = mode === 'gather' ? tools.pick : (kid && prog.kidMade.pick ? 1 : 0), sword = mode === 'gather' ? tools.sword : (kid && prog.kidMade.sword ? 1 : 0);
     armPick = armSword = null;
     if (pick > 0) {
@@ -3613,7 +3739,7 @@
     try { localStorage.setItem('kupada.char.v1', String(k)); } catch (e) {}
     for (var i = 0; i < charsEl.children.length; i++) charsEl.children[i].classList.toggle('active', i === k);
     document.getElementById('char-hint').textContent = 'Karakterin: ' + CHARS[k].n + '. Birlikte oynadığın kişi seni böyle görür.';
-    armRefresh();
+    armRefresh(); meRefresh();
   }
   CHARS.forEach(function (ch, i) {
     var b = document.createElement('button');
@@ -3624,6 +3750,119 @@
     b.appendChild(pc); b.appendChild(pn);
     b.addEventListener('click', function () { setChar(i); if (kid) speak(ch.n + '.', true); });
     charsEl.appendChild(b);
+  });
+  // ---------- Seeing yourself: the camera behind the player ----------
+  var camMode = 1, camDist = 0, camUp = 0, me = null, meLast = null;
+  try { if (localStorage.getItem('kupada.cam.v1') === '0') camMode = 0; } catch (e) {}
+  var CAM_BACK = 4.2, CAM_UP = 0.62;
+  function meRefresh() { if (me) { freeAvatar(me); me = null; } }
+  function setCam(on) {
+    camMode = on ? 1 : 0;
+    try { localStorage.setItem('kupada.cam.v1', String(camMode)); } catch (e) {}
+    flashName(camMode ? 'Kamera: kendini gör' : 'Kamera: gözünden bak');
+  }
+  document.getElementById('btn-cam').addEventListener('click', function (e) { e.stopPropagation(); setCam(!camMode); });
+  // where the look ray starts: at the eye, or in the middle of the screen when the camera is behind
+  function aimFrom() {
+    var ey = player.y + EYE;
+    if (!camMode || camUp <= 0) return [player.x, ey, player.z];
+    var sp = Math.sin(player.pitch), ax = player.x + Math.sin(player.yaw) * sp * camUp, ay = ey + Math.cos(player.pitch) * camUp, az = player.z + Math.cos(player.yaw) * sp * camUp;
+    return solidAt(Math.floor(ax), Math.floor(ay), Math.floor(az)) ? [player.x, ey, player.z] : [ax, ay, az];
+  }
+  function camPlace() {
+    var ey = player.y + EYE + (riding ? riding.spec.lift : 0);
+    if (!camMode) { camDist = 0; camUp = 0; camera.position.set(player.x, ey, player.z); return; }
+    var cp = Math.cos(player.pitch), sp = Math.sin(player.pitch), sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
+    var fx = -sy * cp, fy = sp, fz = -cy * cp, ux = sy * sp, uy = cp, uz = cy * sp;
+    var up = CAM_UP;
+    if (solidAt(Math.floor(player.x + ux * up), Math.floor(ey + uy * up), Math.floor(player.z + uz * up))) up = 0;
+    var px = player.x + ux * up, py = ey + uy * up, pz = player.z + uz * up, d = 0, far = CAM_BACK;
+    for (d = 0.25; d <= CAM_BACK + 0.3; d += 0.25) {
+      if (solidAt(Math.floor(px - fx * d), Math.floor(py - fy * d), Math.floor(pz - fz * d))) { far = d - 0.45; break; }
+    }
+    far = Math.max(0, Math.min(CAM_BACK, far));
+    camDist = far < camDist ? far : camDist + (far - camDist) * 0.2;
+    camUp = up;
+    camera.position.set(px - fx * camDist, py - fy * camDist, pz - fz * camDist);
+  }
+  function meTick(dt) {
+    var show = camMode === 1 && camDist > 1.1 && !(riding && riding.spec.sub);
+    if (!show) { if (me) me.group.visible = false; meLast = null; return; }
+    if (!me) me = makeAvatar('me', myChar, myLook);
+    me.group.visible = true;
+    var y = player.y, sit = false;
+    if (riding) { sit = true; y = riding.spec.boat ? riding.mesh.position.y - 0.15 : player.y + riding.spec.lift - 0.45; }
+    me.group.position.set(player.x, y, player.z);
+    me.group.rotation.y = player.yaw;
+    me.head.rotation.x = Math.max(-0.7, Math.min(0.7, player.pitch));
+    var moved = meLast ? Math.hypot(player.x - meLast[0], player.z - meLast[1]) : 0;
+    meLast = [player.x, player.z];
+    avatarPose(me, moved < 2 ? moved : 0, dt, sit, armT);
+  }
+  // ---------- Avatar editor ----------
+  var lookEl = document.getElementById('look'), lkRows = document.getElementById('lk-rows'), lkView = null, lkAv = null, lkSpin = 0.5, lkRaf = 0;
+  function lookKeep() { try { localStorage.setItem('kupada.look.v1', JSON.stringify(myLook)); } catch (e) {} armRefresh(); meRefresh(); }
+  function lookPreview() {
+    if (!lkView) return;
+    if (lkAv) freeAvatar(lkAv);
+    lkAv = makeAvatar('view', myChar, myLook, lkView.scene);
+  }
+  function lookRows() {
+    lkRows.innerHTML = '';
+    var rows = [{ name: 'Karakter', chars: true }].concat(LOOK);
+    rows.forEach(function (row, ri) {
+      var d = document.createElement('div'); d.className = 'lk-row';
+      var b = document.createElement('b'); b.textContent = row.name; d.appendChild(b);
+      var o = document.createElement('div'); o.className = 'lk-opts';
+      var list = row.chars ? CHARS : row.list, cur = row.chars ? myChar : myLook[ri - 1];
+      list.forEach(function (v, i) {
+        var bt = document.createElement('button'); bt.type = 'button';
+        if (row.sw) { bt.className = 'sw'; if (v === null) { bt.textContent = '↺'; bt.setAttribute('aria-label', row.name + ': karakterin rengi'); } else { bt.style.background = '#' + ('000000' + v.toString(16)).slice(-6); bt.setAttribute('aria-label', row.name + ' ' + i); } }
+        else bt.textContent = row.chars ? v.e + ' ' + v.n.split(' ')[0] : v;
+        if (i === cur) bt.classList.add('on');
+        bt.addEventListener('click', function () {
+          if (row.chars) setChar(i); else { myLook[ri - 1] = i; lookKeep(); }
+          lookRows(); lookPreview();
+          if (kid && !row.sw) speak((row.chars ? v.n : v) + '.', true);
+        });
+        o.appendChild(bt);
+      });
+      d.appendChild(o); lkRows.appendChild(d);
+    });
+  }
+  function lookFrame() {
+    if (!lookEl.classList.contains('open') || !lkView) { lkRaf = 0; return; }
+    lkSpin += 0.012;
+    if (lkAv) { lkAv.group.rotation.y = Math.sin(lkSpin) * 0.9; avatarPose(lkAv, 0.03, 0.016, false, 0); }
+    try { lkView.r.render(lkView.scene, lkView.cam); } catch (e) {}
+    lkRaf = requestAnimationFrame(lookFrame);
+  }
+  function openLook() {
+    if (lookEl.classList.contains('open')) return;
+    if (!lkView) {
+      try {
+        var r = new THREE.WebGLRenderer({ canvas: document.getElementById('lk-view'), alpha: true, antialias: false });
+        r.setClearColor(0x000000, 0);
+        var sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(32, 200 / 270, 0.1, 30);
+        cm.position.set(0, 1.25, -5.2); cm.lookAt(0, 1.12, 0);
+        lkView = { r: r, scene: sc, cam: cm };
+      } catch (e) { lkView = null; klog('Avatar önizlemesi açılamadı: ' + e.message); }
+    }
+    lookEl.classList.add('open');
+    lookRows(); lookPreview();
+    if (!lkRaf) lkRaf = requestAnimationFrame(lookFrame);
+    if (kid) speak('Avatarını istediğin gibi yap.', true);
+  }
+  function closeLook() {
+    lookEl.classList.remove('open');
+    for (var i = 0; i < charsEl.children.length; i++) charsEl.children[i].classList.toggle('active', i === myChar);
+  }
+  document.getElementById('look-open').addEventListener('click', function (e) { e.stopPropagation(); openLook(); });
+  document.getElementById('lk-done').addEventListener('click', function (e) { e.stopPropagation(); closeLook(); });
+  lookEl.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.getElementById('lk-rand').addEventListener('click', function () {
+    for (var i = 0; i < LOOK.length; i++) myLook[i] = Math.floor(Math.random() * LOOK[i].list.length);
+    lookKeep(); lookRows(); lookPreview();
   });
   setChar(myChar);
   document.getElementById('rotate-skip').addEventListener('click', function () { document.body.classList.add('upright'); });
@@ -3650,9 +3889,9 @@
       var same = adopt(pr, p.peer);
       if (same && finite(pr.p, 3) && finite(pr.r, 2)) {
         seen[p.peer] = true;
-        var kch = Number.isInteger(pr.k) && pr.k >= 0 && pr.k < CHARS.length ? pr.k : 0;
-        if (avatars[p.peer] && avatars[p.peer].k !== kch) dropAvatar(p.peer);
-        var a = avatars[p.peer] || (avatars[p.peer] = makeAvatar(p.peer, kch));
+        var kch = Number.isInteger(pr.k) && pr.k >= 0 && pr.k < CHARS.length ? pr.k : 0, klook = cleanLook(pr.l);
+        if (avatars[p.peer] && avatars[p.peer].lk !== kch + ':' + klook.join(',')) dropAvatar(p.peer);
+        var a = avatars[p.peer] || (avatars[p.peer] = makeAvatar(p.peer, kch, klook));
         var first = a.t === null;
         a.t = { x: pr.p[0], y: pr.p[1], z: pr.p[2], yaw: pr.r[0], pitch: pr.r[1] };
         a.adv = pr.m === 'a';
@@ -3676,10 +3915,11 @@
   var presenceTimer = 0;
   function updateNet(dt) {
     for (var label in avatars) {
-      var a = avatars[label], k = 1 - Math.exp(-dt * 12);
+      var a = avatars[label], k = 1 - Math.exp(-dt * 12), ax0 = a.group.position.x, az0 = a.group.position.z;
       a.group.position.x += (a.t.x - a.group.position.x) * k;
       a.group.position.y += (a.t.y - a.group.position.y) * k;
       a.group.position.z += (a.t.z - a.group.position.z) * k;
+      avatarPose(a, Math.hypot(a.group.position.x - ax0, a.group.position.z - az0), dt, false, 0);
       var dy = a.t.yaw - a.group.rotation.y;
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       a.group.rotation.y += dy * k;
@@ -3691,7 +3931,7 @@
     presenceTimer = 0;
     var r2 = function (v) { return Math.round(v * 100) / 100; };
     var state = { p: [r2(player.x), r2(player.y), r2(player.z)], r: [r2(player.yaw), r2(player.pitch)], w: world.id, s: seed, e: epoch,
-      m: mode === 'gather' ? 'a' : 'f', k: myChar, c: isHost() ? creatureList() : null };
+      m: mode === 'gather' ? 'a' : 'f', k: myChar, l: myLook, c: isHost() ? creatureList() : null };
     var text = JSON.stringify(state);
     if (text === lastPresence) return;
     lastPresence = text;
@@ -5547,7 +5787,7 @@
         var hx = home[0] + (Math.random() - 0.5) * 8, hz = home[2] + (Math.random() - 0.5) * 8, hg = groundAt(hx, hz, home[1] + 2);
         if (hg !== null && hg >= waterY && Math.hypot(hx - player.x, hz - player.z) < 60 && Math.hypot(hx - player.x, hz - player.z) > 3) {
           var looks = world.id === 'tasdevri' ? [6] : world.id === 'uzay' ? [2, 7, 2] : [0, 1, 3, 4, 5];
-          var a = makeAvatar('folk', looks[Math.floor(Math.random() * looks.length)]);
+          var a = makeAvatar('folk', looks[Math.floor(Math.random() * looks.length)], world.id === 'tasdevri' || world.id === 'uzay' ? null : [0, 0, Math.floor(Math.random() * 5), [0, 4, 6, 7][Math.floor(Math.random() * 4)], Math.floor(Math.random() * 12), 0, Math.floor(Math.random() * 6), 0, 0, 0]);
           a.group.scale.setScalar(0.85); a.group.position.set(hx, hg, hz);
           folk.push({ a: a, x: hx, y: hg, z: hz, yaw: Math.random() * 6.28, timer: 0, idle: false });
         }
@@ -5566,6 +5806,7 @@
       var m = p.a.group, f = 1 - Math.exp(-dt * 10), dy = p.yaw - m.rotation.y;
       m.position.x += (p.x - m.position.x) * f; m.position.z += (p.z - m.position.z) * f; m.position.y += (p.y - m.position.y) * f;
       m.rotation.y += Math.atan2(Math.sin(dy), Math.cos(dy)) * f;
+      avatarPose(p.a, p.idle ? 0 : dt, dt, false, 0);
     }
   }
   // ---------- The child's light defence: a cheeky bug to shoo away (only this player sees it; nothing is hurt) ----------
@@ -6258,7 +6499,7 @@
   function attack() {
     var cp = Math.cos(player.pitch);
     var d = [-Math.sin(player.yaw) * cp, Math.sin(player.pitch), -Math.cos(player.yaw) * cp];
-    var o = [player.x, player.y + EYE, player.z];
+    var o = aimFrom();
     var limit = target ? Math.min(REACH, target.t) : REACH, hit = null, id;
     for (id in creatures) {
       var c = creatures[id], s = CREATURE[c.type], mp = c.mesh.position;
@@ -6771,15 +7012,17 @@
     var steps = Math.max(1, Math.ceil(dt / (1 / 90)));
     for (var i = 0; i < steps; i++) step(dt / steps);
 
-    camera.position.set(player.x, player.y + EYE + (riding ? riding.spec.lift : 0), player.z);
+    camPlace();
     camera.rotation.y = player.yaw;
     camera.rotation.x = player.pitch;
+    arm.visible = !camMode;
+    guard('me', function () { meTick(dt); });
 
     target = raycast();
     highlight.visible = !!target;
     if (target) highlight.position.set(target.x + 0.5, target.y + 0.5, target.z + 0.5);
 
-    var underCam = player.y + EYE < waterY && wetAt(player.x, player.z);
+    var underCam = camera.position.y < waterY && wetAt(camera.position.x, camera.position.z);
     tintEl.classList.toggle('on', underCam);
     if (underCam !== underNow) { underNow = underCam; bubbles.visible = underCam; applyLight(nightAmount()); }
     if (underCam) {
