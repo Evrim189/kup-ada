@@ -4026,7 +4026,7 @@
   function kidStart() {
     kidTask = kidMake();
     pestDrop();
-    if (build.on && kidTask.k !== 'build') setBuild(false); // a child must not stay in the catalogue with the hotbar gone
+    if (build && build.on && kidTask.k !== 'build') setBuild(false); // a child must not stay in the catalogue with the hotbar gone
     kidCount = 0; kidSeen = {}; kidDeadline = Date.now() + 180000;
     if (kidTask.k === 'colour' || kidTask.k === 'sound') for (var p = 0; p < PAGES.length; p++) if (PAGES[p].indexOf(kidTask.b) >= 0 && p !== page) setPage(p);
     kidRender();
