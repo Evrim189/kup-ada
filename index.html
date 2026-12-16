@@ -350,6 +350,7 @@
   #btn-box { left: 416px; } body.touch #btn-box { left: calc(max(10px, env(safe-area-inset-left)) + 400px); }
   #btn-rainbow { left: 360px; } body.touch #btn-rainbow { left: calc(max(10px, env(safe-area-inset-left)) + 344px); }
   #btn-mirror { left: 304px; } body.touch #btn-mirror { left: calc(max(10px, env(safe-area-inset-left)) + 288px); }
+  body.playing.tools.building #btn-undo { display: block; } /* a stamped design can be taken back where it was made */
   #btn-mirror.on, #btn-bucket.on, #btn-rainbow.on, #btn-box.on { background: #7ac850; border-color: #fff; }
   body.touch #btn-undo { left: calc(max(10px, env(safe-area-inset-left)) + 176px); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 232px); }
   @media (orientation: landscape) and (max-height: 500px) { #btn-undo, #btn-bucket, #btn-mirror, #btn-rainbow, #btn-box { bottom: 96px; width: 40px; height: 40px; font-size: 18px; } body.touch #btn-undo { left: calc(max(10px, env(safe-area-inset-left)) + 152px); } body.touch #btn-bucket { left: calc(max(10px, env(safe-area-inset-left)) + 200px); } body.touch #btn-mirror { left: calc(max(10px, env(safe-area-inset-left)) + 248px); } body.touch #btn-rainbow { left: calc(max(10px, env(safe-area-inset-left)) + 296px); } body.touch #btn-box { left: calc(max(10px, env(safe-area-inset-left)) + 344px); } }
@@ -3184,7 +3185,7 @@
     try { fn(); } finally {
       var all = editBatch, dirty = editDirty; editBatch = null; editDirty = null;
       rebuildDirty(dirty);
-      for (var i = 0; i < all.length; i += 60) sendCells(all.slice(i, i + 60));
+      for (var i = 0; i < all.length; i += 250) sendCells(all.slice(i, i + 250)); // the same size a stamped design goes out in
       if (all.length) blip('place');
     }
   }
@@ -7449,6 +7450,7 @@
     var n = 0;
     editMany(function () { for (var i = g.c.length - 1; i >= 0; i--) { var c = g.c[i]; if (loadedAt(c[0], c[2]) && blocks[idx(c[0], c[1], c[2])] === c[4]) { editBlock(c[0], c[1], c[2], c[3]); n++; } } }); // only what is still as it was left
     undoing = false;
+    if (n) unstick(); // a block may have come back where the player stands
     if (g.job && n) cityUndo(g.job);
     if (!kid) flashName('Geri alındı' + (n > 1 ? ' · ' + n + ' blok' : ''));
   }
