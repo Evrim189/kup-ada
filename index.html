@@ -98,6 +98,34 @@
   #goal { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border-radius: 8px; background: #16292e; border: 2px solid #7ad0a0; color: var(--text); font: 600 13px var(--font-body); }
   #goal[hidden], #goal-make[hidden], #death[hidden] { display: none; }
   #goal-text { flex: 1 1 auto; }
+  #goal-help { pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 800 14px var(--font-display); cursor: pointer; }
+  #goal.can { animation: goalcan 1.1s ease-in-out infinite; }
+  @keyframes goalcan { 50% { border-color: #f2c94c; box-shadow: 0 0 0 4px rgba(242, 201, 76, 0.35); } }
+  #howto { position: fixed; inset: 0; z-index: 63; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.78); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
+  #howto.open { display: flex; }
+  #howto .ht-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(520px, 100%); max-height: 100%; overflow-y: auto; padding: 12px 14px; background: #16292e; border: 3px solid #7ad0a0; border-radius: 12px; color: #fff; text-align: center; }
+  #howto h2 { margin: 0; font: 800 17px var(--font-display); }
+  #howto .ht-stage { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 112px; width: 100%; padding: 8px; background: #0f1f23; border: 2px solid #0a1417; border-radius: 10px; position: relative; }
+  #howto .ht-it { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 12px var(--font-body); }
+  #howto .ht-it canvas { width: 56px; height: 56px; image-rendering: pixelated; border: 2px solid #0a1417; border-radius: 6px; background: #24424a; }
+  #howto .ht-it b { position: absolute; right: -4px; top: -6px; padding: 1px 6px; border-radius: 999px; background: #f2c94c; color: #1a1a1a; font: 800 12px var(--font-display); }
+  #howto .ht-op { font: 800 26px var(--font-display); color: #a8e0c0; }
+  #howto .ht-btn { padding: 8px 14px; border-radius: 8px; border: 2px solid #0a1417; background: #7ad0a0; color: #0a2a1a; font: 800 14px var(--font-display); box-shadow: 0 2px 0 #0a1417; animation: htpulse 1s ease-in-out infinite; }
+  #howto .ht-hand { font-size: 30px; animation: hthand 0.8s ease-in-out infinite; }
+  #howto .ht-shake canvas { animation: htshake 0.5s linear infinite; }
+  #howto .ht-plus { position: absolute; left: 50%; top: 4px; font: 800 16px var(--font-display); color: #f2c94c; animation: htplus 1.2s ease-out infinite; }
+  #howto .ht-bar { padding: 6px 10px; border-radius: 8px; background: #16292e; border: 2px solid #7ad0a0; font: 600 12px var(--font-body); display: flex; gap: 8px; align-items: center; }
+  @keyframes htpulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(242, 201, 76, 0.4); } }
+  @keyframes hthand { 50% { transform: translateY(-8px); } }
+  @keyframes htshake { 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+  @keyframes htplus { 0% { opacity: 0; transform: translateY(18px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+  #howto .ht-cap { margin: 0; min-height: 44px; font: 700 16px var(--font-body); line-height: 1.35; }
+  #howto .ht-dots { display: flex; gap: 6px; } #howto .ht-dots i { width: 9px; height: 9px; border-radius: 50%; background: #24424a; } #howto .ht-dots i.on { background: #f2c94c; }
+  #howto .ht-row { display: flex; gap: 8px; }
+  #howto .ht-row button { min-width: 52px; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 800 15px var(--font-display); cursor: pointer; }
+  #howto .ht-row button.go { background: #7ad0a0; color: #0a2a1a; }
+  @media (max-height: 420px) { #howto .ht-stage { min-height: 84px; } #howto .ht-it canvas { width: 44px; height: 44px; } #howto .ht-cap { font-size: 14px; min-height: 38px; } }
+  @media (prefers-reduced-motion: reduce) { #howto *, #goal.can { animation: none !important; } }
   #goal-need { color: #a8e0c0; font-size: 12px; }
   #goal-make { pointer-events: auto; padding: 6px 14px; border-radius: 6px; border: 2px solid #0a1417; background: #7ad0a0; color: #0a2a1a; font: 800 13px var(--font-display); cursor: pointer; box-shadow: 0 2px 0 #0a1417; }
   #death { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(60, 8, 14, 0.72); cursor: pointer; }
@@ -535,6 +563,7 @@
   margin: 0; font-family: var(--font-display); font-weight: 800;
   font-size: 22px; letter-spacing: .5px; line-height: 1;
 }
+#bag .bag-help { flex: none; padding: 6px 10px; min-height: 36px; border-radius: 8px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 700 12px var(--font-body); cursor: pointer; }
 #bag .bag-goal {
   flex: 1 1 auto; min-width: 0; min-height: 40px;
   display: flex; align-items: center; gap: 8px;
@@ -996,7 +1025,7 @@
 <button id="btn-menu" type="button">Menü</button>
 <button id="btn-bag" type="button">Çanta</button>
 <div id="notes">
-<div id="goal" hidden><span id="goal-text"></span><span id="goal-need"></span><button id="goal-make" type="button" hidden>Üret</button></div>
+<div id="goal" hidden><span id="goal-text"></span><span id="goal-need"></span><button id="goal-make" type="button" hidden>Üret</button><button id="goal-help" type="button" aria-label="Üretim nasıl yapılır" title="Üretim nasıl yapılır">?</button></div>
 <div id="kid" hidden><span id="kid-act"></span><button id="kid-make" type="button" aria-label="Yap" hidden>🔨 ➜</button><canvas id="kid-block" width="16" height="16"></canvas><span id="kid-emoji" hidden></span><span id="kid-pips"></span><button id="kid-say" type="button" aria-label="Görevi tekrar söyle">🔊</button></div>
 <div id="fact" role="status" hidden></div>
 <div id="tutor" hidden>
@@ -1023,6 +1052,7 @@
 </div>
 
 <div id="rotate" role="dialog" aria-label="Telefonu yan çevir"><div class="phone" aria-hidden="true">📱</div><p>Yan çevir, daha rahat</p><button id="rotate-skip" type="button" aria-label="Kapat">✕</button></div>
+<div id="howto" role="dialog" aria-label="Üretim nasıl yapılır"><div class="ht-panel"><h2>Üretim nasıl yapılır?</h2><div class="ht-stage" id="ht-stage"></div><p class="ht-cap" id="ht-cap"></p><div class="ht-dots" id="ht-dots"></div><div class="ht-row"><button type="button" id="ht-prev" aria-label="Önceki">◀</button><button type="button" id="ht-next" aria-label="Sonraki">▶</button><button type="button" id="ht-close" class="go">Anladım</button></div></div></div>
 <div id="start">
   <div class="card">
     <h1 class="logo">Küp Ada</h1>
@@ -2483,10 +2513,10 @@
   // ---------- Gather and craft mode (per player, kept in this browser) ----------
   // Free build is the default. In gather mode a broken block goes into the bag and only bagged blocks can be placed.
   var mode = 'free', inv = [];
-  var tools = { pick: 0, sword: 0, axe: 0, shovel: 0, shears: 0, snorkel: 0, fins: 0, armor: 0 }, items = { fruit: 0, bread: 0, fish: 0, egg: 0 };
-  var GEAR = ['axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor'];
-  var GEAR_NAMES = { axe: 'Balta (kütükten 2 çıkar)', shovel: 'Kürek (toprak ve kumdan 2 çıkar)', shears: 'Makas (2 yün)', snorkel: 'Şnorkel (uzun nefes)', fins: 'Palet (hızlı yüzme)', armor: 'Zırh (az hasar)' };
-  var GEAR_SHORT = { axe: 'balta', shovel: 'kürek', shears: 'makas', snorkel: 'şnorkel', fins: 'palet', armor: 'zırh' };
+  var tools = { pick: 0, sword: 0, axe: 0, shovel: 0, shears: 0, snorkel: 0, fins: 0, armor: 0, shield: 0 }, items = { fruit: 0, bread: 0, fish: 0, egg: 0 };
+  var GEAR = ['axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor', 'shield'];
+  var GEAR_NAMES = { axe: 'Balta (kütükten 2 çıkar)', shovel: 'Kürek (toprak ve kumdan 2 çıkar)', shears: 'Makas (2 yün)', snorkel: 'Şnorkel (uzun nefes)', fins: 'Palet (hızlı yüzme)', armor: 'Zırh (az hasar)', shield: 'Kalkan (ejderha ateşi yakmaz)' };
+  var GEAR_SHORT = { axe: 'balta', shovel: 'kürek', shears: 'makas', snorkel: 'şnorkel', fins: 'palet', armor: 'zırh', shield: 'kalkan' };
   var TIER = ['yok', 'tahta', 'taş', 'demir'], SWORD_DMG = [2, 4, 6];
   var PICK_NAMES = ['', 'tahta kazma', 'taş kazma', 'demir kazma'];
   // Which pickaxe a block needs in adventure mode.
@@ -2538,7 +2568,8 @@
     { out: FIREWORK, n: 2, need: [[COAL, 1], [SAND, 1]] },
     { out: SEED, n: 2, need: [[HAY, 1]] },
     { out: SAPLING, n: 1, need: [[LEAVES, 3], [DIRT, 1]] },
-    { out: BUSH, n: 1, need: [[LEAVES, 2], [POPPY, 1]] }
+    { out: BUSH, n: 1, need: [[LEAVES, 2], [POPPY, 1]] },
+    { tool: ['shield', 1], need: [[PLANKS, 4], [COBBLE, 2]] }
   ];
   var pageEl = document.getElementById('page-btn');
   function setPage(p) {
@@ -2614,7 +2645,31 @@
     { t: 'Roket rampası kur ve uzaya git', have: function () { return prog.rocket; }, n: 1, ok: function () { return prog.rocket >= 1; } }
   ];
   var goalEl = document.getElementById('goal'), goalText = document.getElementById('goal-text'), goalNeed = document.getElementById('goal-need'), goalMake = document.getElementById('goal-make');
-  var goalT = 0, goalShown = '', goalFirst = true;
+  var goalT = 0, goalShown = '', goalFirst = true, goalNext = null, goalCould = false;
+  var SOURCE = {};
+  SOURCE[LOG] = 'ağaç gövdesine vur'; SOURCE[PLANKS] = 'kütükten üretilir'; SOURCE[STONE] = 'gri taşı kazmayla kır'; SOURCE[COBBLE] = 'taştan üretilir';
+  SOURCE[IRON] = 'derinde, taş kazmayla kır'; SOURCE[WOOL] = "Pofuduk'a vur"; SOURCE[COAL] = 'taşların arasında siyah benekli blok'; SOURCE[SAND] = 'kumsaldan topla';
+  SOURCE[LEAVES] = 'ağaç yaprağı kır'; SOURCE[KELP] = 'deniz dibinden topla'; SOURCE[GLASS] = 'kum ve kömürden üretilir'; SOURCE[HAY] = 'yapraktan üretilir'; SOURCE[DIRT] = 'toprak kır';
+  // what to make right now for a recipe: itself, or first a missing part that can be made
+  function goalPlan(r) {
+    if (canCraft(r)) return { r: r, sub: false, miss: null };
+    for (var i = 0; i < r.need.length; i++) {
+      var q = r.need[i];
+      if (inv[q[0]] >= q[1]) continue;
+      var sub = recipeOf('out', q[0]);
+      if (sub && canCraft(sub)) return { r: sub, sub: true, miss: q };
+      return { r: null, sub: false, miss: q };
+    }
+    return { r: null, sub: false, miss: null };
+  }
+  function goalCraft() {
+    if (kid || !playing) return;
+    if (mode !== 'gather') { flashName('Üretim Macera modunda yapılır: Menü → Macera'); return; }
+    if (goalNext) { doCraft(goalNext); goalT = 1; return; }
+    var g = GOALS[prog.goal], r = g && g.r && g.r(), plan = r && goalPlan(r);
+    if (plan && plan.miss) flashName('Eksik: ' + BLOCKS[plan.miss[0]].name + ' · ' + (SOURCE[plan.miss[0]] || 'topla'));
+    else flashName(touchMode ? 'Üretmek için Çanta düğmesine bas' : 'Üretmek için Çantayı aç (I)');
+  }
   function goalTick(dt) {
     goalT += dt;
     if (goalT < 0.4) return;
@@ -2622,6 +2677,7 @@
     var on = mode === 'gather' && !kid && playing;
     if (goalEl.hidden === on) goalEl.hidden = !on;
     if (mode !== 'gather' || kid) return;
+    if (playing && !prog.howto && !tut.on && !bagOn && deathEl.hidden) { prog.howto = 1; keepProg(); openHowto(); }
     while (prog.goal < GOALS.length && GOALS[prog.goal].ok()) {
       var done = GOALS[prog.goal];
       prog.goal++;
@@ -2629,24 +2685,32 @@
       keepProg();
     }
     goalFirst = false;
-    var g = GOALS[prog.goal], text, need = '', can = false;
+    var g = GOALS[prog.goal], text, need = '', can = false, next = null, label = 'Üret';
     if (!g) { text = 'Bütün hedefler tamam. Şehrini büyüt, dünyaları gez.'; }
     else {
       text = 'Hedef ' + (prog.goal + 1) + '/' + GOALS.length + ' · ' + g.t;
       var r = g.r && g.r();
-      if (r) { need = r.need.map(function (q) { return BLOCKS[q[0]].name + ' ' + Math.min(inv[q[0]], q[1]) + '/' + q[1]; }).join(' · '); can = canCraft(r); }
+      if (r) {
+        need = r.need.map(function (q) { return BLOCKS[q[0]].name + ' ' + Math.min(inv[q[0]], q[1]) + '/' + q[1]; }).join(' · ');
+        var plan = goalPlan(r);
+        next = plan.r; can = !!plan.r;
+        if (plan.sub) label = 'Önce ' + BLOCKS[plan.miss[0]].name + ' üret';
+        else if (plan.miss) need += ' · Eksik: ' + (plan.miss[1] - inv[plan.miss[0]]) + ' ' + BLOCKS[plan.miss[0]].name + ' → ' + (SOURCE[plan.miss[0]] || 'topla');
+      }
       else if (g.have) need = Math.min(g.have(), g.n) + '/' + g.n;
     }
-    var key = text + '|' + need + '|' + can;
+    goalNext = next;
+    if (!touchMode) label += ' (C)';
+    var key = text + '|' + need + '|' + can + '|' + label;
     if (key === goalShown) return;
     goalShown = key;
-    goalText.textContent = text; goalNeed.textContent = need; goalMake.hidden = !can;
+    goalText.textContent = text; goalNeed.textContent = need; goalMake.hidden = !can; goalMake.textContent = label;
+    goalEl.classList.toggle('can', can);
+    if (can && !goalCould) { var ready = 'Malzemen tamam! ' + (touchMode ? 'Yeşil Üret düğmesine bas.' : 'Üretmek için C tuşuna bas.'); say('🔨 ' + ready); tell(ready); }
+    goalCould = can;
   }
-  goalMake.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var g = GOALS[prog.goal], r = g && g.r && g.r();
-    if (r) { doCraft(r); goalT = 1; }
-  });
+  goalMake.addEventListener('click', function (e) { e.stopPropagation(); goalCraft(); });
+  document.getElementById('goal-help').addEventListener('click', function (e) { e.stopPropagation(); openHowto(); });
   function canCraft(r) {
     if (r.tool && tools[r.tool[0]] !== r.tool[1] - 1) return false; // tools are made one tier at a time
     for (var i = 0; i < r.need.length; i++) if (inv[r.need[i][0]] < r.need[i][1]) return false;
@@ -2674,7 +2738,7 @@
     document.getElementById('mode-free').classList.toggle('active', mode === 'free');
     document.getElementById('mode-gather').classList.toggle('active', mode === 'gather');
     hintEl.textContent = mode === 'gather'
-      ? 'Kırdığın blok çantana girer. Taş ve maden için kazma üret, acıkınca ye (F), su altında nefesine, gece yaratıklarına ve ateş püskürten ejderhaya dikkat et: kılıç üretip vur ya da bir çatının altına gir.'
+      ? 'Kırdığın blok çantana girer. Taş ve maden için kazma üret, acıkınca ye (F), su altında nefesine, gece yaratıklarına ve ateş püskürten ejderhaya dikkat et: kılıç üretip vur, kalkan üret ya da bir çatının altına gir. Kılıcın olana kadar ejderha sana dokunmaz.'
       : 'Her bloktan sınırsız var. Yaratıklar ve ejderha dolaşır ama sana dokunmaz.';
     document.getElementById('health').hidden = mode !== 'gather';
     craftEl.hidden = mode !== 'gather';
@@ -2923,7 +2987,7 @@
     else if (e.code === 'KeyJ') boardNext();
     else if (e.code === 'KeyK') boardSkip(jobOn);
     else if (e.code === 'KeyR') { if (build.on) buildRotate(); else kidRepeat(); }
-    else if (e.code === 'KeyC') kidEvent('make');
+    else if (e.code === 'KeyC') { if (kid) kidEvent('make'); else goalCraft(); }
     else if (e.code === 'KeyN') switchWorld('key-n', function () {
       var fresh = (Math.random() * 1e9) | 0;
       if (store) store.claimSeed = fresh; // the owner of this press replaces the saved map
@@ -3609,7 +3673,7 @@
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip', 'howto'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -3951,6 +4015,11 @@
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
+  // tell: read a line of on-screen text aloud, without the pictures and signs in it
+  var voiceOn = true;
+  try { voiceOn = localStorage.getItem('kupada.voice.v1') !== 'off'; } catch (e) {}
+  function plainText(t) { return String(t).replace(/\s*[·→]\s*/g, ', ').replace(/[\u2190-\u21ff\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/\(\+?\d+ XP\)/g, '').replace(/\s+/g, ' ').trim(); }
+  function tell(text, now) { if (voiceOn && !kid) speak(plainText(text), now); }
   var kidEl = document.getElementById('kid'), kidAct = document.getElementById('kid-act'), kidBlock = document.getElementById('kid-block');
   var kidEmoji = document.getElementById('kid-emoji'), kidPips = document.getElementById('kid-pips'), kidMakeBtn = document.getElementById('kid-make');
   var kidNextShoo = false;
@@ -5764,7 +5833,7 @@
   }
   // Everyone in this world: [x, y, z, adventure?]
   function playersHere() {
-    var list = [[player.x, player.y, player.z, mode === 'gather']];
+    var list = [[player.x, player.y, player.z, mode === 'gather', tools.sword >= 1]];
     for (var label in avatars) { var t = avatars[label].t; if (t) list.push([t.x, t.y, t.z, !!avatars[label].adv]); }
     return list;
   }
@@ -5889,6 +5958,13 @@
     return night < 0.5;
   }
   // Everyone works the fire out from the shared clock, so both players see the same breath.
+  var dragonBurn = {}, dragonSeen = {};
+  function dragonWarn() {
+    var t = tools.sword < 1 ? '🐉 Ejderha geçiyor. Kılıcın yokken sana dokunmaz, korkma.'
+      : tools.shield ? '🐉 Ejderha geliyor! Kalkanın ateşi tutar. Alçalınca kılıçla vur.'
+      : '🐉 Ejderha geliyor! Ateş püskürtürken bir çatının altına gir. Alçalınca kılıçla vur. Kalkan üretirsen ateşi yakmaz.';
+    say(t); tell(t);
+  }
   function dragonFiring(c) { return (Date.now() / 1000 + c.id * 1.7) % 9 < 2.2; }
   // A dragon circles high above the nearest player. While it breathes fire it dives at an adventure player,
   // which is also the moment it can be hit. After a while it flies off.
@@ -5903,7 +5979,7 @@
       c.x -= Math.sin(c.yaw) * 9 * dt; c.z -= Math.cos(c.yaw) * 9 * dt; c.y += 4 * dt;
       return c.y < H + 30;
     }
-    var dive = dragonFiring(c) && best[3];
+    var dive = dragonFiring(c) && best[3] && best[4] !== false; // it does not dive at someone who has no sword yet
     c.orbit = (c.orbit || 0) + dt * 0.4;
     var R = dive ? 5 : 14;
     var dx = best[0] + Math.cos(c.orbit) * R - c.x, dy = best[1] + (dive ? 3 : 13) - c.y, dz = best[2] + Math.sin(c.orbit) * R - c.z;
@@ -6024,7 +6100,7 @@
     if (music) music.sfx('eat'); else blip('place'); keepBag(); renderBag();
   }
   var CAUSES = {
-    fire: ['Ejderha ateşi', 'Ejderha ateş püskürtürken bir çatının altına gir.'],
+    fire: ['Ejderha ateşi', 'Ejderha ateş püskürtürken bir çatının altına gir. Kalkan üret (4 tahta + 2 kırıktaş): ateş artık yakmaz. Ejderha alçalınca kılıçla vur.'],
     hunger: ['Açlık', 'Turuncu çubuk açlığındır. Yaprak kır, meyve topla ve Ye düğmesine bas.'],
     breath: ['Nefessiz kaldın', 'Su altında nefesin biter. Yüzeye çık.'],
     creature: ['', 'Gece yaratıkları karanlıkta çıkar. Kılıç üretip vur ya da bir evin içine gir.']
@@ -6044,6 +6120,7 @@
     var why = CAUSES[cause] || CAUSES.creature, label = cause === 'creature' || !cause ? (who || 'Yaratık') : why[0];
     flashName('−' + amount + ' can · ' + label);
     if (bagOn) { bagUI.close(); closeMap(); closePaint(); closePages(); closeBook(); closeIdea(); }
+    closeHowto();
     setHealth(hp - amount);
     if (music) music.sfx(hp > 0 ? 'hurt' : 'defeat');
     hurtCd = 1; regenT = 0;
@@ -6112,17 +6189,24 @@
       var dist = Math.hypot(m.position.x - player.x, m.position.z - player.z), dh = Math.abs(m.position.y - player.y);
       if (look && playing && ((dist < 7 && dh < 6) || (c.type === 15 && dist < 24))) { discover('c' + c.type); kidEvent('see', c.type); }
       if (c.type === 15) {
+        if (mode === 'gather' && playing && !kid && !dragonSeen[id] && dist < 45) { dragonSeen[id] = 1; dragonWarn(); }
         var firing = dragonFiring(c), fl = m.userData.flame, wing = Math.sin(performance.now() / 170) * 0.5;
         m.userData.wings[0].rotation.z = -wing; m.userData.wings[1].rotation.z = wing;
         fl.visible = firing;
         if (firing) {
           fl.scale.set(0.85 + Math.random() * 0.3, 0.85 + Math.random() * 0.3, 0.9 + Math.random() * 0.2);
           // the fire burns an adventure player it reaches: three points along the flame are checked
-          if (mode === 'gather' && playing && hurtCd <= 0 && !roofed()) {
+          // only someone who can fight back (has a sword), once a breath, and not in its first moment
+          var breathAt = Date.now() / 1000 + c.id * 1.7, breathNo = Math.floor(breathAt / 9);
+          if (mode === 'gather' && playing && tools.sword >= 1 && hurtCd <= 0 && breathAt % 9 > 0.7 && dragonBurn[id] !== breathNo && !roofed()) {
             var fx = -Math.sin(m.rotation.y), fz = -Math.cos(m.rotation.y);
             for (var fi = 1; fi <= 3; fi++) {
               var along = 3 + fi * 1.6;
-              if (Math.hypot(m.position.x + fx * along * 0.83 - player.x, m.position.y + 1 - (along - 3) * 0.56 - (player.y + 0.9), m.position.z + fz * along * 0.83 - player.z) < 2.1) { hurt(1, 'fire'); break; }
+              if (Math.hypot(m.position.x + fx * along * 0.83 - player.x, m.position.y + 1 - (along - 3) * 0.56 - (player.y + 0.9), m.position.z + fz * along * 0.83 - player.z) < 2.1) {
+                dragonBurn[id] = breathNo;
+                if (tools.shield) { flashName('🛡️ Kalkan ateşi tuttu'); blip('place'); } else hurt(1, 'fire');
+                break;
+              }
             }
           }
         }
@@ -6481,6 +6565,7 @@
 
   // ---------- Pixel icons for tools and food (bag screen) ----------
   var SPRITES = { pick: '..hhhhhh.....hhhhhhhh...hh....shhh........sshh.......ss.hh......ss..hh.....ss....h....ss.........ss.........ss..........s.......................', sword: '..........hh.........hhh........hhh........hhh........hhh........hhh.....s..hhh......sshhh........sss........ssss.......ss..ss......s...........', axe: '.....hhh........hhhhs......hhhhss......hhhss........h.ss.........ss.........ss.........ss.........ss.........ss.........ss......................', shovel: '.........hh.........hhhh.......hhhhh.......hhhh.......shhh.......ss.........ss.........ss.........ss.........ss.........sss..........s..........', shears: 'h.........h.hh.......hh..hh.....hh....hh...hh......hh.hh........hhh.........hhh........rr.rr......rr...rr....r.r...r.r...rrr...rrr..............', snorkel: '.........oo..........o...........o...kkkkkkk.o..kbbbkbbbko..kbbbkbbbko..kbbbkbbbko...kkk.kkk.o..........oo......................................', fins: '....gg..........gg.........gggg........gggg.......gggggg......gggggg.....gggggggg....gggggggg...gggggggggg..gg.gg.gg.gg.g..g..g..g..............', armor: '.hh......hh.hhhh.hh.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhh...hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh....hhhhhhhh.....hhhhhh...............', fruit: '......s..........sgg.......rrsrrg.....rrrrrrr....rrrrrrrrr...rrwrrrrrr...rrwrrrrrr...rrrrrrrrr...rrrrrrrrr....rrrrrrr......rr.rr................', bread: '...........................yyyyyy.....yywywywy...yyyyyyyyyy..yyyyyyyyyy..yccccccccy..yccccccccy..yyyyyyyyyy.....................................', fish: '............................bbbb...b..bbbbbbb.bb.bbkbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbb.bbbbbbbb.bb...bbbbb...b....................................', egg: '................wwww.......wwwwww.....wwwwwwww....wwwwwwww...wwwwwwwwww..wwwwwwwwww..wwwwwwwwww..wwwwwwwwww...wwwwwwww.....wwwwww...............' };
+  SPRITES.shield = '.............ssssssssss..shhhrrhhhs..shhhrrhhhs..srrrrrrrrs..srrrrrrrrs..shhhrrhhhs..shhhrrhhhs...shhrrhhs.....shrrhs.......srrs.........ss.....';
   var SPR_COL = { s: '#8a5a2b', r: '#d8443c', g: '#4fae5a', o: '#f08a3c', k: '#1c2a30', b: '#5db3e6', w: '#f6f1e4', y: '#c98a3c', c: '#f0d59a' };
   var SPR_HEAD = ['#9aa3a8', '#b98a4e', '#9a9a9a', '#e2e6ea'];
   function drawTool(c, kind, tier) {
@@ -6504,9 +6589,9 @@
   // ---------- Bag and crafting screen ----------
   var bagOn = false;
   function makeBagUI(api) {
-    var TOOL_KINDS = ['pick', 'sword', 'axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor'];
-    var TOOL_NAMES = { pick: 'Kazma', sword: 'Kılıç', axe: 'Balta', shovel: 'Kürek', shears: 'Makas', snorkel: 'Şnorkel', fins: 'Palet', armor: 'Zırh' };
-    var TOOL_MAX = { pick: 3, sword: 2, axe: 1, shovel: 1, shears: 1, snorkel: 1, fins: 1, armor: 1 };
+    var TOOL_KINDS = ['pick', 'sword', 'axe', 'shovel', 'shears', 'snorkel', 'fins', 'armor', 'shield'];
+    var TOOL_NAMES = { pick: 'Kazma', sword: 'Kılıç', axe: 'Balta', shovel: 'Kürek', shears: 'Makas', snorkel: 'Şnorkel', fins: 'Palet', armor: 'Zırh', shield: 'Kalkan' };
+    var TOOL_MAX = { pick: 3, sword: 2, axe: 1, shovel: 1, shears: 1, snorkel: 1, fins: 1, armor: 1, shield: 1 };
     var TIER_NAMES = { pick: ['', 'Tahta', 'Taş', 'Demir'], sword: ['', 'Taş', 'Demir'] };
     var FOODS = ['fruit', 'bread', 'fish', 'egg'];
     var FOOD_NAMES = { fruit: 'Meyve', bread: 'Ekmek', fish: 'Balık', egg: 'Yumurta' };
@@ -6563,7 +6648,11 @@
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Kapat');
     closeBtn.title = 'Kapat (Esc)';
+    var helpBtn = el('button', 'bag-help', '? Nasıl üretilir');
+    helpBtn.type = 'button';
+    helpBtn.addEventListener('click', function () { safe(function () { api.help(); }); });
     head.appendChild(title);
+    head.appendChild(helpBtn);
     head.appendChild(goalBtn);
     head.appendChild(closeBtn);
     panel.appendChild(head);
@@ -6996,6 +7085,7 @@
       return g ? { text: g.t, recipe: (g.r && g.r()) || null } : null;
     },
     eat: function () { eat(); },
+    help: function () { openHowto(); },
     onClose: function () {
       bagOn = false;
       if (playing && !touchMode && !dragMode) {
@@ -7004,13 +7094,78 @@
     }
   });
   function openBag() {
-    if (!playing || kid || mode !== 'gather' || bagOn) return;
+    if (!playing || kid || bagOn) return;
+    if (mode !== 'gather') { flashName('Üretim Macera modunda yapılır: Menü → Macera'); return; }
     bagOn = true;
     for (var k in keys) keys[k] = false;
     endMove(); mine.on = false; mine.held = false;
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     bagUI.open();
   }
+  // How crafting works, shown as a small moving picture story. It plays by itself the first time adventure starts
+  // and again from the "?" on the goal bar or in the bag.
+  var howEl = document.getElementById('howto'), howStage = document.getElementById('ht-stage'), howCap = document.getElementById('ht-cap'), howDots = document.getElementById('ht-dots');
+  var howAt = 0, howTimer = 0, howOverBag = false;
+  function howIcon(kind, id, count, name) {
+    var it = document.createElement('span'); it.className = 'ht-it';
+    var c = document.createElement('canvas'); c.width = 16; c.height = 16;
+    if (kind === 'b') drawBlockIcon(c, id); else drawTool(c, id, 1);
+    it.appendChild(c);
+    if (count) { var n = document.createElement('b'); n.textContent = '×' + count; it.appendChild(n); }
+    var lab = document.createElement('span'); lab.textContent = name || (kind === 'b' ? BLOCKS[id].name : ''); it.appendChild(lab);
+    return it;
+  }
+  function howEl2(cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e; }
+  var HOW = [
+    { cap: function () { return 'Ağaç gövdesine bak ve ' + (touchMode ? 'parmağını basılı tut.' : 'farenin sol tuşunu basılı tut.') + ' Kütük çantana girer.'; },
+      draw: function () { var a = howIcon('b', LOG, 0, 'Ağaç'); a.classList.add('ht-shake'); return [a, howEl2('ht-hand', '👆'), howEl2('ht-plus', '+1 Kütük')]; } },
+    { cap: function () { return touchMode ? 'Üstteki Çanta düğmesine bas.' : 'Çantayı aç: klavyede I tuşuna bas.'; },
+      draw: function () { return [howEl2('ht-btn', touchMode ? 'Çanta' : 'Çanta (I)'), howEl2('ht-hand', '👆')]; } },
+    { cap: function () { return 'Malzemen yetiyorsa Üret düğmesi yeşil yanar. Bas: 1 kütük, 4 tahta olur.'; },
+      draw: function () { return [howIcon('b', LOG, 1), howEl2('ht-op', '➜'), howIcon('b', PLANKS, 4), howEl2('ht-btn', 'Üret')]; } },
+    { cap: function () { return '3 tahta ve 2 kütükle kazma üret. Kazma gri taşı kırar.'; },
+      draw: function () { return [howIcon('b', PLANKS, 3), howEl2('ht-op', '+'), howIcon('b', LOG, 2), howEl2('ht-op', '➜'), howIcon('t', 'pick', 0, 'Kazma'), howEl2('ht-btn', 'Üret')]; } },
+    { cap: function () { return 'Taştan kılıç ve kalkan üret. Kılıç yaratıkları kovar, kalkan ejderha ateşini tutar.'; },
+      draw: function () { return [howIcon('b', COBBLE, 2, 'Kırıktaş'), howEl2('ht-op', '+'), howIcon('b', PLANKS, 1), howEl2('ht-op', '➜'), howIcon('t', 'sword', 0, 'Kılıç'), howIcon('t', 'shield', 0, 'Kalkan')]; } },
+    { cap: function () { return 'Üstteki Hedef satırı sırada ne olduğunu söyler. Yeşil Üret çıkınca ' + (touchMode ? 'ona bas.' : 'C tuşuna bas, çantayı açmana gerek kalmaz.'); },
+      draw: function () { var bar = howEl2('ht-bar', 'Hedef · Tahta kazma üret '); bar.appendChild(howEl2('ht-btn', touchMode ? 'Üret' : 'Üret (C)')); return [bar]; } }
+  ];
+  function howShow(i, quiet) {
+    howAt = (i + HOW.length) % HOW.length;
+    var sc = HOW[howAt], cap = sc.cap();
+    howStage.textContent = ''; sc.draw().forEach(function (n) { howStage.appendChild(n); });
+    howCap.textContent = (howAt + 1) + '. ' + cap;
+    howDots.textContent = ''; for (var d = 0; d < HOW.length; d++) { var dot = document.createElement('i'); if (d === howAt) dot.className = 'on'; howDots.appendChild(dot); }
+    if (!quiet) tell(cap, true);
+    clearTimeout(howTimer);
+    howTimer = setTimeout(function () { if (howEl.classList.contains('open') && howAt < HOW.length - 1) howShow(howAt + 1); }, 6500);
+  }
+  function openHowto() {
+    if (!playing || howEl.classList.contains('open')) return;
+    howOverBag = bagOn;
+    if (!bagOn) { bagOn = true; for (var k in keys) keys[k] = false; endMove(); mine.on = false; mine.held = false; if (document.pointerLockElement === canvas) document.exitPointerLock(); }
+    howEl.classList.add('open'); howShow(0);
+  }
+  function closeHowto() {
+    if (!howEl.classList.contains('open')) return;
+    howEl.classList.remove('open'); clearTimeout(howTimer);
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (howOverBag) return; // the bag under it stays open
+    bagOn = false;
+    if (!playing) return;
+    if (!touchMode && !dragMode) { try { var p = canvas.requestPointerLock(); if (p && typeof p.catch === 'function') p.catch(function () { setPlaying(false); }); } catch (e) { setPlaying(false); } }
+  }
+  document.getElementById('ht-prev').addEventListener('click', function (e) { e.stopPropagation(); howShow(howAt - 1); });
+  document.getElementById('ht-next').addEventListener('click', function (e) { e.stopPropagation(); howShow(howAt + 1); });
+  document.getElementById('ht-close').addEventListener('click', function (e) { e.stopPropagation(); closeHowto(); });
+  howEl.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === howEl) closeHowto(); });
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel'].forEach(function (t) { howEl.addEventListener(t, function (ev) { ev.stopPropagation(); }, { passive: true }); });
+  document.addEventListener('keydown', function (e) {
+    if (!howEl.classList.contains('open')) return;
+    if (e.key === 'Escape' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); closeHowto(); }
+    else if (e.code === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); howShow(howAt + 1); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); howShow(howAt - 1); }
+  }, true);
   if (!('ontouchstart' in window)) document.getElementById('btn-bag').textContent = 'Çanta (I)';
   document.getElementById('btn-bag').addEventListener('click', function (e) { e.stopPropagation(); openBag(); });
 
