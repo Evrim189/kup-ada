@@ -13,6 +13,12 @@ struct GameView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(context.coordinator.gameCenter, name: GameCenterBridge.handlerName)
+        // The game is English unless the device language is Turkish.
+        let turkish = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
+        config.userContentController.addUserScript(WKUserScript(
+            source: "window.KUPADA_LANG = '\(turkish ? "tr" : "en")';",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        print("[Language] \(Locale.preferredLanguages.first ?? "?") -> \(turkish ? "tr" : "en")")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator

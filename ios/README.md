@@ -1,4 +1,4 @@
-# Küp Ada — iOS uygulaması
+# Craft World (Küp Ada) — iOS uygulaması
 
 Bu klasör, oyunu (`../index.html`) tam ekran bir iPhone/iPad uygulaması içinde çalıştıran küçük bir Xcode projesidir. Oyunun kendisi değişmez; uygulama sadece onu gösterir.
 
@@ -10,8 +10,8 @@ Bu klasör, oyunu (`../index.html`) tam ekran bir iPhone/iPad uygulaması içind
 Telefonda çalıştırmak için imza gerekir:
 1. Sol listede en üstteki mavi **KupAda** projesine tıkla → **Signing & Capabilities** sekmesi.
 2. **Team** listesinden Apple hesabını seç (yoksa *Add an Account…* ile Apple ID ekle).
-3. "Automatically manage signing" açık kalsın. Bundle ID: `app.kupada.game`
-   (bu ID başka biri tarafından alınmışsa sonuna bir şey ekle, ör. `app.kupada.game2`).
+3. "Automatically manage signing" açık kalsın. Bundle ID: `com.limbicapps.craftworld`
+   Oyun cihaz dili Türkçe ise Türkçe, değilse İngilizce açılır.
 
 ## Telefonda çalıştırmak
 1. iPhone'u kabloyla Mac'e bağla, telefonda "Bu bilgisayara güven" de.
