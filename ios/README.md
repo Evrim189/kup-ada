@@ -30,7 +30,6 @@ Oyun, three.js kütüphanesini internetten (cdnjs) yükler. Bu yüzden **ilk aç
 
 ## App Store için hâlâ gerekenler
 - **Apple Developer hesabı** (yıllık ücretli) ve App Store Connect'te uygulama kaydı.
-- **Uygulama ikonu** (1024×1024; şu an ikon yok, varsayılan boş ikon görünür).
 - **Ekran görüntüleri** (iPhone ve iPad boyutlarında).
 - **Gizlilik soruları** (App Privacy): cevapları sen vermelisin. Abonelik eklendiği için RevenueCat satın alma geçmişini ve anonim bir kullanıcı kimliğini işler; bunu App Privacy'de ve gizlilik politikasında belirt.
 - Açıklama, yaş sınırı, destek adresi gibi mağaza bilgileri.
@@ -45,10 +44,15 @@ Oyun, three.js kütüphanesini internetten (cdnjs) yükler. Bu yüzden **ilk aç
 
 Uygulamada tek bir abonelik var: yıllık, kendiliğinden yenilenen, 1 hafta ücretsiz denemeli. `WORLDS` listesindeki ilk 3 dünya ücretsiz, gerisi aboneyle açılır (sayı: `index.html` içinde `PREMIUM_FREE_WORLDS`). Kilitli dünyaya dokununca önce büyükler için bir soru çıkar (yazıyla yazılmış bir çarpma), doğru cevaptan sonra abonelik paneli açılır. Tarayıcıda (köprü yokken) hiçbir şey kilitli değildir.
 
-### Doldurulması gereken üç yer
-1. **RevenueCat SDK anahtarı:** `KupAda/Purchases.swift` → `PurchasesBridge.revenueCatAPIKey` (şu an `appl_REPLACE_ME`). RevenueCat panelindeki App Store uygulamasının *public* anahtarı (`appl_` ile başlar). Anahtar yer tutucu kaldıkça mağaza kapalıdır: uygulama çökmez, panel "Mağaza şu an açılamadı" der ve kilitli dünyalar kilitli kalır.
-2. **Kullanım Koşulları adresi:** `../index.html` → `TERMS_URL`.
-3. **Gizlilik Politikası adresi:** `../index.html` → `PRIVACY_URL`.
+### Ayarlı olan yerler
+- **RevenueCat SDK anahtarı:** `KupAda/Purchases.swift` → `PurchasesBridge.revenueCatAPIKey` (uygulamanın *public* `appl_` anahtarı; açık olması normaldir).
+- **Kullanım Koşulları / Gizlilik Politikası:** `../index.html` → `TERMS_URL` (Apple'ın standart EULA'sı) ve `PRIVACY_URL`.
+- **Teklifler:** RevenueCat'te `default` (yıllık) ve `holiday` (indirimli yıllık, `craftworld_premium_yearly_holiday`). Hangisi "current" ise uygulama onu satar; `holiday` iken panel "Yılbaşı fiyatı" etiketini ve mağazadan okunan normal fiyatı gösterir. Kodda fiyat yazmaz.
+- **Hâlâ eksik:** RevenueCat uygulama sayfasına Apple'ın In-App Purchase anahtarı ve App Store Connect API anahtarı eklenmeli; yoksa satın alma doğrulanamaz.
+
+### İlk açılış ve abonelik paneli
+- Hiç kaydı olmayan cihazda oyun 4 adımlık bir karşılama gösterir (kim oynuyor, karakter, ilk dünya), sonra öğretici başlar. `kupada.onb.v1` anahtarıyla bir kez gösterilir; "Geç" ile kapatılabilir.
+- Abonelik paneline kilitli bir dünyadan ya da menüdeki "Bütün dünyaları aç" düğmesinden girilir; önce büyükler için soru gelir.
 
 Ürün kimliği `craftworld_premium_yearly` (`PurchasesBridge.yearlyProductID`), yetki (entitlement) kimliği `premium` (`PurchasesBridge.entitlementID`).
 

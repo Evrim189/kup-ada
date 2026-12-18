@@ -269,26 +269,97 @@
   #parkmenu .pm-game small { color: #f2c94c; font: 800 14px var(--font-display); }
   #pm-close { min-width: 40px; min-height: 36px; }
   /* Premium: the subscription panel of the iPhone app, behind a grown-up question */
-  #paywall { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.8); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
+  #paywall { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 12, 0.82); padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
   #paywall.open { display: flex; }
-  #paywall .pw-panel { width: min(520px, 100%); max-height: 100%; overflow-y: auto; padding: 12px 14px; background: #16292e; border: 3px solid #0a1417; border-radius: 10px; box-shadow: 0 6px 0 #0a1417; color: #fff; font: 600 14px var(--font-body); }
-  #paywall h2 { margin: 0 0 8px; font: 800 18px var(--font-display); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #paywall .pw-panel { position: relative; width: min(440px, 100%); max-height: 100%; overflow-y: auto; padding: 14px 16px; background: #16292e; border: 3px solid #0a1417; border-radius: 12px; box-shadow: 0 6px 0 #0a1417; color: #fff; font: 600 14px var(--font-body); }
+  #paywall .pw-panel.wide { width: min(780px, 100%); padding: 0; background: #132329; }
+  #paywall h2 { margin: 0 44px 6px 0; font: 800 20px var(--font-display); line-height: 1.1; }
+  #paywall p { margin: 0 0 6px; }
   #paywall button { cursor: pointer; border-radius: 10px; border: 2px solid #0a1417; background: #24424a; color: #fff; font: 800 15px var(--font-display); min-height: 44px; }
   #paywall button:disabled { opacity: 0.5; cursor: default; }
-  #pw-close { min-width: 44px; }
+  #paywall #pw-close { position: absolute; top: 8px; right: 8px; z-index: 2; min-width: 40px; min-height: 40px; border-radius: 50%; background: #0f1f23; }
   #paywall .pw-q { margin: 6px 0; font: 800 17px var(--font-display); line-height: 1.35; }
   #pw-entry { min-height: 40px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #0f1f23; border: 2px solid #0a1417; font: 800 24px var(--font-display); letter-spacing: 4px; text-align: center; }
   #pw-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
   #pw-keys .ok, #paywall .go { background: #7ad0a0; color: #0a2a1a; }
-  #paywall .pw-small { margin: 6px 0 0; font: 500 11px var(--font-body); line-height: 1.4; color: var(--muted); }
-  #pw-gets { margin: 0 0 6px; padding-left: 20px; line-height: 1.35; }
-  #pw-price { margin: 2px 0 6px; font: 800 17px var(--font-display); color: #f2c94c; }
-  #pw-buy { width: 100%; margin-bottom: 6px; }
-  #pw-restore { width: 100%; }
-  #pw-status { margin: 4px 0 0; color: #f2c94c; }
+  #paywall .pw-small { margin: 6px 0 0; font: 500 10.5px var(--font-body); line-height: 1.35; color: var(--muted); }
+  #pw-offer { display: grid; grid-template-columns: 1.1fr 1fr; }
+  #pw-offer[hidden] { display: none; }
+  #paywall .pw-show { padding: 14px 14px 12px 16px; background: linear-gradient(180deg, #1d3a42, #16292e); border-radius: 9px 0 0 9px; }
+  #paywall .pw-sub { color: #cfe6e2; font: 600 13px var(--font-body); line-height: 1.35; }
+  #pw-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+  #pw-thumbs div { overflow: hidden; border: 2px solid #0a1417; border-radius: 6px; background: #20383e; box-shadow: 0 2px 0 #0a1417; text-align: center; }
+  #pw-thumbs canvas { display: block; width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; }
+  #pw-thumbs span { display: block; padding: 2px 2px 3px; font: 700 9.5px var(--font-display); line-height: 1.15; }
+  #pw-thumbs .all { display: grid; place-items: center; background: #f2c94c; color: #1a1a1a; font: 800 12px var(--font-display); line-height: 1.15; padding: 4px; }
+  #pw-gets { margin: 0; padding: 0; list-style: none; font: 600 12.5px var(--font-body); line-height: 1.45; }
+  #pw-gets li::before { content: '✓'; display: inline-block; width: 18px; color: #7ad0a0; font-weight: 800; }
+  #paywall .pw-deal { display: flex; flex-direction: column; justify-content: center; padding: 14px 16px 12px 14px; }
+  #pw-tag { align-self: flex-start; margin: 0 44px 6px 0; padding: 3px 10px; border-radius: 999px; background: #c8402f; color: #fff; font: 800 12px var(--font-display); }
+  #pw-price { margin: 0 44px 2px 0; font: 800 19px var(--font-display); line-height: 1.2; color: #f2c94c; }
+  #pw-was { color: var(--muted); font: 600 12px var(--font-body); }
+  #pw-was:empty { display: none; }
+  #pw-buy { width: 100%; margin: 6px 0; min-height: 50px; font-size: 17px; box-shadow: 0 3px 0 #0a1417; }
+  #pw-restore { width: 100%; min-height: 38px; font-size: 13px; background: transparent; border-color: #2f545e; }
+  #pw-status { margin: 0 0 6px; color: #f2c94c; font-size: 12.5px; }
   #pw-status:empty { display: none; }
-  #paywall .pw-links { display: flex; gap: 12px; justify-content: center; margin: 2px 0 0; }
-  #paywall .pw-links button { min-height: 32px; border: 0; background: none; color: #a8e0c0; font: 700 12px var(--font-body); text-decoration: underline; }
+  #paywall .pw-links { display: flex; gap: 14px; justify-content: center; margin: 2px 0 0; }
+  #paywall .pw-links button { min-height: 30px; border: 0; background: none; color: #a8e0c0; font: 700 12px var(--font-body); text-decoration: underline; }
+  @media (max-width: 600px) {
+    #pw-offer { grid-template-columns: 1fr; }
+    #paywall .pw-show { border-radius: 9px 9px 0 0; }
+  }
+  /* First run: a short welcome that sets who plays, the character and the first world. Nothing is timed. */
+  #onb { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); background: rgba(6, 14, 17, 0.72); }
+  #onb[hidden] { display: none; }
+  #onb .ob-panel { position: relative; display: flex; flex-direction: column; width: min(680px, 100%); max-height: 100%; overflow-y: auto; padding: 14px 16px 12px; background: #16292e; border: 3px solid #0a1417; border-radius: 12px; box-shadow: 0 6px 0 #0a1417; color: #fff; font: 600 14px var(--font-body); }
+  #onb button { cursor: pointer; color: #fff; font-family: var(--font-display); }
+  #onb button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #ob-skip { position: absolute; top: 8px; right: 10px; min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--muted) !important; font: 700 13px var(--font-body) !important; text-decoration: underline; }
+  #onb .ob-step { display: none; text-align: center; }
+  #onb .ob-step.on { display: block; }
+  #onb h2 { margin: 2px 40px 10px; font: 800 22px var(--font-display); }
+  #ob-logo { margin: 6px 0 8px; font: 800 46px var(--font-display); line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-shadow: 0 4px 0 #b0486a, 0 8px 0 #0a1417; }
+  #onb .ob-lead { margin: 0 0 12px; color: #cfe6e2; font-size: 15px; }
+  #onb .ob-feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #onb .ob-feats div { padding: 10px 4px 8px; border: 3px solid #0a1417; border-radius: 8px; background: #20383e; box-shadow: 0 3px 0 #0a1417; }
+  #onb .ob-feats b { display: block; font-size: 30px; line-height: 1.1; }
+  #onb .ob-feats span { font: 800 13px var(--font-display); }
+  #onb .ob-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #onb .ob-opt { padding: 12px 8px; border: 3px solid #0a1417; border-radius: 8px; background: #20383e; box-shadow: 0 3px 0 #0a1417; }
+  #onb .ob-opt b { display: block; font-size: 38px; line-height: 1.15; }
+  #onb .ob-opt strong { display: block; font: 800 18px var(--font-display); }
+  #onb .ob-opt span { display: block; margin-top: 2px; color: var(--muted); font: 600 12px var(--font-body); }
+  #onb .on-pick { border-color: var(--accent) !important; box-shadow: 0 3px 0 #b0486a !important; background: #3a2a36 !important; }
+  #ob-chars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  #ob-chars button { padding: 4px 2px; border: 3px solid #0a1417; border-radius: 8px; background: #20383e; box-shadow: 0 3px 0 #0a1417; font: 700 11px var(--font-display); }
+  #ob-chars canvas { display: block; width: 100%; max-width: 64px; margin: 0 auto; aspect-ratio: 1; image-rendering: pixelated; }
+  #ob-chars span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ob-worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #ob-worlds button { padding: 0; overflow: hidden; border: 3px solid #0a1417; border-radius: 8px; background: #20383e; box-shadow: 0 3px 0 #0a1417; }
+  #ob-worlds canvas { display: block; width: 100%; aspect-ratio: 5 / 3; image-rendering: pixelated; }
+  #ob-worlds strong { display: block; padding: 5px 4px 6px; font: 800 14px var(--font-display); }
+  #onb .ob-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+  #onb .ob-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 12px; }
+  #ob-back { justify-self: start; min-width: 48px; min-height: 44px; border: 2px solid #0a1417; border-radius: 10px; background: #24424a; font-size: 18px; }
+  #ob-back[disabled] { visibility: hidden; }
+  #ob-dots { display: flex; gap: 6px; }
+  #ob-dots i { width: 9px; height: 9px; border-radius: 50%; background: #2f545e; }
+  #ob-dots i.on { background: #f2c94c; }
+  #ob-next { justify-self: end; min-width: 150px; min-height: 48px; padding: 0 18px; border: 3px solid #0a1417; border-radius: 10px; background: #7ad0a0; color: #0a2a1a !important; font-size: 18px; font-weight: 800; box-shadow: 0 3px 0 #0a1417; }
+  @media (max-width: 520px) {
+    #ob-chars { grid-template-columns: repeat(4, 1fr); }
+    #onb .ob-feats { grid-template-columns: repeat(2, 1fr); }
+    #ob-logo { font-size: 36px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #onb .ob-panel { padding: 10px 14px; }
+    #ob-logo { font-size: 34px; text-shadow: 0 3px 0 #b0486a, 0 6px 0 #0a1417; }
+    #onb h2 { margin-bottom: 8px; font-size: 19px; }
+    #onb .ob-foot { margin-top: 8px; }
+    #onb .ob-opt b { font-size: 30px; }
+    #ob-worlds { max-width: 520px; margin: 0 auto; }
+  }
   .world { position: relative; }
   .world.paylocked::after { content: '🔒'; position: absolute; top: 3px; right: 3px; padding: 1px 4px; border-radius: 6px; background: rgba(10, 20, 24, 0.75); font-size: 14px; line-height: 1.3; }
   .world.paylocked span { display: block; }
@@ -1147,8 +1218,9 @@
 <button id="btn-bal" type="button" aria-label="Balon: bin ya da in" title="Balon (F6)">🎈</button>
 <div id="parkmenu" role="dialog" aria-label="Parktaki oyunlar"><div class="pm-panel"><h2><span>🎪 Parktaki oyunlar</span><button id="pm-close" type="button" aria-label="Kapat">✕</button></h2><div id="pm-list"></div></div></div>
 <div id="paywall" role="dialog" aria-label="Bütün dünyalar"><div class="pw-panel">
-  <h2><span>Bütün dünyalar</span><button id="pw-close" type="button" aria-label="Kapat">✕</button></h2>
+  <button id="pw-close" type="button" aria-label="Kapat">✕</button>
   <div id="pw-gate">
+    <h2>Büyükler için</h2>
     <p>Bu bölüm anne, baba ya da bir büyük için.</p>
     <p class="pw-q" id="pw-q"></p>
     <div id="pw-entry" aria-live="polite"></div>
@@ -1156,14 +1228,50 @@
     <p class="pw-small" id="pw-gate-note"></p>
   </div>
   <div id="pw-offer" hidden>
-    <ul id="pw-gets"></ul>
-    <p id="pw-price"></p>
-    <button id="pw-buy" type="button" class="go">Ücretsiz denemeyi başlat</button>
-    <button id="pw-restore" type="button">Satın alımları geri yükle</button>
-    <p id="pw-status" role="status"></p>
-    <p class="pw-links"><button id="pw-terms" type="button">Kullanım Koşulları</button><button id="pw-privacy" type="button">Gizlilik Politikası</button></p>
-    <p class="pw-small" id="pw-legal"></p>
+    <div class="pw-show">
+      <h2>Bütün dünyalar</h2>
+      <p class="pw-sub" id="pw-sub"></p>
+      <div id="pw-thumbs"></div>
+      <ul id="pw-gets"></ul>
+    </div>
+    <div class="pw-deal">
+      <p id="pw-tag" hidden></p>
+      <p id="pw-price"></p>
+      <p id="pw-was"></p>
+      <button id="pw-buy" type="button" class="go">Ücretsiz denemeyi başlat</button>
+      <p id="pw-status" role="status"></p>
+      <button id="pw-restore" type="button">Satın alımları geri yükle</button>
+      <p class="pw-links"><button id="pw-terms" type="button">Kullanım Koşulları</button><button id="pw-privacy" type="button">Gizlilik Politikası</button></p>
+      <p class="pw-small" id="pw-legal"></p>
+    </div>
   </div>
+</div></div>
+<div id="onb" role="dialog" aria-label="Hoş geldin" hidden><div class="ob-panel">
+  <button id="ob-skip" type="button">Geç</button>
+  <div class="ob-step">
+    <div id="ob-logo">Craft World</div>
+    <p class="ob-lead">Küplerden kendi dünyanı kur.</p>
+    <div class="ob-feats"><div><b>🧱</b><span>Kur</span></div><div><b>🧭</b><span>Keşfet</span></div><div><b>🐑</b><span>Hayvanlarla dost ol</span></div><div><b>🎨</b><span>Kendi bloğunu boya</span></div></div>
+  </div>
+  <div class="ob-step">
+    <h2>Kim oynuyor?</h2>
+    <div class="ob-two">
+      <button id="ob-kid" type="button" class="ob-opt"><b>🎧</b><strong>5–6 yaş</strong><span>Yazı gerekmez: resim ve ses</span></button>
+      <button id="ob-read" type="button" class="ob-opt"><b>📖</b><strong>Okuyabilen</strong><span>Yazılı görevler ve keşif defteri</span></button>
+    </div>
+    <p class="ob-note">Bunu sonra menüden değiştirebilirsin.</p>
+  </div>
+  <div class="ob-step">
+    <h2>Karakterini seç</h2>
+    <div id="ob-chars"></div>
+    <p class="ob-note">Saçını, giysini ve şapkanı menüden düzenleyebilirsin.</p>
+  </div>
+  <div class="ob-step">
+    <h2>İlk dünyanı seç</h2>
+    <div id="ob-worlds"></div>
+    <p class="ob-note">Öbür dünyalar menüde seni bekliyor.</p>
+  </div>
+  <div class="ob-foot"><button id="ob-back" type="button" aria-label="Geri">←</button><div id="ob-dots"></div><button id="ob-next" type="button">Başla</button></div>
 </div></div>
 <div id="look" role="dialog" aria-label="Avatarını düzenle"><div class="lk-panel"><div class="lk-left"><canvas id="lk-view" width="400" height="540"></canvas><button id="lk-rand" type="button">🎲 Karışık</button><button id="lk-done" type="button">Tamam</button></div><div class="lk-right"><h2>Avatarın</h2><div id="lk-rows"></div></div></div></div>
 <div id="start">
@@ -1195,6 +1303,7 @@
     <p id="mode-hint" class="hint"></p>
     <button id="play" type="button">Oyna</button>
     <button id="paint-open" type="button" class="ghost">🎨 Kendi bloğunu boya</button>
+    <button id="pw-open" type="button" class="ghost" hidden>🔓 Bütün dünyaları aç</button>
     <button id="gc-play" type="button" class="ghost" hidden>👥 Arkadaşlarla oyna</button>
     <p id="gc-note" class="hint" hidden></p>
     <p id="mode-note"></p>
@@ -1722,6 +1831,35 @@
     'Denize dal, 4 deniz canlısı keşfet': 'Dive into the sea and discover 4 sea creatures',
     'Gezgin': 'Traveler',
     '4 dünyayı da ziyaret et (menüden)': 'Visit all 4 worlds (from the menu)',
+    '3 dünyayı ziyaret et (menüden)': 'Visit 3 worlds (from the menu)',
+    'Büyükler için': 'For grown-ups',
+    '{0} dünya daha açılır. Her birinin kendi hayvanları, yapıları ve keşifleri var.': '{0} more worlds open. Each has its own animals, buildings and discoveries.',
+    'İstediğin zaman iptal edebilirsin.': 'Cancel anytime.',
+    '🎄 Yılbaşı fiyatı': '🎄 Holiday price',
+    'Normal fiyat: {0}/{1}': 'Regular price: {0}/{1}',
+    '🔓 Bütün dünyaları aç': '🔓 Unlock all worlds',
+    'Hoş geldin': 'Welcome',
+    'Geç': 'Skip',
+    'Kur': 'Build',
+    'Keşfet': 'Explore',
+    'Küplerden kendi dünyanı kur.': 'Build your own world out of cubes.',
+    'Hayvanlarla dost ol': 'Befriend animals',
+    'Kendi bloğunu boya': 'Paint your own block',
+    'Kim oynuyor?': 'Who is playing?',
+    'Yazı gerekmez: resim ve ses': 'No reading needed: pictures and voice',
+    'Yazılı görevler ve keşif defteri': 'Written quests and a discovery journal',
+    'Bunu sonra menüden değiştirebilirsin.': 'You can change this later in the menu.',
+    'Karakterini seç': 'Pick your character',
+    'Saçını, giysini ve şapkanı menüden düzenleyebilirsin.': 'You can edit hair, clothes and hat in the menu.',
+    'İlk dünyanı seç': 'Pick your first world',
+    'Öbür dünyalar menüde seni bekliyor.': 'The other worlds are waiting in the menu.',
+    'Geri': 'Back',
+    'Başla': 'Start',
+    'Devam': 'Next',
+    'Karakterini seç.': 'Pick your character.',
+    'Dünyanı seç.': 'Pick your world.',
+    'Kim oynuyor? Küçükler kulaklığa, okuyabilenler kitaba bassın.': 'Who is playing? Little ones tap the headphones, readers tap the book.',
+    'Hoş geldin: açıldı': 'Welcome: opened',
     'Marangoz': 'Carpenter',
     'Macera modunda tahta kazma üret': 'Craft a wooden pickaxe in Adventure mode',
     'Madenci': 'Miner',
@@ -5087,6 +5225,7 @@
       b.classList.toggle('paylocked', paid);
       b.lastChild.textContent = paid ? Tr('Bütün dünyalar ile açılır') : locked ? Tr('Kilitli: roket rampası kur') : w.desc;
     });
+    document.getElementById('pw-open').hidden = !storeBridge || premium;
   }
 
   // ---------- Premium (the iPhone app's subscription) ----------
@@ -5147,6 +5286,7 @@
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     document.getElementById('pw-gate').hidden = false;
     document.getElementById('pw-offer').hidden = true;
+    paywallEl.firstElementChild.classList.remove('wide');
     document.getElementById('pw-gate-note').textContent = Tr('Rakamlarla yaz, sonra Tamam\'a bas.');
     payNewQuestion();
     paywallEl.classList.add('open');
@@ -5160,9 +5300,21 @@
   function payShowOffer() {
     document.getElementById('pw-gate').hidden = true;
     document.getElementById('pw-offer').hidden = false;
+    paywallEl.firstElementChild.classList.add('wide');
+    var extra = WORLDS.slice(PREMIUM_FREE_WORLDS);
+    document.getElementById('pw-sub').textContent = TrF('{0} dünya daha açılır. Her birinin kendi hayvanları, yapıları ve keşifleri var.', extra.length);
+    var thumbs = document.getElementById('pw-thumbs');
+    if (!thumbs.firstChild) {
+      extra.forEach(function (w) {
+        var d = document.createElement('div'), c = document.createElement('canvas'), n = document.createElement('span');
+        c.width = 160; c.height = 96; n.textContent = w.name;
+        try { drawWorldThumb(c, w); } catch (e) {}
+        d.appendChild(c); d.appendChild(n); thumbs.appendChild(d);
+      });
+      var all = document.createElement('div'); all.className = 'all'; all.textContent = TrF('{0} dünyanın hepsi', WORLDS.length); thumbs.appendChild(all);
+    }
     var gets = document.getElementById('pw-gets'); gets.innerHTML = '';
-    var names = WORLDS.slice(PREMIUM_FREE_WORLDS).map(function (w) { return w.name; }).join(', ');
-    [TrF('{0} dünyanın hepsi', WORLDS.length), TrF('Açılanlar: {0}', names), Tr('Yaptıkların her dünyada kayıtlı kalır.')].forEach(function (t) {
+    [TrF('{0} dünyanın hepsi', WORLDS.length), Tr('Yaptıkların her dünyada kayıtlı kalır.'), Tr('İstediğin zaman iptal edebilirsin.')].forEach(function (t) {
       var li = document.createElement('li'); li.textContent = t; gets.appendChild(li);
     });
     document.getElementById('pw-status').textContent = '';
@@ -5171,8 +5323,9 @@
   }
   function payRenderOffer() {
     var o = pay.offer, priceEl = document.getElementById('pw-price'), buy = document.getElementById('pw-buy');
-    var legal = document.getElementById('pw-legal');
+    var legal = document.getElementById('pw-legal'), tag = document.getElementById('pw-tag'), was = document.getElementById('pw-was');
     document.getElementById('pw-restore').disabled = pay.busy || !pay.ok;
+    tag.hidden = true; was.textContent = '';
     if (!pay.ok || !o || !o.ok) {
       priceEl.textContent = !pay.ok || (o && !o.ok) ? Tr('Mağaza şu an açılamadı. Daha sonra yine dene.') : Tr('Fiyat mağazadan alınıyor…');
       buy.disabled = true; buy.textContent = Tr('Ücretsiz denemeyi başlat'); legal.textContent = '';
@@ -5183,6 +5336,9 @@
     priceEl.textContent = trial ? TrF('{0} ücretsiz, sonra {1}/{2}', trial, o.price, period) : TrF('{0}/{1}', o.price, period);
     buy.textContent = trial ? Tr('Ücretsiz denemeyi başlat') : Tr('Abone ol');
     buy.disabled = pay.busy;
+    // a special price is named, and the regular price is shown only as the store reported it
+    if (o.tag === 'holiday') { tag.textContent = Tr('🎄 Yılbaşı fiyatı'); tag.hidden = false; }
+    if (o.was) was.textContent = TrF('Normal fiyat: {0}/{1}', o.was, period);
     legal.textContent = TrF('Bütün dünyalar: {0}/{1}, kendiliğinden yenilenen abonelik.', o.price, period) + ' ' +
       (trial ? TrF('{0} ücretsiz denemenin sonunda ödeme Apple kimliği hesabından alınır.', trial) : Tr('Ödeme, satın almayı onayladığında Apple kimliği hesabından alınır.')) + ' ' +
       Tr('Abonelik, dönemin bitiminden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir ve yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır.') + ' ' +
@@ -5204,6 +5360,7 @@
   document.getElementById('pw-terms').addEventListener('click', function (e) { e.stopPropagation(); try { window.open(TERMS_URL, '_blank'); } catch (err) {} });
   document.getElementById('pw-privacy').addEventListener('click', function (e) { e.stopPropagation(); try { window.open(PRIVACY_URL, '_blank'); } catch (err) {} });
   document.getElementById('pw-close').addEventListener('click', function (e) { e.stopPropagation(); payClose(); });
+  document.getElementById('pw-open').addEventListener('click', function (e) { e.stopPropagation(); payOpen(); });
   paywallEl.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === paywallEl) payClose(); });
   document.addEventListener('keydown', function (e) {
     if (!paywallEl.classList.contains('open')) return;
@@ -5223,7 +5380,7 @@
       if (was !== premium) klog(Tr('Bütün dünyalar: ') + (premium ? Tr('açık') : Tr('kapalı')));
       renderWorldLocks();
     } else if (e.k === 'offering') {
-      pay.offer = { ok: !!e.ok, price: String(e.price || ''), unit: String(e.unit || 'year'), count: e.count | 0 || 1, eligible: !!e.eligible,
+      pay.offer = { ok: !!e.ok, price: String(e.price || ''), unit: String(e.unit || 'year'), count: e.count | 0 || 1, eligible: !!e.eligible, tag: String(e.tag || '').slice(0, 24), was: String(e.was || '').slice(0, 24),
         trial: e.trial && typeof e.trial === 'object' ? { unit: String(e.trial.unit || 'week'), count: e.trial.count | 0 || 1 } : null };
       if (!e.ok) klog(Tr('Mağaza: ') + String(e.why || '').slice(0, 160));
     } else if (e.k === 'result') {
@@ -6152,7 +6309,7 @@
     { id: 'q2', name: Tr('İlk duvar'), text: Tr('20 blok koy'), need: 20, xp: 20, val: function () { return prog.placed; } },
     { id: 'q3', name: Tr('Hayvan dostu'), text: Tr('3 farklı hayvanla tanış (yanına git)'), need: 3, xp: 30, val: function () { return seenAmong(['c0', 'c3', 'c11', 'c12', 'c13', 'c14']); } },
     { id: 'q4', name: Tr('Dalgıç'), text: Tr('Denize dal, 4 deniz canlısı keşfet'), need: 4, xp: 40, val: function () { return seenAmong(['c5', 'c6', 'c7', 'c8', 'c9', 'c10']); } },
-    { id: 'q5', name: Tr('Gezgin'), text: Tr('4 dünyayı da ziyaret et (menüden)'), need: 4, xp: 40, val: function () { return countKeys(prog.worlds); } },
+    { id: 'q5', name: Tr('Gezgin'), text: Tr('3 dünyayı ziyaret et (menüden)'), need: 3, xp: 40, val: function () { return countKeys(prog.worlds); } },
     { id: 'q6', adv: true, name: Tr('Marangoz'), text: Tr('Macera modunda tahta kazma üret'), need: 1, xp: 40, val: function () { return tools.pick >= 1 ? 1 : 0; } },
     { id: 'q7', adv: true, name: Tr('Madenci'), text: Tr('Macera modunda 2 farklı maden topla'), need: 2, xp: 50, val: function () { return countKeys(prog.ores); } },
     { id: 'q8', adv: true, name: Tr('Gece bekçisi'), text: Tr('Macera modunda 5 gece yaratığı yen'), need: 5, xp: 60, val: function () { return prog.kills; } },
@@ -12934,9 +13091,83 @@
     catch (e) { report('frame', e); try { renderer.render(scene, camera); } catch (e2) {} }
   }
 
-  var startId = location.hash.slice(1);
+  var startId = location.hash.slice(1), cameByLink = startId.length > 0;
   if (!knownWorld(startId)) startId = WORLDS[0].id;
   loadWorld(startId, WORLD_BY_ID[startId].seed, 0);
+  // ---------- First run: welcome ----------
+  // Shown once, on a device with no save of any kind and no shared link. It only sets what the menu also sets
+  // (who plays, character, world) and then presses Play; the tutorial takes over from there.
+  var onbEl = document.getElementById('onb');
+  var onb = { step: 0, on: false };
+  function onbFresh() {
+    if (window.KUPADA_NO_WELCOME || cameByLink) return false;
+    try {
+      var keys = ['kupada.onb.v1', 'kupada.tutor.v1', 'kupada.progress.v1', 'kupada.reader.v1'];
+      for (var i = 0; i < keys.length; i++) if (localStorage.getItem(keys[i]) !== null) return false;
+    } catch (e) { return false; }
+    return true;
+  }
+  function onbShow() {
+    var steps = onbEl.querySelectorAll('.ob-step'), dots = document.getElementById('ob-dots').children, i;
+    for (i = 0; i < steps.length; i++) { steps[i].classList.toggle('on', i === onb.step); dots[i].classList.toggle('on', i === onb.step); }
+    document.getElementById('ob-back').disabled = onb.step === 0;
+    document.getElementById('ob-next').textContent = onb.step === 0 ? Tr('Başla') : onb.step === steps.length - 1 ? Tr('Oyna') : Tr('Devam');
+    document.getElementById('ob-kid').classList.toggle('on-pick', kid);
+    document.getElementById('ob-read').classList.toggle('on-pick', !kid);
+    var cs = document.getElementById('ob-chars').children, ws = document.getElementById('ob-worlds').children;
+    for (i = 0; i < cs.length; i++) cs[i].classList.toggle('on-pick', i === myChar);
+    for (i = 0; i < ws.length; i++) ws[i].classList.toggle('on-pick', WORLDS[i].id === world.id);
+  }
+  function onbSay() {
+    if (onb.step === 1) speak(Tr('Kim oynuyor? Küçükler kulaklığa, okuyabilenler kitaba bassın.'), true);
+    else if (kid && onb.step === 2) speak(Tr('Karakterini seç.'), true);
+    else if (kid && onb.step === 3) speak(Tr('Dünyanı seç.'), true);
+  }
+  function onbClose(play) {
+    onb.on = false; onbEl.hidden = true;
+    try { localStorage.setItem('kupada.onb.v1', 'done'); } catch (e) {}
+    if (play) start();
+  }
+  function onbGo(d) {
+    var n = onbEl.querySelectorAll('.ob-step').length;
+    if (onb.step + d >= n) { onbClose(true); return; }
+    onb.step = Math.max(0, onb.step + d);
+    onbShow(); onbSay();
+  }
+  guard('welcome', function () {
+    var i, dots = document.getElementById('ob-dots'), n = onbEl.querySelectorAll('.ob-step').length;
+    for (i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
+    document.getElementById('ob-logo').textContent = APP_NAME;
+    CHARS.forEach(function (ch, k) {
+      var b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span');
+      b.type = 'button'; b.setAttribute('aria-label', ch.n); c.width = 96; c.height = 96; t.textContent = ch.n.split(' ')[0];
+      try { drawPortrait(c, ch); } catch (e) {}
+      b.appendChild(c); b.appendChild(t);
+      b.addEventListener('click', function () { setChar(k); onbShow(); if (kid) speak(ch.n + '.', true); });
+      document.getElementById('ob-chars').appendChild(b);
+    });
+    WORLDS.slice(0, PREMIUM_FREE_WORLDS).forEach(function (w) {
+      var b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('strong');
+      b.type = 'button'; c.width = 160; c.height = 96; t.textContent = w.name;
+      try { drawWorldThumb(c, w); } catch (e) {}
+      b.appendChild(c); b.appendChild(t);
+      b.addEventListener('click', function () { if (w.id !== world.id) loadWorld(w.id, w.seed, nextEpoch()); onbShow(); if (kid) speak(w.name + '.', true); });
+      document.getElementById('ob-worlds').appendChild(b);
+    });
+    document.getElementById('ob-kid').addEventListener('click', function () { if (!kid) setReader(true); onbShow(); });
+    document.getElementById('ob-read').addEventListener('click', function () { if (kid) setReader(false); onbShow(); });
+    document.getElementById('ob-next').addEventListener('click', function () { onbGo(1); });
+    document.getElementById('ob-back').addEventListener('click', function () { onbGo(-1); });
+    document.getElementById('ob-skip').addEventListener('click', function () { onbClose(false); });
+    onbEl.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('keydown', function (e) {
+      if (!onb.on) return;
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); onbGo(1); }
+      else if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); onbClose(false); }
+    }, true);
+    if (onbFresh()) { onb.on = true; onbEl.hidden = false; onbShow(); klog(Tr('Hoş geldin: açıldı')); }
+  });
   // ---------- Game Center room (the iPhone app) ----------
   // The app offers window.webkit.messageHandlers.kupada. A match found there becomes a room with the same calls as
   // the shared-page room above, so everything that already works for two players works over Game Center too.

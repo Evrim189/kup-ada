@@ -133,6 +133,18 @@ final class PurchasesBridge: NSObject, WKScriptMessageHandler, PurchasesDelegate
             return
         }
         var event: [String: Any] = ["t": "store", "k": "offering", "ok": true, "price": product.localizedPriceString]
+        // A special-price offering: its name, and the regular yearly price as the store gives it (never a number from the code).
+        if let offerings = try? await Purchases.shared.offerings(), let current = offerings.current,
+           current.identifier != "default",
+           current.availablePackages.contains(where: { $0.storeProduct.productIdentifier == product.productIdentifier }) {
+            event["tag"] = current.identifier
+            if let regular = offerings.offering(identifier: "default")?.annual?.storeProduct,
+               regular.productIdentifier != product.productIdentifier,
+               regular.currencyCode == product.currencyCode,
+               regular.price > product.price {
+                event["was"] = regular.localizedPriceString
+            }
+        }
         if let period = product.subscriptionPeriod {
             event["unit"] = Self.unitName(period.unit)
             event["count"] = period.value
