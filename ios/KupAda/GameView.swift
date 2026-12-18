@@ -13,6 +13,7 @@ struct GameView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(context.coordinator.gameCenter, name: GameCenterBridge.handlerName)
+        config.userContentController.add(context.coordinator.store, name: PurchasesBridge.handlerName)
         // The game is English unless the device language is Turkish.
         let turkish = (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("tr")
         config.userContentController.addUserScript(WKUserScript(
@@ -42,6 +43,8 @@ struct GameView: UIViewRepresentable {
 
         context.coordinator.gameCenter.webView = webView
         context.coordinator.gameCenter.signIn()
+        context.coordinator.store.webView = webView
+        context.coordinator.store.configure()
 
         if let url = Self.gameURL() {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
@@ -62,6 +65,7 @@ struct GameView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let gameCenter = GameCenterBridge()
+        let store = PurchasesBridge()
 
         // Keep local pages in the game; send web links to Safari.
         func webView(_ webView: WKWebView,

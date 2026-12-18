@@ -32,7 +32,7 @@ Oyun, three.js kütüphanesini internetten (cdnjs) yükler. Bu yüzden **ilk aç
 - **Apple Developer hesabı** (yıllık ücretli) ve App Store Connect'te uygulama kaydı.
 - **Uygulama ikonu** (1024×1024; şu an ikon yok, varsayılan boş ikon görünür).
 - **Ekran görüntüleri** (iPhone ve iPad boyutlarında).
-- **Gizlilik soruları** (App Privacy): uygulama veri toplamıyor gibi görünüyor, ama cevapları sen vermelisin.
+- **Gizlilik soruları** (App Privacy): cevapları sen vermelisin. Abonelik eklendiği için RevenueCat satın alma geçmişini ve anonim bir kullanıcı kimliğini işler; bunu App Privacy'de ve gizlilik politikasında belirt.
 - Açıklama, yaş sınırı, destek adresi gibi mağaza bilgileri.
 - Not: Apple, sadece bir web sitesini saran uygulamalara bazen itiraz eder (kural 4.2). Oyun çevrimdışı da çalışırsa (three.js içeride) bu risk azalır.
 - Oyunun bazı köşe paneller iPhone'un kamera çentiğinin (Dynamic Island) altında kalabilir; gerekirse oyunda düzeltilmeli.
@@ -40,3 +40,24 @@ Oyun, three.js kütüphanesini internetten (cdnjs) yükler. Bu yüzden **ilk aç
 ## three.js
 
 `KupAda/Web/three.min.js` three.js r128 dosyasının cdnjs kopyasıdır (MIT lisansı, sağlama değeri cdnjs ile doğrulandı). `sync.sh` oyun sayfasını kopyalarken adresi bu yerel dosyaya çevirir; uygulama internetsiz açılır.
+
+## Abonelik (RevenueCat) — "Bütün dünyalar"
+
+Uygulamada tek bir abonelik var: yıllık, kendiliğinden yenilenen, 1 hafta ücretsiz denemeli. `WORLDS` listesindeki ilk 3 dünya ücretsiz, gerisi aboneyle açılır (sayı: `index.html` içinde `PREMIUM_FREE_WORLDS`). Kilitli dünyaya dokununca önce büyükler için bir soru çıkar (yazıyla yazılmış bir çarpma), doğru cevaptan sonra abonelik paneli açılır. Tarayıcıda (köprü yokken) hiçbir şey kilitli değildir.
+
+### Doldurulması gereken üç yer
+1. **RevenueCat SDK anahtarı:** `KupAda/Purchases.swift` → `PurchasesBridge.revenueCatAPIKey` (şu an `appl_REPLACE_ME`). RevenueCat panelindeki App Store uygulamasının *public* anahtarı (`appl_` ile başlar). Anahtar yer tutucu kaldıkça mağaza kapalıdır: uygulama çökmez, panel "Mağaza şu an açılamadı" der ve kilitli dünyalar kilitli kalır.
+2. **Kullanım Koşulları adresi:** `../index.html` → `TERMS_URL`.
+3. **Gizlilik Politikası adresi:** `../index.html` → `PRIVACY_URL`.
+
+Ürün kimliği `craftworld_premium_yearly` (`PurchasesBridge.yearlyProductID`), yetki (entitlement) kimliği `premium` (`PurchasesBridge.entitlementID`).
+
+### Xcode'da satın almayı denemek (App Store Connect olmadan)
+`KupAda/Products.storekit` yerel deneme dosyasıdır (yıllık ürün + 1 haftalık ücretsiz deneme; içindeki 29,99 USD sadece deneme fiyatıdır, uygulama fiyatı her zaman mağazadan okur). Uygulamanın içine kopyalanmaz.
+1. Xcode'da **Product → Scheme → Edit Scheme…** → solda **Run** → **Options** sekmesi → **StoreKit Configuration** listesinden `Products.storekit`'i seç.
+2. RevenueCat yine de gerçek bir public anahtar ister (1. madde). RevenueCat panelinde ürün (`craftworld_premium_yearly`) tanımlı olmalı.
+3. Xcode'da `Products.storekit` açıkken **Editor → Save Public Certificate** ile sertifikayı kaydet; RevenueCat'te **Project Settings → Apps → (uygulama) → StoreKit testing framework** bölümüne yükle. Yoksa RevenueCat satın almayı doğrulayamaz.
+4. Uygulamayı Xcode'dan ▶ ile çalıştır (simülatör ya da kabloyla bağlı telefon). İptal ve iade denemeleri için **Debug → StoreKit → Manage Transactions**.
+
+### RevenueCat paketi
+Swift Package Manager: `https://github.com/RevenueCat/purchases-ios-spm.git`, "Up to Next Major" 5.114.0'dan (5.x).
