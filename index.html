@@ -1151,6 +1151,8 @@
     <p id="mode-hint" class="hint"></p>
     <button id="play" type="button">Oyna</button>
     <button id="paint-open" type="button" class="ghost">🎨 Kendi bloğunu boya</button>
+    <button id="gc-play" type="button" class="ghost" hidden>👥 Arkadaşlarla oyna</button>
+    <p id="gc-note" class="hint" hidden></p>
     <p id="mode-note"></p>
     <p id="install-hint" class="hint" hidden>Tam ekran oynamak için: Paylaş düğmesi, sonra "Ana Ekrana Ekle".</p>
     <div id="craft" hidden>
@@ -11144,6 +11146,96 @@
   var startId = location.hash.slice(1);
   if (!knownWorld(startId)) startId = WORLDS[0].id;
   loadWorld(startId, WORLD_BY_ID[startId].seed, 0);
+  // ---------- Game Center room (the iPhone app) ----------
+  // The app offers window.webkit.messageHandlers.kupada. A match found there becomes a room with the same calls as
+  // the shared-page room above, so everything that already works for two players works over Game Center too.
+  // Saves stay in this device: the page still counts as standalone.
+  var nativeBridge = null; try { nativeBridge = window.webkit.messageHandlers.kupada || null; } catch (e) {}
+  var gc = { ok: false, why: '', room: null };
+  function nativePost(o) { try { nativeBridge.postMessage(o); return true; } catch (e) { return false; } }
+  function makeNativeRoom(me, players) {
+    var handlers = {}, peersFn = null, lost = [], pres = {}, mine = null, known = {}, lastFull = 0, dead = false, beat = 0;
+    function list() {
+      var out = [{ peer: me, kind: 'viewer', sameTab: true, presence: mine }];
+      for (var id in known) out.push({ peer: id, kind: 'viewer', sameTab: false, presence: pres[id] || null });
+      return out;
+    }
+    function tell(joined) { if (peersFn && !dead) peersFn({ peers: list(), joined: joined || [] }); }
+    function send(o, reliable) { nativePost({ t: 'send', r: !!reliable, d: JSON.stringify(o) }); }
+    function sendFull() { if (mine && !dead) { lastFull = Date.now(); send({ k: 'p', d: mine }, true); } }
+    function setPlayers(ids) {
+      var now = {}, joined = [], i, id;
+      for (i = 0; i < ids.length; i++) { id = ids[i]; if (typeof id !== 'string' || id === me || id.length > 80) continue; now[id] = true; if (!known[id]) joined.push({ peer: id, kind: 'viewer', sameTab: false, presence: null }); }
+      for (id in known) if (!now[id]) delete pres[id];
+      known = now;
+      if (joined.length) sendFull(); // someone new: they have not heard where I stand
+      tell(joined);
+    }
+    var r = {
+      emit: function (topic, data) { if (dead) return Promise.reject(new Error('closed')); send({ k: 'e', t: topic, d: data }, true); return Promise.resolve(); },
+      on: function (topic, fn, onLost) { handlers[topic] = fn; if (onLost && lost.indexOf(onLost) < 0) lost.push(onLost); },
+      presence: function (state) {
+        if (dead) return Promise.resolve();
+        mine = state;
+        // the small part goes fast and may get lost; the whole state, animals included, follows safely a few times a second
+        if (state && state.c) { var light = {}; for (var k in state) if (k !== 'c') light[k] = state[k]; light.x = 1; send({ k: 'p', d: light }, false); if (Date.now() - lastFull > 300) sendFull(); }
+        else send({ k: 'p', d: state }, false);
+        return Promise.resolve();
+      },
+      onPeers: function (fn, onLost) { peersFn = fn; if (onLost && lost.indexOf(onLost) < 0) lost.push(onLost); tell(list().filter(function (q) { return !q.sameTab; })); },
+      peers: list,
+      _players: setPlayers,
+      _data: function (from, text) {
+        if (dead || !known[from] || typeof text !== 'string' || text.length > 200000) return;
+        var o; try { o = JSON.parse(text); } catch (e) { return; }
+        if (!o || typeof o !== 'object') return;
+        if (o.k === 'p' && o.d && typeof o.d === 'object') {
+          if (o.d.x) { o.d.c = pres[from] ? pres[from].c : null; delete o.d.x; }
+          pres[from] = o.d; tell([]);
+        } else if (o.k === 'e' && typeof o.t === 'string' && handlers[o.t]) handlers[o.t]({ peer: from, sameTab: false, data: o.d });
+      },
+      _close: function () { if (dead) return; dead = true; clearInterval(beat); var l = lost.slice(); lost = []; for (var i = 0; i < l.length; i++) { try { l[i](); } catch (e) {} } }
+    };
+    beat = setInterval(sendFull, 2000); // a player standing still is still heard
+    setPlayers(players);
+    return r;
+  }
+  var gcBtn = document.getElementById('gc-play'), gcNote = document.getElementById('gc-note');
+  function gcShow() {
+    if (!nativeBridge) return;
+    gcBtn.hidden = false;
+    gcBtn.textContent = gc.room ? '👋 Arkadaş odasından çık' : '👥 Arkadaşlarla oyna';
+    var n = gc.room ? gc.room.peers().length : 0;
+    gcNote.hidden = false;
+    gcNote.textContent = gc.room ? (n > 1 ? 'Birlikte: ' + n + ' oyuncu. Aynı dünyada kurduklarınız herkese görünür.' : 'Oda açık, arkadaşın bekleniyor…')
+      : gc.ok ? 'Game Center arkadaşını davet et: en çok 4 kişi, aynı dünyada birlikte kurarsınız.' : (gc.why || 'Game Center\'a giriş bekleniyor…');
+  }
+  window.kupadaNative = function (e) {
+    try {
+      if (!e || typeof e !== 'object') return;
+      if (e.t === 'auth') { gc.ok = !!e.ok; gc.why = e.ok ? '' : 'Birlikte oynamak için Game Center\'a giriş gerekli (Ayarlar › Game Center).'; klog('Game Center: ' + (e.ok ? 'giriş tamam' : 'giriş yok · ' + String(e.why || '').slice(0, 120))); }
+      else if (e.t === 'match' && typeof e.me === 'string' && Array.isArray(e.players)) {
+        if (gc.room) gc.room._close();
+        gc.room = makeNativeRoom(e.me, e.players); klog('Game Center: maç başladı · ' + e.players.length + ' oyuncu');
+        setupRoom(gc.room);
+      }
+      else if (e.t === 'players' && gc.room && Array.isArray(e.players)) gc.room._players(e.players);
+      else if (e.t === 'data' && gc.room) gc.room._data(e.from, e.d);
+      else if (e.t === 'end') { if (gc.room) { var old = gc.room; gc.room = null; old._close(); klog('Game Center: maç bitti'); } }
+      else if (e.t === 'note') klog('Game Center: ' + String(e.why || '').slice(0, 160));
+      gcShow();
+    } catch (err) { klog('Game Center köprüsü: ' + (err && err.message ? err.message : err)); }
+  };
+  gcBtn.addEventListener('click', function () {
+    if (!nativeBridge) return;
+    if (gc.room) { nativePost({ t: 'leave' }); return; }
+    if (!gc.ok) { nativePost({ t: 'auth' }); gcShow(); return; }
+    nativePost({ t: 'find' });
+  });
+  if (nativeBridge) {
+    gcShow();
+    nativePost({ t: 'ready' });
+  }
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('room').then(setupRoom, function (e) { klog('Oda açılamadı: ' + (e && e.message ? e.message : e)); });
     window.claude.use('db').then(function (d) { klog(d ? 'Kayıt deposu bağlandı' : 'Kayıt deposu yok'); if (d) { db = d; openStore(); } }, function (e) { klog('Kayıt deposu açılamadı: ' + (e && e.message ? e.message : e)); });

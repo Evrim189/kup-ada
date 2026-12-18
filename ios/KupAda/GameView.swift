@@ -12,6 +12,7 @@ struct GameView: UIViewRepresentable {
         config.websiteDataStore = .default()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.userContentController.add(context.coordinator.gameCenter, name: GameCenterBridge.handlerName)
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -33,6 +34,9 @@ struct GameView: UIViewRepresentable {
         if #available(iOS 16.4, *) { webView.isInspectable = true }
         #endif
 
+        context.coordinator.gameCenter.webView = webView
+        context.coordinator.gameCenter.signIn()
+
         if let url = Self.gameURL() {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         } else {
@@ -51,6 +55,8 @@ struct GameView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let gameCenter = GameCenterBridge()
+
         // Keep local pages in the game; send web links to Safari.
         func webView(_ webView: WKWebView,
                      decidePolicyFor navigationAction: WKNavigationAction,
