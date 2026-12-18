@@ -100,6 +100,37 @@
           "subscriptionGroupID": "4B8E2A61",
           "type": "RecurringSubscription",
           "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "9CFC90C1",
+          "introductoryOffer": {
+            "internalID": "B30782F0",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "All worlds, every year",
+              "displayName": "Craft World Premium",
+              "locale": "en_US"
+            },
+            {
+              "description": "B\u00fct\u00fcn d\u00fcnyalar, y\u0131ll\u0131k",
+              "displayName": "Craft World Premium",
+              "locale": "tr"
+            }
+          ],
+          "productID": "craftworld_premium_yearly_holiday",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Premium Yearly (Holiday)",
+          "subscriptionGroupID": "4B8E2A61",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
         }
       ]
     }

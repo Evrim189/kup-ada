@@ -18,7 +18,7 @@ final class PurchasesBridge: NSObject, WKScriptMessageHandler, PurchasesDelegate
     static let handlerName = "kupadaStore"
 
     /// RevenueCat public SDK key for the App Store app (starts with `appl_`). Public keys are safe to ship.
-    static let revenueCatAPIKey = "appl_REPLACE_ME"
+    static let revenueCatAPIKey = "appl_BnMjaTsWHIihdQKsdntzvQzpIax"
     /// Entitlement that unlocks the premium worlds (RevenueCat dashboard -> Entitlements).
     static let entitlementID = "premium"
     /// The yearly auto-renewing subscription with the 1-week free trial (App Store Connect product id).
