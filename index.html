@@ -1080,6 +1080,95 @@
   body.touch #btn-paint { left: max(10px, env(safe-area-inset-left)); }
   @media (orientation: landscape) and (max-height: 500px) { #btn-paint { bottom: 144px; padding: 4px 8px; } }
   #paint-open { margin-top: 8px; }
+
+  /* news card: what was won, shown once and together */
+  #cheer { pointer-events: auto; cursor: pointer; padding: 9px 14px; border-radius: 10px; background: #1b3138; border: 2px solid #f2c94c; box-shadow: 0 4px 0 #0a1417; color: var(--text); font: 600 13px var(--font-body); }
+  #cheer[hidden] { display: none; }
+  #cheer.on { animation: cheer-in 0.26s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes cheer-in { 0% { opacity: 0; transform: translateY(-10px) scale(0.96); } 100% { opacity: 1; transform: none; } }
+  #cheer > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  #cheer .c-row b { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #ffe08a; }
+  #cheer .c-row span { color: var(--text); }
+  #cheer .c-row + .c-row { margin-top: 4px; }
+  #cheer .c-gift b, #cheer .c-perk b { font-weight: 600; color: #a8e0c0; }
+  #cheer .c-xp { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  #cheer .c-xp b { color: #f2c94c; font-family: var(--font-display); }
+  #cheer.rank { text-align: center; border-color: #7ad0a0; background: linear-gradient(#20404a, #16292e); padding: 12px 18px; }
+  #cheer.rank > div { justify-content: center; }
+  #cheer .c-top b { font: 800 11px var(--font-display); letter-spacing: 0.16em; color: #7ad0a0; }
+  #cheer .c-rank { flex-direction: column; align-items: center !important; gap: 0 !important; margin: 2px 0 6px; }
+  #cheer .c-rank b { font: 800 26px var(--font-display); color: #fff; line-height: 1.1; }
+  #cheer .c-rank span { font-size: 12px; color: var(--muted); }
+  #cheer .c-perk b { font-size: 14px; color: #ffe08a; }
+  #cheer .c-perk span { font-size: 11px; color: var(--muted); }
+  #cheer .c-next { margin-top: 6px; }
+  #cheer .c-next b { font-weight: 500; font-size: 11px; color: var(--muted); }
+  body.touch #cheer { font-size: 12px; padding: 7px 11px; }
+  body.touch #cheer .c-rank b { font-size: 21px; }
+  /* health as hearts, hunger as pips: read at a glance */
+  #health, #hunger { width: auto !important; height: auto !important; background: none !important; border: 0 !important; white-space: nowrap; }
+  #health { left: 50% !important; transform: translateX(calc(-100% - 10px)) !important; }
+  #hunger { left: calc(50% + 10px) !important; transform: none !important; }
+  #health::before, #hunger::before { content: none !important; }
+  #health-fill, #hunger-fill { display: none !important; }
+  #hearts b, #pips b { display: inline-block; font: 400 17px/1 sans-serif; font-style: normal; margin: 0 0.5px; text-shadow: 0 1px 0 #0a1417, 0 0 3px #0a1417; }
+  #hearts b::before { content: '♥'; } #pips b::before { content: '●'; font-size: 15px; }
+  #hearts b.f { color: #ff5468; } #hearts b.e { color: #6a4a54; }
+  #hearts b.h { background: linear-gradient(90deg, #ff5468 50%, #6a4a54 50%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  #pips b.f { color: #f0a63a; } #pips b.e { color: #6a5a40; }
+  #pips b.h { background: linear-gradient(90deg, #f0a63a 50%, #6a5a40 50%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  #hearts b.gone { animation: heart-gone 0.6s ease-out; }
+  @keyframes heart-gone { 0% { transform: scale(1.9); filter: brightness(3); } 100% { transform: none; filter: none; } }
+  #health.hit { animation: bar-shake 0.35s; }
+  @keyframes bar-shake { 20% { margin-left: -5px; } 40% { margin-left: 5px; } 60% { margin-left: -3px; } 80% { margin-left: 3px; } }
+  #health.low #hearts, #hunger.low #pips { animation: low-pulse 0.7s ease-in-out infinite; display: inline-block; }
+  @keyframes low-pulse { 50% { transform: scale(1.18); filter: brightness(1.5); } }
+  body.hungry #btn-eat { animation: eat-pulse 0.9s ease-in-out infinite; }
+  @keyframes eat-pulse { 50% { box-shadow: 0 0 0 5px rgba(240, 166, 58, 0.55); filter: brightness(1.25); } }
+  #breath.low { animation: low-pulse 0.5s ease-in-out infinite; }
+  /* being hurt: red edges that stay long enough to be seen, the screen jolts, and a mark shows where it came from */
+  #hurt { background: radial-gradient(ellipse at center, rgba(220, 30, 45, 0.12) 35%, rgba(220, 30, 45, 0.78) 100%) !important; transition: opacity 0.55s !important; z-index: 3; }
+  #hurt.on { transition: none !important; }
+  body.lowhp #hurt { opacity: 0.55; animation: lowhp 1s ease-in-out infinite; }
+  @keyframes lowhp { 50% { opacity: 0.22; } }
+  #game.jolt { animation: jolt 0.28s; }
+  @keyframes jolt { 20% { transform: translate(-7px, 3px); } 45% { transform: translate(6px, -4px); } 70% { transform: translate(-3px, 2px); } }
+  #dmg { position: fixed; left: 50%; top: 34%; z-index: 4; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font: 800 24px var(--font-display); color: #ff8a96; text-shadow: 0 2px 0 #0a1417, 0 0 6px #0a1417; opacity: 0; }
+  #dmg.on { animation: dmg-up 1.5s ease-out; }
+  @keyframes dmg-up { 0% { opacity: 0; transform: translate(-50%, 14px) scale(1.4); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -22px); } }
+  #hit-dir, #threats, #threats i { position: fixed; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 4; }
+  #hit-dir { opacity: 0; }
+  #hit-dir.on { animation: hit-dir 1.3s ease-out; }
+  @keyframes hit-dir { 0% { opacity: 1; } 70% { opacity: 0.9; } 100% { opacity: 0; } }
+  #hit-dir i { position: absolute; left: -60px; top: calc(-1 * min(36vh, 36vw)); width: 120px; height: 14px; border-radius: 120px 120px 0 0 / 14px 14px 0 0; background: linear-gradient(rgba(255, 60, 80, 0.95), rgba(255, 60, 80, 0)); }
+  #threats i { display: none; }
+  #threats i::before { content: ''; position: absolute; left: -11px; top: calc(-1 * min(40vh, 40vw)); border: 11px solid transparent; border-bottom: 17px solid #ff4a5e; border-top: 0; filter: drop-shadow(0 0 3px #0a1417); }
+  #daypart { display: block; margin-top: 2px; font-weight: 600; color: #ffe08a; white-space: nowrap; }
+  #daypart[hidden] { display: none; }
+  #daypart.night { color: #b9c8ff; } #daypart.warn { color: #ff9a6a; animation: low-pulse 1s ease-in-out infinite; transform-origin: left center; }
+  /* defeat: a red curtain falls where it happened, then the card says what, who and how to do better */
+  #death { background: rgba(48, 6, 12, 0.93) !important; animation: death-in 0.9s ease-out; }
+  @keyframes death-in { 0% { background: rgba(160, 20, 30, 0.25); } 100% { background: rgba(48, 6, 12, 0.93); } }
+  #death > div { animation: death-card 0.9s ease-out; max-height: calc(100vh - 20px); overflow: auto; }
+  @keyframes death-card { 0%, 55% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: none; } }
+  #death-log { list-style: none; margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.28); text-align: left; font-size: 13px; }
+  #death-log:empty { display: none; }
+  #death-log li { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; color: var(--text); }
+  #death-log li span { color: #ff8a96; font-weight: 700; }
+  #death-log li.last { color: #fff; font-weight: 700; }
+  #death button[hidden] { display: none; }
+  #death button:disabled { opacity: 0.45; }
+  #death-easy { margin-left: 8px; background: #24424a !important; color: var(--text) !important; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #health, #hunger { bottom: 15px !important; }
+    #health { left: auto !important; right: calc(50% + 176px); transform: none !important; }
+    #hunger { left: calc(50% + 176px) !important; }
+    #hearts b { font-size: 17px; } #pips b::before { font-size: 15px; }
+    #breath { bottom: 98px; height: 6px; width: 120px; }
+    #dmg { font-size: 20px; top: 30%; }
+    #death-log { font-size: 12px; padding: 4px 8px; margin-bottom: 5px; }
+    #death > div { width: min(520px, 100%); }
+  }
 </style>
 </head>
 <body>
@@ -1143,17 +1232,20 @@
 </script>
 <canvas id="game" tabindex="0" aria-label="Küp Ada oyun alanı"></canvas>
 <div id="water-tint"></div>
-<div id="death" hidden><div><b>Yenildin</b><p id="death-why"></p><p id="death-tip"></p><p class="small">Başlangıç noktasına döndün. Çantan ve aletlerin duruyor.</p><button type="button">Devam et</button></div></div>
+<div id="death" hidden><div><b id="death-title"></b><p id="death-why"></p><ul id="death-log"></ul><p id="death-tip"></p><p class="small" id="death-kept"></p><button type="button" id="death-go"></button><button type="button" id="death-easy" hidden></button></div></div>
+<div id="hit-dir"><i></i></div>
+<div id="threats"><i></i><i></i><i></i></div>
+<div id="dmg"></div>
 <div id="hurt"></div>
 <div id="crosshair"></div>
 <div id="friend-hint"></div>
 <div id="mine-bar"><i id="mine-fill"></i></div>
-<div id="info"><b id="world-name">Küp Ada</b><br><span id="coords">—</span><br><span id="net">Tek oyunculu</span><br><span id="save">Kayıt: kapalı</span><br><span id="level"></span><span id="xp-pop"></span><span id="xpbar"><i id="xp-fill"></i></span><span id="city"></span><br><span id="quest"></span><span id="board"></span><span id="qbar"><i id="q-fill"></i></span><span id="board-count"></span></div>
+<div id="info"><b id="world-name">Küp Ada</b><br><span id="coords">—</span><br><span id="net">Tek oyunculu</span><br><span id="save">Kayıt: kapalı</span><br><span id="level"></span><span id="xp-pop"></span><span id="xpbar"><i id="xp-fill"></i></span><span id="city"></span><span id="daypart" hidden></span><br><span id="quest"></span><span id="board"></span><span id="qbar"><i id="q-fill"></i></span><span id="board-count"></span></div>
 <div id="star-pop" aria-hidden="true">⭐</div>
 <div id="block-name"></div>
 <button id="page-btn" type="button">Doğa 1/6</button>
-<div id="health" hidden><i id="health-fill"></i></div>
-<div id="hunger" hidden><i id="hunger-fill"></i></div>
+<div id="health" hidden><i id="health-fill"></i><span id="hearts"></span></div>
+<div id="hunger" hidden><i id="hunger-fill"></i><span id="pips"></span></div>
 <div id="tools" hidden></div>
 <div id="breath" hidden><i id="breath-fill"></i></div>
 <div id="hotbar" role="toolbar" aria-label="Blok seçimi"></div>
@@ -1184,6 +1276,7 @@
 <div id="notes">
 <div id="goal" hidden><span id="goal-text"></span><span id="goal-need"></span><button id="goal-make" type="button" hidden>Üret</button><button id="goal-help" type="button" aria-label="Üretim nasıl yapılır" title="Üretim nasıl yapılır">?</button></div>
 <div id="kid" hidden><span id="kid-act"></span><button id="kid-make" type="button" aria-label="Yap" hidden>🔨 ➜</button><canvas id="kid-block" width="16" height="16"></canvas><span id="kid-emoji" hidden></span><span id="kid-pips"></span><button id="kid-say" type="button" aria-label="Görevi tekrar söyle">🔊</button></div>
+<div id="cheer" role="status" hidden></div>
 <div id="fact" role="status" hidden></div>
 <div id="tutor" hidden>
   <div id="tutor-step"></div>
@@ -1297,6 +1390,7 @@
           <button id="mode-free" type="button">Serbest</button>
           <button id="mode-gather" type="button">Macera</button>
         </div>
+        <button id="adv-easy" type="button" aria-pressed="false"></button>
       </div>
     </div>
     <p id="reader-hint" class="hint"></p>
@@ -1317,6 +1411,8 @@
     <p id="card-level" class="hint"></p>
     <div id="city-row"><input id="city-name" type="text" maxlength="24" placeholder="Şehrinin adı" aria-label="Şehrinin adı"><button id="btn-photo" type="button" class="ghost">Fotoğraf çek</button></div>
     <button id="btn-sethome" type="button" class="ghost">Evim burası olsun (Ev düğmesi buraya getirir)</button>
+    <details class="fold"><summary id="ranks-title"></summary><div id="ranks"></div></details>
+    <details class="fold"><summary id="news-title"></summary><div id="news"></div></details>
     <details class="fold"><summary id="quests-title">Başarılar</summary><div id="quests"></div></details>
     <details class="fold"><summary id="journal-title">Keşif defteri</summary><div id="journal"></div></details>
     <button id="tutor-start" type="button" class="ghost">Öğreticiyi baştan başlat</button>
@@ -2973,7 +3069,61 @@
     'Satın alma tamamlandı ama dünyalar henüz açılmadı. Geri yüklemeyi dene.': 'The purchase went through, but the worlds are not open yet. Try Restore purchases.',
     'Onay bekleniyor. Onaylanınca dünyalar kendiliğinden açılır.': 'Waiting for approval. The worlds open by themselves once it is approved.',
     'Olmadı: {0}': 'That did not work: {0}',
-    'bilinmeyen hata': 'unknown error'
+    'bilinmeyen hata': 'unknown error',
+    '{0} yeni keşif: ': '{0} new discoveries: ',
+    '. Hepsi keşif defterinde.': '. All in the discovery journal.',
+    'YENİ RÜTBE': 'NEW RANK',
+    'Macera modunda': 'In Adventure mode',
+    'Serbest modda': 'In Free mode',
+    'Sıradaki: ': 'Next: ',
+    'Yeni rütbe: ': 'New rank: ',
+    '+2 can: can çubuğun uzadı': '+1 heart: more health',
+    'Kazman %20 daha hızlı': 'Your pickaxe digs 20% faster',
+    'Daha geç acıkırsın': 'You get hungry more slowly',
+    'Kutu doldurma iki kat büyük': 'Box fill is twice as big',
+    '+2 can daha': '+1 more heart',
+    'Yiyecekler daha çok doyurur': 'Food fills you up more',
+    'Boya kovası iki kat uzağa boyar': 'The paint bucket reaches twice as far',
+    'Canın iki kat hızlı yenilenir': 'Health comes back twice as fast',
+    '+2 can ve kazman %40 hızlı': '+1 heart and a 40% faster pickaxe',
+    'Kolay Macera ile devam et': 'Continue in Easy Adventure',
+    'Evinde uyandın': 'You woke up at home',
+    'Macera zorluğu: ': 'Adventure difficulty: ',
+    'Kolay': 'Easy',
+    'Normal': 'Normal',
+    '❤️ Canın az! Uzaklaş ve Ye düğmesine bas: tok karnına can yenilenir.': '❤️ Low health! Step away and press Eat: health comes back when you are fed.',
+    '❤️ Canın az! Uzaklaş, bir evin içine gir. Tok karnına can yenilenir.': '❤️ Low health! Step away and get inside a house. Health comes back when you are fed.',
+    '{0} sn önce · ': '{0} s ago · ',
+    'Kılıcın yok. Hedefleri izle: kılıcı üretince yaratıklara vurabilirsin. O zamana kadar gece bir evin içinde kal.': 'You have no sword. Follow the goals: once you craft a sword you can fight back. Until then, stay inside a house at night.',
+    'Açken can yenilenmez. Dövüşten önce Ye düğmesine bas, karnın tok olsun.': 'Health does not come back while you are hungry. Press Eat before a fight.',
+    '{0} dakika dayandın. ': 'You lasted {0} min. ',
+    'Evinde uyanacaksın. ': 'You will wake up at home. ',
+    'Başlangıç noktasında uyanacaksın. ': 'You will wake up at the start. ',
+    'Çantan ve aletlerin duruyor.': 'Your bag and tools are safe.',
+    '1 dk’dan az': 'under 1 min',
+    ' dk': ' min',
+    'Gece · sabaha ': 'Night · morning in ',
+    'Gündüz · geceye ': 'Day · night in ',
+    '🌇 Akşam oluyor. Gece yaratıkları çıkacak: kılıcın hazır olsun, karnın tok olsun.': '🌇 Evening is coming. Night creatures will come out: keep your sword ready and eat something.',
+    '🌇 Akşam oluyor. Kılıcın yok: gece bir evin içinde kal ya da vinç düğmesiyle bir ev kur.': '🌇 Evening is coming. You have no sword: stay inside a house tonight, or place one with the crane button.',
+    '🌅 Sabah oldu. Gece yaratıkları gitti.': '🌅 Morning. The night creatures are gone.',
+    'Hedef tamam': 'Goal done',
+    'Başarı': 'Achievement',
+    'Uzay Kolonisi açıldı': 'Space Colony unlocked',
+    'Menüden gidebilirsin': 'Go there from the menu',
+    'Şehrin büyüdü': 'Your city grew',
+    'Nüfus ': 'Population ',
+    'Dilek yerine geldi': 'Wish granted',
+    'Yeni yıldız': 'New star',
+    'Sandık açıldı': 'Chest opened',
+    'İş tamam': 'Job done',
+    'Toplam ': 'Total ',
+    ' hazine': ' treasures',
+    'Şimdi · ': 'Now · ',
+    'Rütbe yolu · ': 'Rank road · ',
+    'Başlangıç': 'The start',
+    'Son haberler (': 'Recent news (',
+    'Henüz haber yok.': 'No news yet.'
   };
   /*EN-END*/
   // a sentence with places for its parts: TrF('{0} bul.', x). English may put the parts in another order.
@@ -4388,6 +4538,7 @@
     if (inWater) speed *= mode === 'gather' ? (tools.fins ? 0.95 : 0.55) : 0.8;
     if (mount) speed = mount.water ? (inWater ? mount.speed : 1.6) : mount.speed;
     if (playing) { fwd += touchFwd; side += touchSide; }
+    if (!deathEl.hidden) { fwd = 0; side = 0; }
     var len = Math.hypot(fwd, side);
     if (len > 0) {
       if (len > 1) { fwd /= len; side /= len; }
@@ -4755,7 +4906,7 @@
     while (prog.goal < GOALS.length && GOALS[prog.goal].ok()) {
       var done = GOALS[prog.goal];
       prog.goal++;
-      if (!goalFirst) { addXp(20); fanfare(); say(Tr('✅ Hedef tamam: ') + done.t + ' (+20 XP)'); }
+      if (!goalFirst) { addXp(20); fanfare(); say(Tr('✅ Hedef tamam: ') + done.t + ' (+20 XP)', 'card', { i: '✅', t: Tr('Hedef tamam'), s: done.t, xp: 20 }); }
       keepProg();
     }
     goalFirst = false;
@@ -4839,7 +4990,7 @@
       recipesEl.appendChild(row);
     });
   }
-  function setMode(m) { if (m !== mode) { undoList.length = 0; undoCur = null; } mode = m; keepBag(); renderBag(); renderProgHud(); }
+  function setMode(m) { if (m !== mode) { undoList.length = 0; undoCur = null; } mode = m; keepBag(); renderBag(); renderProgHud(); if (heartsEl) { setHealth(m === 'gather' ? hp : maxHp()); setHunger(hunger); } }
   document.getElementById('mode-free').addEventListener('click', function () { setMode('free'); });
   document.getElementById('mode-gather').addEventListener('click', function () { setMode('gather'); });
   var nameTimer = 0;
@@ -6184,11 +6335,11 @@
   // ---------- Progress: quests, levels, discovery journal ----------
   // Kept per player in this browser. Every first meeting (a block, an animal, a place) opens a journal
   // entry with a real-world fact; quests give a next thing to do; both give XP towards a level.
-  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, rockets: 0, sleeps: 0, flags: 0, notes: 0, bounces: 0, ideas: 0, ideaS: 0, ideaT: 0, ideaP: 0, mirrored: 0, cards: {}, harvest: 0, planted: 0, hearts: 0, tour: 0, wishes: {}, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {}, farm: 0, howto: 0, fished: 0, sailed: 0, boat: 0, gold: 0, flown: 0, balloon: 0, fishes: {}, park: {} };
+  var prog = { xp: 0, broke: 0, placed: 0, kills: 0, dragons: 0, rocket: 0, art: 0, goal: 0, jobs: 0, pets: 0, rode: 0, painted: 0, copies: 0, chests: 0, rockets: 0, sleeps: 0, flags: 0, notes: 0, bounces: 0, ideas: 0, ideaS: 0, ideaT: 0, ideaP: 0, mirrored: 0, cards: {}, harvest: 0, planted: 0, hearts: 0, tour: 0, wishes: {}, board: [], stars: 0, kidStep: 0, kidLesson: -1, kidPart: 0, kidProj: '', worlds: {}, ores: {}, seen: {}, done: {}, kidMade: {}, marks: {}, farm: 0, howto: 0, fished: 0, sailed: 0, boat: 0, gold: 0, flown: 0, balloon: 0, fishes: {}, park: {}, easy: 0 };
   try {
     var keptProg = JSON.parse(localStorage.getItem('kupada.progress.v1') || 'null');
     if (keptProg && typeof keptProg === 'object') {
-      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip', 'howto', 'farm', 'fished', 'sailed', 'boat', 'gold', 'flown', 'balloon'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
+      ['xp', 'broke', 'placed', 'kills', 'dragons', 'rocket', 'art', 'goal', 'stars', 'kidStep', 'kidLesson', 'kidPart', 'jobs', 'pets', 'rode', 'painted', 'copies', 'chests', 'harvest', 'planted', 'hearts', 'tour', 'rockets', 'sleeps', 'usedTip', 'keysTip', 'flags', 'notes', 'bounces', 'ideas', 'ideaS', 'ideaT', 'ideaP', 'mirrored', 'toolsTip', 'howto', 'farm', 'fished', 'sailed', 'boat', 'gold', 'flown', 'balloon', 'easy'].forEach(function (k) { if (keptProg[k] > 0 && isFinite(keptProg[k])) prog[k] = Math.floor(keptProg[k]); });
       if (Array.isArray(keptProg.board)) prog.board = keptProg.board.slice(0, 3).map(function (j) {
         if (!j || typeof j.t !== 'string' || typeof j.w !== 'string') return null;
         var o = { t: j.t.slice(0, 8), w: j.w.slice(0, 12) };
@@ -6207,16 +6358,44 @@
   } catch (e) {}
   if (prog.kidLesson < 0) prog.kidLesson = prog.kidStep; // saved before lessons and projects were counted apart
   function keepProg() { try { localStorage.setItem('kupada.progress.v1', JSON.stringify(prog)); } catch (e) {} }
-  var LEVELS = [0, 50, 120, 220, 360, 540, 720, 950, 1300, 1700];
+  var LEVELS = [0, 120, 300, 550, 900, 1350, 1900, 2600, 3500, 4600];
   var LEVEL_NAMES = [Tr('Çırak'), Tr('Kalfa'), Tr('Usta'), Tr('Kâşif'), Tr('Mimar'), Tr('Baş mimar'), Tr('Büyük usta'), Tr('Efsane'), Tr('Zaman yolcusu'), Tr('Yıldız gezgini')];
   // After the last named level a new one comes every LEVEL_STEP points, without end.
-  var LEVEL_STEP = 400, LEVEL_TOP = LEVELS.length - 1;
+  var LEVEL_STEP = 1200, LEVEL_TOP = LEVELS.length - 1;
   function levelOf(xp) {
     if (xp >= LEVELS[LEVEL_TOP]) return LEVEL_TOP + Math.floor((xp - LEVELS[LEVEL_TOP]) / LEVEL_STEP);
     var l = 0; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i; return l;
   }
   function levelAt(l) { return l <= LEVEL_TOP ? LEVELS[l] : LEVELS[LEVEL_TOP] + (l - LEVEL_TOP) * LEVEL_STEP; }
   function levelName(l) { return l <= LEVEL_TOP ? LEVEL_NAMES[l] : LEVEL_NAMES[LEVEL_TOP] + ' ' + (l - LEVEL_TOP + 1); }
+  // A rank is more than a name: each one brings a lasting power. They are read from the points, so nothing extra is saved.
+  // m: where it counts ('adv' adventure, 'free' free building). Append only: the index is the level.
+  var RANK_PERKS = [null,
+    { t: Tr('+2 can: can çubuğun uzadı'), m: 'adv' },
+    { t: Tr('Kazman %20 daha hızlı'), m: 'adv' },
+    { t: Tr('Daha geç acıkırsın'), m: 'adv' },
+    { t: Tr('Kutu doldurma iki kat büyük'), m: 'free' },
+    { t: Tr('+2 can daha'), m: 'adv' },
+    { t: Tr('Yiyecekler daha çok doyurur'), m: 'adv' },
+    { t: Tr('Boya kovası iki kat uzağa boyar'), m: 'free' },
+    { t: Tr('Canın iki kat hızlı yenilenir'), m: 'adv' },
+    { t: Tr('+2 can ve kazman %40 hızlı'), m: 'adv' }
+  ];
+  function rankL() { return kid ? 0 : levelOf(prog.xp); }
+  function maxHp() { var l = rankL(); return 10 + 2 * ((l >= 1) + (l >= 5) + (l >= 9)); }
+  function rankMine() { var l = rankL(); return l >= 9 ? 1.4 : l >= 2 ? 1.2 : 1; }
+  function rankHungerT() { return rankL() >= 3 ? 52 : 40; }
+  function rankFood() { return rankL() >= 6 ? 1 : 0; }
+  function rankRegenT() { return rankL() >= 8 ? 2.5 : 5; }
+  function rankBox() { return rankL() >= 4 ? 1200 : 600; }
+  function rankBucket() { return rankL() >= 7 ? 400 : 200; }
+  // every new rank fills the health bar; in adventure it also brings food
+  function rankGift(l) {
+    if (mode !== 'gather') return '';
+    var n = l > LEVEL_TOP ? 3 : 2; items.bread += n; keepBag(); renderBag();
+    return n + ' ' + Tr('Ekmek');
+  }
+  function rankApply() { if (typeof hp === 'number') setHealth(maxHp()); }
 
   var JOURNAL = {}, JOURNAL_ORDER = [];
   function J(id, title, fact) { JOURNAL[id] = { t: title, f: fact }; JOURNAL_ORDER.push(id); }
@@ -6336,31 +6515,127 @@
     { id: 'q23', name: Tr('Binici'), text: Tr('Bir hayvanın sırtında 300 blok git'), need: 300, xp: 60, val: function () { return Math.floor(prog.rode); } }
   ];
   var factEl = document.getElementById('fact'), levelEl = document.getElementById('level'), questEl = document.getElementById('quest');
+  // ---------- News: one place decides what the player is told, and when ----------
+  // Three lanes that never talk over each other: a card for things won (several at once share one card, a new rank
+  // gets a card of its own), a single line for facts and tips (facts that pile up are folded into one), and the
+  // small label by the hotbar for what the hand just did. Nothing new is shown while the player is being hurt.
   var factQueue = [], factTimer = 0;
+  var cheerEl = document.getElementById('cheer'), cheerWait = [], cheerOn = false, cheerTimer = 0, newsQuiet = 0, newsLog = [];
+  function newsKeep(icon, text) { newsLog.push([Date.now(), icon, text]); if (newsLog.length > 40) newsLog.shift(); }
+  function newsHold() { return cheerOn || cheerWait.length > 0 || Date.now() < newsQuiet || !!(deathEl && !deathEl.hidden); }
+  function newsHush(ms) { // danger first: what is on screen goes away, the rest waits
+    newsQuiet = Math.max(newsQuiet, Date.now() + ms);
+    if (!factEl.hidden) { factEl.hidden = true; }
+  }
   function nextFact() {
-    if (!factQueue.length) { factEl.hidden = true; factTimer = 0; return; }
-    var factText = factQueue.shift();
+    factTimer = 0;
+    if (!factQueue.length) { factEl.hidden = true; return; }
+    if (newsHold()) { factEl.hidden = true; factTimer = setTimeout(nextFact, 400); return; }
+    var at = 0, i;
+    for (i = 0; i < factQueue.length; i++) if (factQueue[i].k !== 'fact') { at = i; break; }
+    // a fact does not talk over the first lesson: it waits until the lesson is done
+    if (factQueue[at].k === 'fact' && tut && tut.on) { factEl.hidden = true; factTimer = setTimeout(nextFact, 1500); return; }
+    var f = factQueue.splice(at, 1)[0], factText = f.x, titles = [];
+    if (f.k === 'fact' && f.t) {
+      // more discoveries are waiting: one line names them all, the facts are in the journal
+      for (i = factQueue.length - 1; i >= 0; i--) if (factQueue[i].k === 'fact' && factQueue[i].t) titles.unshift(factQueue.splice(i, 1)[0].t);
+      if (titles.length) { titles.unshift(f.t); factText = '📖 ' + TrF('{0} yeni keşif: ', titles.length) + titles.join(', ') + Tr('. Hepsi keşif defterinde.'); }
+    }
     tell(factText);
     // on a phone a note stays short: the whole fact is in the discovery journal
     if (touchMode && factText.length > 96) factText = factText.slice(0, factText.lastIndexOf(' ', 92)) + '…';
     factEl.textContent = factText;
     factEl.hidden = false;
-    factTimer = setTimeout(nextFact, touchMode ? 4500 : 7500);
+    factTimer = setTimeout(nextFact, Math.max(touchMode ? 4500 : 5500, Math.min(9000, 2200 + factText.length * 48)));
   }
-  function say(text) { text = fixEn(text); if (factQueue.length < 6) factQueue.push(text); if (!factTimer) nextFact(); }
+  // kind: 'card' (something won; card = { i: icon, t: title, s: what, xp, g: gift, rank: level }), 'fact' (card = title), else a tip
+  function say(text, kind, card) {
+    text = fixEn(text);
+    if (kind === 'card') { cheerPush(card || { i: '⭐', t: text }, text); return; }
+    for (var i = 0; i < factQueue.length; i++) if (factQueue[i].x === text) return;
+    if (factQueue.length >= 8) { // full: the oldest fact gives way, a tip is never lost to a fact
+      var drop = -1; for (i = 0; i < factQueue.length; i++) if (factQueue[i].k === 'fact') { drop = i; break; }
+      if (drop < 0) return; factQueue.splice(drop, 1);
+    }
+    factQueue.push({ x: text, k: kind === 'fact' ? 'fact' : 'tip', t: kind === 'fact' ? card : '' });
+    newsKeep(kind === 'fact' ? '📖' : '💬', text);
+    if (!factTimer) nextFact();
+  }
+  function cheerPush(c, text) {
+    newsKeep(c.i || '⭐', text);
+    cheerWait.push(c);
+    if (!cheerOn && !cheerTimer) cheerTimer = setTimeout(cheerShow, 420); // a moment for what comes with it
+  }
+  function cheerRow(cls, a, b) {
+    var row = document.createElement('div'); row.className = cls;
+    var x = document.createElement('b'); x.textContent = a; row.appendChild(x);
+    if (b) { var y = document.createElement('span'); y.textContent = b; row.appendChild(y); }
+    cheerEl.appendChild(row); return row;
+  }
+  function cheerShow() {
+    cheerTimer = 0;
+    if (!cheerWait.length) return;
+    if (!playing || Date.now() < newsQuiet || (deathEl && !deathEl.hidden) || (typeof bagOn !== 'undefined' && bagOn)) { cheerTimer = setTimeout(cheerShow, 600); return; }
+    var i, rows = [], rank = null, xp = 0, said = [];
+    // what was won comes first; the new rank it led to follows on its own card
+    for (i = 0; i < cheerWait.length && rows.length < 3; i++) if (cheerWait[i].rank === undefined) { rows.push(cheerWait[i]); cheerWait.splice(i, 1); i--; }
+    if (!rows.length) { rank = cheerWait.shift(); while (cheerWait.length && cheerWait[0].rank !== undefined) rank = cheerWait.shift(); } // two ranks at once: the higher one
+    cheerEl.textContent = ''; cheerEl.className = rank ? 'rank' : '';
+    if (rank) {
+      var perk = RANK_PERKS[rank.rank] || null;
+      cheerRow('c-top', Tr('YENİ RÜTBE'));
+      cheerRow('c-rank', levelName(rank.rank), Tr('Seviye ') + (rank.rank + 1));
+      if (perk) cheerRow('c-perk', '⬆ ' + perk.t, perk.m ? Tr(perk.m === 'adv' ? 'Macera modunda' : 'Serbest modda') : '');
+      if (rank.g) cheerRow('c-perk', '🎁 ' + rank.g);
+      var nx = RANK_PERKS[rank.rank + 1];
+      if (nx) cheerRow('c-next', Tr('Sıradaki: ') + levelName(rank.rank + 1) + ' · ' + nx.t);
+      said.push(Tr('Yeni rütbe: ') + levelName(rank.rank) + (perk ? '. ' + perk.t : ''));
+      if (music) music.sfx('levelup'); else fanfare();
+      fireworks();
+    } else {
+      rows.forEach(function (c) {
+        cheerRow('c-row', (c.i ? c.i + ' ' : '') + c.t, c.s || '');
+        if (c.g) cheerRow('c-gift', '🎁 ' + c.g);
+        xp += c.xp || 0; said.push(c.t + (c.s ? ': ' + c.s : ''));
+      });
+      if (xp) cheerRow('c-xp', '+' + xp + ' XP');
+      fanfare();
+    }
+    tell(said.join('. '));
+    factEl.hidden = true;
+    cheerEl.hidden = false; cheerOn = true;
+    void cheerEl.offsetWidth; cheerEl.classList.add('on');
+    cheerTimer = setTimeout(cheerHide, rank ? 6500 : 3000 + rows.length * 900);
+  }
+  function cheerHide() {
+    clearTimeout(cheerTimer); cheerTimer = 0;
+    cheerOn = false; cheerEl.hidden = true; cheerEl.classList.remove('on');
+    if (cheerWait.length) cheerTimer = setTimeout(cheerShow, 350);
+  }
+  cheerEl.addEventListener('click', function (e) { e.stopPropagation(); if (cheerOn) cheerHide(); });
+  var xpPopSum = 0, xpPopT = 0;
   function addXp(n) {
     var before = levelOf(prog.xp);
     prog.xp += n;
     var after = levelOf(prog.xp);
-    if (after > before && !kid) { say(Tr('🎉 Seviye atladın! Artık ') + levelName(after) + Tr(' oldun.')); if (music) music.sfx('levelup'); else fanfare(); if (playing) fireworks(); }
+    if (after > before && !kid) {
+      var gift = rankGift(after);
+      say(Tr('🎉 Seviye atladın! Artık ') + levelName(after) + Tr(' oldun.'), 'card', { i: '🎉', t: levelName(after), rank: after, g: gift });
+      rankApply();
+    }
     if (!kid && n > 0) {
+      // points that come together are shown as one sum
+      xpPopSum += n; clearTimeout(xpPopT); xpPopT = setTimeout(function () { xpPopSum = 0; }, 1300);
       var pop = document.getElementById('xp-pop');
-      pop.textContent = '+' + n + ' XP'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+      pop.textContent = '+' + xpPopSum + ' XP'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
     }
   }
   // a short rising tune for a finished quest, a new level, a bigger city
+  var fanfareAt = 0;
   function fanfare() {
     if (!audio || muted) return;
+    if (performance.now() - fanfareAt < 1400) return; // several wins at once ring once
+    fanfareAt = performance.now();
     if (music) { music.sfx('goal'); return; }
     try {
       [523, 659, 784, 1047].forEach(function (f, i) {
@@ -6385,6 +6660,24 @@
     var l = levelOf(prog.xp);
     document.getElementById('card-level').textContent = Tr('Seviye ') + (l + 1) + ' · ' + levelName(l) + ' · ' + prog.xp + ' XP' +
       Tr(' (sonraki seviye: ') + levelAt(l + 1) + ' XP) · ' + prog.jobs + Tr(' iş bitti');
+    // the road of ranks: what each one gave and what the next ones will give
+    var rEl = document.getElementById('ranks'); rEl.textContent = '';
+    document.getElementById('ranks-title').textContent = Tr('Rütbe yolu · ') + levelName(l);
+    for (var ri = 0; ri <= LEVEL_TOP; ri++) {
+      var rrow = document.createElement('div'); rrow.className = 'q-row' + (ri <= l ? ' done' : '');
+      var rb = document.createElement('b'), rs = document.createElement('span'), pk = RANK_PERKS[ri];
+      rb.textContent = (ri <= l ? '✓ ' : '') + (ri + 1) + ' · ' + levelName(ri) + (ri > l ? ' · ' + LEVELS[ri] + ' XP' : '');
+      rs.textContent = pk ? pk.t + ' (' + Tr(pk.m === 'adv' ? 'Macera modunda' : 'Serbest modda') + ')' : Tr('Başlangıç');
+      rrow.appendChild(rb); rrow.appendChild(rs); rEl.appendChild(rrow);
+    }
+    // what was said lately, for the lines that went by too fast
+    var nEl = document.getElementById('news'); nEl.textContent = '';
+    document.getElementById('news-title').textContent = Tr('Son haberler (') + newsLog.length + ')';
+    newsLog.slice().reverse().forEach(function (q) {
+      var nrow = document.createElement('div'); nrow.className = 'q-row'; var ns = document.createElement('span');
+      ns.textContent = q[2]; nrow.appendChild(ns); nEl.appendChild(nrow);
+    });
+    if (!newsLog.length) { var none = document.createElement('div'); none.className = 'q-row'; none.textContent = Tr('Henüz haber yok.'); nEl.appendChild(none); }
     var qEl = document.getElementById('quests'), jEl = document.getElementById('journal'), done = 0;
     qEl.textContent = ''; jEl.textContent = '';
     QUESTS.forEach(function (q) {
@@ -6411,7 +6704,7 @@
     QUESTS.forEach(function (q) {
       if (prog.done[q.id] || q.val() < q.need) return;
       prog.done[q.id] = 1;
-      say(Tr('🏅 Başarı: ') + q.name + ' (+' + q.xp + ' XP)');
+      say(Tr('🏅 Başarı: ') + q.name + ' (+' + q.xp + ' XP)', 'card', { i: '🏅', t: Tr('Başarı'), s: q.name, xp: q.xp });
       fanfare(); if (playing) burst(player.x - Math.sin(player.yaw) * 3.5, player.y + 2.2, player.z - Math.cos(player.yaw) * 3.5, 0xffe14a, 24, 5, 1.2);
       addXp(q.xp);
     });
@@ -6422,7 +6715,7 @@
     if (!JOURNAL[id] || prog.seen[id]) return;
     prog.seen[id] = 1;
     if (kid) { kidShow(id); addXp(5); keepProg(); return; }
-    say(Tr('Yeni keşif: ') + JOURNAL[id].t + '. ' + JOURNAL[id].f);
+    say(Tr('Yeni keşif: ') + JOURNAL[id].t + '. ' + JOURNAL[id].f, 'fact', JOURNAL[id].t);
     addXp(5);
     checkQuests();
   }
@@ -7936,13 +8229,13 @@
     if (job.b.id === 'rocket' && !prog.rocket) {
       prog.rocket = 1; keepProg(); renderWorldLocks(); fireworks(); fanfare();
       if (kid) speak(Tr('Roket hazır! Artık uzaya gidebilirsin. Menüye bas.'));
-      else say(Tr('🚀 Roket rampası hazır: Uzay Kolonisi açıldı! Menüden gidebilirsin.'));
+      else say(Tr('🚀 Roket rampası hazır: Uzay Kolonisi açıldı! Menüden gidebilirsin.'), 'card', { i: '🚀', t: Tr('Uzay Kolonisi açıldı'), s: Tr('Menüden gidebilirsin') });
     }
     var after = cityLevel(c.pop);
     if (after > before) {
       fireworks(); fanfare();
       if (kid) speak(Tr('Yaşasın! Şehrin büyüdü.'), true);
-      else say(Tr('🎆 Şehrin büyüdü: artık bir ') + CITY_LEVELS[after][1] + Tr('! Nüfus ') + c.pop + '.');
+      else say(Tr('🎆 Şehrin büyüdü: artık bir ') + CITY_LEVELS[after][1] + Tr('! Nüfus ') + c.pop + '.', 'card', { i: '🎆', t: Tr('Şehrin büyüdü'), s: CITY_LEVELS[after][1] + ' · ' + Tr('Nüfus ') + c.pop, xp: 15 });
       addXp(15); keepProg();
     } else if (!kid) flashName(job.b.name + Tr(' kuruldu') + (job.b.pop ? ' · +' + job.b.pop + Tr(' kişi') : ''));
     checkQuests();
@@ -8595,7 +8888,10 @@
     // night creatures come out for everyone (they only chase adventure players); a couple of bugs roam by day too
     var nightPool = world.night || [1, 1, 2, 2, 4];
     if (world.calm && night > 0.6) return;
-    if (night > 0.6 && hostile < 7) type = nightPool[Math.floor(Math.random() * nightPool.length)];
+    var tl = threatLevel(), cap = (tl === 0 ? 2 : tl === 1 ? 4 : 7) - (prog.easy && tl > 0 ? 2 : 0);
+    if (tl === 0) nightPool = [1]; // no sword yet: only the small ones come
+    else if (tl === 1) { nightPool = nightPool.filter(function (t) { return CREATURE[t].chase < 2.5 || CREATURE[t].dmg < 2; }); if (!nightPool.length) nightPool = [1]; }
+    if (night > 0.6 && hostile < cap) type = nightPool[Math.floor(Math.random() * nightPool.length)];
     else if (!world.calm && night < 0.5 && hostile < 2 && Math.random() < 0.25 && (mode !== 'gather' || tools.sword >= 1)) type = 1;
     else if (night < 0.5 && land < 11) {
       type = world.fauna[Math.floor(Math.random() * world.fauna.length)];
@@ -8804,67 +9100,171 @@
     if (d.k === 1 && MEAT[creatures[d.id].type]) { removeCreature(d.id); return; }
     applyHit(creatures[d.id], from ? from.x : player.x, from ? from.z : player.z, dmg);
   }
+  var heartsEl = document.getElementById('hearts'), pipsEl = document.getElementById('pips'), healthEl = document.getElementById('health'), hungerEl = document.getElementById('hunger');
+  function pipsDraw(el, v, n) {
+    while (el.childNodes.length < n) el.appendChild(document.createElement('b'));
+    while (el.childNodes.length > n) el.removeChild(el.lastChild);
+    for (var i = 0; i < n; i++) { var c = v >= i * 2 + 2 ? 'f' : v >= i * 2 + 1 ? 'h' : 'e', it = el.childNodes[i]; if (it.className.split(' ')[0] !== c) it.className = c + (c !== 'f' && it.className ? ' gone' : ''); }
+  }
+  function healthDraw() {
+    var max = maxHp();
+    healthFill.style.width = (hp / max * 100) + '%';
+    pipsDraw(heartsEl, hp, max / 2);
+    var low = mode === 'gather' && hp <= 3 && hp > 0;
+    healthEl.classList.toggle('low', low); document.body.classList.toggle('lowhp', low && playing && (!deathEl || deathEl.hidden));
+  }
   function setHealth(v) {
-    hp = Math.max(0, Math.min(10, v));
-    healthFill.style.width = (hp * 10) + '%';
+    hp = Math.max(0, Math.min(maxHp(), v));
+    healthDraw();
   }
   function setHunger(v) {
     hunger = Math.max(0, Math.min(10, v));
     hungerFill.style.width = (hunger * 10) + '%';
+    pipsDraw(pipsEl, hunger, 5);
+    var lowFood = mode === 'gather' && hunger <= 3;
+    hungerEl.classList.toggle('low', lowFood); document.body.classList.toggle('hungry', lowFood && playing);
   }
   function eat() {
     if (mode !== 'gather') return;
     if (hunger >= 10) { flashName(Tr('Tok')); return; }
-    if (items.bread > 0) { items.bread--; setHunger(hunger + 5); flashName(Tr('Ekmek yedin')); }
-    else if (items.meat > 0) { items.meat--; setHunger(hunger + 5); flashName(Tr('Et yedin')); }
-    else if (items.milk > 0) { items.milk--; setHunger(hunger + 3); flashName(Tr('Süt içtin')); }
-    else if (items.fish > 0) { items.fish--; setHunger(hunger + 3); flashName(Tr('Balık yedin')); }
-    else if (items.egg > 0) { items.egg--; setHunger(hunger + 2); flashName(Tr('Yumurta yedin')); }
-    else if (items.fruit > 0) { items.fruit--; setHunger(hunger + 2); flashName(Tr('Meyve yedin')); }
+    var more = rankFood();
+    if (items.bread > 0) { items.bread--; setHunger(hunger + 5 + more); flashName(Tr('Ekmek yedin')); }
+    else if (items.meat > 0) { items.meat--; setHunger(hunger + 5 + more); flashName(Tr('Et yedin')); }
+    else if (items.milk > 0) { items.milk--; setHunger(hunger + 3 + more); flashName(Tr('Süt içtin')); }
+    else if (items.fish > 0) { items.fish--; setHunger(hunger + 3 + more); flashName(Tr('Balık yedin')); }
+    else if (items.egg > 0) { items.egg--; setHunger(hunger + 2 + more); flashName(Tr('Yumurta yedin')); }
+    else if (items.fruit > 0) { items.fruit--; setHunger(hunger + 2 + more); flashName(Tr('Meyve yedin')); }
     else { flashName(Tr('Yiyecek yok: yaprak kır, balık tut ya da ekmek üret')); return; }
     if (music) music.sfx('eat'); else blip('place'); keepBag(); renderBag();
   }
   var CAUSES = {
-    fire: [Tr('Ejderha ateşi'), Tr('Ejderha ateş püskürtürken bir çatının altına gir. Kalkan üret (4 tahta + 2 kırıktaş): ateş artık yakmaz. Ejderha alçalınca kılıçla vur.')],
-    hunger: [Tr('Açlık'), Tr('Turuncu çubuk açlığındır. Yaprak kır, meyve topla ve Ye düğmesine bas.')],
-    breath: [Tr('Nefessiz kaldın'), Tr('Su altında nefesin biter. Yüzeye çık.')],
-    creature: ['', Tr('Gece yaratıkları karanlıkta çıkar. Kılıç üretip vur ya da bir evin içine gir.')]
+    fire: [Tr('Ejderha ateşi'), Tr('Ejderha ateş püskürtürken bir çatının altına gir. Kalkan üret (4 tahta + 2 kırıktaş): ateş artık yakmaz. Ejderha alçalınca kılıçla vur.'), '🔥'],
+    hunger: [Tr('Açlık'), Tr('Turuncu çubuk açlığındır. Yaprak kır, meyve topla ve Ye düğmesine bas.'), '🍗'],
+    breath: [Tr('Nefessiz kaldın'), Tr('Su altında nefesin biter. Yüzeye çık.'), '🫧'],
+    creature: ['', Tr('Gece yaratıkları karanlıkta çıkar. Kılıç üretip vur ya da bir evin içine gir.'), '⚔️']
   };
-  var deathEl = document.getElementById('death'), deathTimer = 0;
+  var deathEl = document.getElementById('death'), deathTimer = 0, deathAt = 0, deathGo = document.getElementById('death-go'), deathEasy = document.getElementById('death-easy');
+  var hitLog = [], deathsHere = 0, aliveSince = Date.now();
+  document.getElementById('death-title').textContent = Tr('Yenildin');
+  deathGo.textContent = Tr('Devam et'); deathEasy.textContent = Tr('Kolay Macera ile devam et');
+  // closing the defeat card is what wakes the player up: at home if there is one, else where the world began
   function deathClose() {
     if (deathEl.hidden) return;
     deathEl.hidden = true; clearTimeout(deathTimer);
+    var h = homes[world.id];
+    if (riding) dismount();
+    if (h && h[3] === seed) { player.x = h[0]; player.y = h[1]; player.z = h[2]; player.vy = 0; loadAround(2); unstick(); } else spawn();
+    setHealth(maxHp()); setHunger(10); breath = 20; hitLog.length = 0; aliveSince = Date.now(); boardLast = null;
     hurtCd = 5; // a few safe seconds after coming back
+    flashName(h && h[3] === seed ? Tr('Evinde uyandın') : Tr('Başlangıç noktasındasın'));
   }
-  deathEl.addEventListener('click', function (e) { e.stopPropagation(); deathClose(); });
-  window.addEventListener('keydown', function () { if (!deathEl.hidden && Date.now() - deathAt > 700) deathClose(); });
-  window.addEventListener('mousedown', function () { if (!deathEl.hidden && Date.now() - deathAt > 700) deathClose(); }, true);
-  var deathAt = 0;
-  function hurt(amount, cause, who) {
+  function deathTap(e) { if (e) e.stopPropagation(); if (!deathEl.hidden && Date.now() - deathAt > 1300) deathClose(); }
+  deathEl.addEventListener('click', deathTap);
+  deathEasy.addEventListener('click', function (e) { e.stopPropagation(); if (Date.now() - deathAt < 1300) return; setEasy(true); deathClose(); });
+  window.addEventListener('keydown', function () { deathTap(); });
+  window.addEventListener('mousedown', function () { deathTap(); }, true);
+  // Easy adventure: every hit costs one heart and fewer creatures come. Offered after two defeats, changed in the menu any time.
+  function setEasy(on) {
+    if ((prog.easy ? 1 : 0) !== (on ? 1 : 0)) { prog.easy = on ? 1 : 0; keepProg(); }
+    var b = document.getElementById('adv-easy'); if (b) { b.textContent = Tr('Macera zorluğu: ') + (on ? Tr('Kolay') : Tr('Normal')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
+  // how much the night may send: nothing fierce before the player can fight back
+  function threatLevel() { return mode !== 'gather' ? 2 : tools.sword < 1 ? 0 : tools.sword < 2 && tools.armor < 1 ? 1 : 2; }
+  var dmgEl = document.getElementById('dmg'), hitDirEl = document.getElementById('hit-dir'), gameEl = document.getElementById('game');
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  // bearing of a point as the player sees it: 0 straight ahead, clockwise
+  function bearing(x, z) {
+    var dx = x - player.x, dz = z - player.z, sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
+    return Math.atan2(dx * cy - dz * sy, -dx * sy - dz * cy);
+  }
+  // src: where the blow came from ({ x, z }), when it came from somewhere
+  function hurt(amount, cause, who, src) {
+    if (!deathEl.hidden) return;
     if (tools.armor) amount = Math.max(1, amount - 1);
+    if (prog.easy) amount = 1;
     var why = CAUSES[cause] || CAUSES.creature, label = cause === 'creature' || !cause ? (who || Tr('Yaratık')) : why[0];
-    flashName('−' + amount + Tr(' can · ') + label);
+    hitLog.push([Date.now(), label, amount]); if (hitLog.length > 12) hitLog.shift();
+    dmgEl.textContent = '−' + amount + ' ♥ ' + label; replay(dmgEl, 'on');
+    if (src) { hitDirEl.style.transform = 'rotate(' + bearing(src.x, src.z).toFixed(2) + 'rad)'; replay(hitDirEl, 'on'); }
+    replay(gameEl, 'jolt'); replay(healthEl, 'hit');
+    newsHush(4000);
     if (bagOn) { bagUI.close(); closeMap(); closePaint(); closePages(); closeBook(); closeIdea(); }
     closeHowto(); fishStop();
     setHealth(hp - amount);
     if (music) music.sfx(hp > 0 ? 'hurt' : 'defeat');
     hurtCd = 1; regenT = 0;
     hurtEl.classList.add('on');
-    setTimeout(function () { hurtEl.classList.remove('on'); }, 60);
-    if (hp > 0) return;
-    spawn(); setHealth(10); setHunger(10); breath = 20;
+    setTimeout(function () { hurtEl.classList.remove('on'); }, 380);
+    if (hp > 0) {
+      // the first time health runs low the player is told what brings it back
+      if (hp <= 3 && !lowTold) { lowTold = true; say(foodCount() > 0 ? Tr('❤️ Canın az! Uzaklaş ve Ye düğmesine bas: tok karnına can yenilenir.') : Tr('❤️ Canın az! Uzaklaş, bir evin içine gir. Tok karnına can yenilenir.')); newsQuiet = 0; }
+      return;
+    }
+    // down: the player stays where it happened, behind the curtain, until the card is closed
+    deathsHere++;
     hurtCd = 9999; // safe until the defeat screen is closed
-    document.getElementById('death-why').textContent = cause === 'creature' || !cause ? label + Tr(' sana vurdu ve canın bitti.') : label + Tr(' yüzünden canın bitti.');
-    document.getElementById('death-tip').textContent = why[1];
+    endMove(); mine.on = false; mine.held = false; for (var kk in keys) keys[kk] = false;
+    document.body.classList.remove('lowhp');
+    document.getElementById('death-why').textContent = why[2] + ' ' + (cause === 'creature' || !cause ? label + Tr(' sana vurdu ve canın bitti.') : label + Tr(' yüzünden canın bitti.'));
+    var logEl = document.getElementById('death-log'), now = Date.now(), recent = hitLog.filter(function (q) { return now - q[0] < 30000; }).slice(-4);
+    logEl.textContent = '';
+    if (recent.length > 1) recent.forEach(function (q, qi) {
+      var li = document.createElement('li'), sp = document.createElement('span');
+      if (qi === recent.length - 1) li.className = 'last';
+      var ago = Math.round((now - q[0]) / 1000); li.textContent = (ago < 1 ? Tr('Şimdi · ') : TrF('{0} sn önce · ', ago)) + q[1]; sp.textContent = '−' + q[2] + ' ♥'; li.appendChild(sp); logEl.appendChild(li);
+    });
+    var tip = why[1];
+    if ((cause === 'creature' || !cause) && tools.sword < 1) tip = Tr('Kılıcın yok. Hedefleri izle: kılıcı üretince yaratıklara vurabilirsin. O zamana kadar gece bir evin içinde kal.');
+    else if ((cause === 'creature' || !cause) && hunger < 6) tip = Tr('Açken can yenilenmez. Dövüşten önce Ye düğmesine bas, karnın tok olsun.');
+    document.getElementById('death-tip').textContent = '💡 ' + tip;
+    var h = homes[world.id], mins = Math.max(1, Math.round((now - aliveSince) / 60000));
+    document.getElementById('death-kept').textContent = TrF('{0} dakika dayandın. ', mins) + (h && h[3] === seed ? Tr('Evinde uyanacaksın. ') : Tr('Başlangıç noktasında uyanacaksın. ')) + Tr('Çantan ve aletlerin duruyor.');
+    deathEasy.hidden = !(deathsHere >= 2 && !prog.easy);
     deathEl.hidden = false; deathAt = Date.now();
-    tell(document.getElementById('death-why').textContent + ' ' + why[1], true);
-    clearTimeout(deathTimer); deathTimer = setTimeout(deathClose, 6000);
+    tell(document.getElementById('death-why').textContent + ' ' + tip, true);
     if (isHost()) {
       for (var id in creatures) {
         var c = creatures[id];
         if (CREATURE[c.type].dmg > 0 && Math.hypot(c.x - player.x, c.z - player.z) < 14) removeCreature(id);
       }
     }
+  }
+  var lowTold = false;
+  setEasy(!!prog.easy);
+  document.getElementById('adv-easy').addEventListener('click', function (e) { e.stopPropagation(); setEasy(!prog.easy); });
+  // red marks at the rim of the view point at what is coming and cannot be seen
+  var threatsNear = [], threatEls = document.getElementById('threats').children, threatShown = 0;
+  function threatsDraw() {
+    var on = mode === 'gather' && playing && !kid && deathEl.hidden, n = 0, i;
+    if (on && threatsNear.length) {
+      threatsNear.sort(function (a, b) { return a[0] - b[0]; });
+      for (i = 0; i < threatsNear.length && n < 3; i++) {
+        var q = threatsNear[i], ang = bearing(q[1], q[2]);
+        if (Math.abs(ang) < 0.55 && q[0] > 1.6) continue; // in front of the eyes already
+        var el = threatEls[n++];
+        el.style.display = 'block'; el.style.transform = 'rotate(' + ang.toFixed(2) + 'rad)'; el.style.opacity = (1.05 - q[0] / 18).toFixed(2);
+      }
+    }
+    for (i = n; i < threatShown; i++) threatEls[i].style.display = 'none';
+    threatShown = n;
+  }
+  // the time of day, as far as it matters for staying alive: how long until the night, how long until morning
+  var dayEl = document.getElementById('daypart'), dayT = 0, dayPart = '', dayWarned = false;
+  function dayTick(night) {
+    dayT -= 1;
+    if (dayT > 0) return;
+    dayT = 30;
+    var on = mode === 'gather' && playing && !kid && !world.calm;
+    if (dayEl.hidden === on) dayEl.hidden = !on;
+    if (!on) { dayPart = ''; return; }
+    var f = ((Date.now() + dayShift) % 720000) / 720000, part = f >= 0.6 && f < 0.93 ? 'night' : 'day';
+    var left = part === 'night' ? (0.93 - f) * 12 : ((f < 0.6 ? 0.6 : 1.6) - f) * 12, soon = part === 'day' && left < 1.2;
+    var mm = left < 1 ? Tr('1 dk’dan az') : Math.ceil(left) + Tr(' dk');
+    dayEl.textContent = part === 'night' ? '🌙 ' + Tr('Gece · sabaha ') + mm : (soon ? '🌇 ' : '☀️ ') + Tr('Gündüz · geceye ') + mm;
+    dayEl.className = part === 'night' ? 'night' : soon ? 'warn' : '';
+    if (soon && !dayWarned) { dayWarned = true; say(tools.sword >= 1 ? Tr('🌇 Akşam oluyor. Gece yaratıkları çıkacak: kılıcın hazır olsun, karnın tok olsun.') : Tr('🌇 Akşam oluyor. Kılıcın yok: gece bir evin içinde kal ya da vinç düğmesiyle bir ev kur.')); }
+    if (dayPart === 'night' && part === 'day') { dayWarned = false; say(Tr('🌅 Sabah oldu. Gece yaratıkları gitti.')); }
+    dayPart = part;
   }
   function creatureList() {
     var out = [], r1 = function (v) { return Math.round(v * 10) / 10; };
@@ -8899,6 +9299,7 @@
       });
       for (id in creatures) if (!seen[id]) removeCreature(id);
     }
+    threatsNear.length = 0;
     var f = 1 - Math.exp(-dt * 12), flap = Math.sin(performance.now() / 45) * 0.7;
     seeT += dt;
     var look = seeT > 0.5;
@@ -8930,7 +9331,7 @@
               var along = 3 + fi * 1.6;
               if (Math.hypot(m.position.x + fx * along * 0.83 - player.x, m.position.y + 1 - (along - 3) * 0.56 - (player.y + 0.9), m.position.z + fz * along * 0.83 - player.z) < 2.1) {
                 dragonBurn[id] = breathNo;
-                if (tools.shield) { flashName(Tr('🛡️ Kalkan ateşi tuttu')); blip('place'); } else hurt(1, 'fire');
+                if (tools.shield) { flashName(Tr('🛡️ Kalkan ateşi tuttu')); blip('place'); } else hurt(1, 'fire', '', { x: m.position.x, z: m.position.z });
                 break;
               }
             }
@@ -8938,8 +9339,16 @@
         }
       }
       // touching a night creature or a jellyfish hurts, in adventure mode only
-      if (mode === 'gather' && playing && spec.dmg > 0 && hurtCd <= 0 && dist < 0.95 && dh < 1.8) hurt(spec.dmg, 'creature', KIDC[c.type] ? KIDC[c.type][1] : Tr('Yaratık'));
+      // it rears back for a moment first, so a step away or a quick blow can stop it
+      if (mode === 'gather' && playing && spec.dmg > 0 && dist < 0.95 && dh < 1.8 && deathEl.hidden) {
+        c.wind = (c.wind || 0) + dt;
+        if (c.type !== 15) m.rotation.x = -0.5 * Math.sin(Math.min(1, c.wind / 0.45) * Math.PI);
+        if (c.wind > 0.45 && hurtCd <= 0) { c.wind = 0; hurt(spec.dmg, 'creature', KIDC[c.type] ? KIDC[c.type][1] : Tr('Yaratık'), { x: m.position.x, z: m.position.z }); }
+      } else if (c.wind) { c.wind = 0; if (c.type !== 15) m.rotation.x = 0; }
+      if (spec.dmg > 0 && (spec.chase > 0 || dist < 6) && dist < 16 && dh < 9) threatsNear.push([dist, m.position.x, m.position.z]);
     }
+    threatsDraw();
+    dayTick(night);
     hurtCd -= dt;
     armTick(dt);
     cityTick(dt);
@@ -8953,7 +9362,7 @@
     var maxBreath = tools.snorkel ? 45 : 20;
     if (mode === 'gather' && playing) {
       hungerT += dt;
-      if (hungerT > 40) { hungerT = 0; setHunger(hunger - 1); if (hunger === 3) say(Tr('Acıktın (turuncu çubuk). Ye düğmesine bas; yiyecek için yaprak kır.')); }
+      if (hungerT > rankHungerT()) { hungerT = 0; setHunger(hunger - 1); if (hunger === 3) say(Tr('Acıktın (turuncu çubuk). Ye düğmesine bas; yiyecek için yaprak kır.')); }
       if (hunger <= 0) { starveT += dt; if (starveT > 4) { starveT = 0; hurt(1, 'hunger'); } }
       if (under) {
         breath -= riding && riding.spec.water ? 0 : dt; // a dolphin or a turtle comes up for air for you
@@ -8962,8 +9371,8 @@
     } else breath = maxBreath;
     var showBreath = mode === 'gather' && breath < maxBreath;
     if (breathEl.hidden === showBreath) breathEl.hidden = !showBreath;
-    if (showBreath) breathFill.style.width = Math.round(breath / maxBreath * 100) + '%';
-    if (hp < 10 && (mode !== 'gather' || hunger >= 6)) { regenT += dt; if (regenT > 5) { regenT = 0; setHealth(hp + 1); } }
+    if (showBreath) { breathFill.style.width = Math.round(breath / maxBreath * 100) + '%'; breathEl.classList.toggle('low', breath < 6); }
+    if (hp < maxHp() && (mode !== 'gather' || hunger >= 6)) { regenT += dt; if (regenT > rankRegenT()) { regenT = 0; setHealth(hp + 1); } }
   }
 
   // ---------- Saving (shared store) ----------
@@ -10885,7 +11294,7 @@
     hearts(nb.x, nb.y + 2, nb.z);
     if (mode === 'gather' && !kid) { var gf = NB_GIFTS[(st[0] + nb.lx + nb.lz * 3 + 600) % NB_GIFTS.length]; inv[gf[0]] += gf[1]; gift = Tr(' Hediyem: ') + gf[2] + '.'; keepBag(); renderBag(); }
     if (kid) speak(nb.name + Tr(' çok sevindi. Teşekkür ederim, diyor.'), true);
-    else say('💛 ' + nb.name + Tr(': Teşekkür ederim!') + gift + Tr(' (+15 XP) · Toplam ') + prog.hearts + Tr(' dilek.'));
+    else say('💛 ' + nb.name + Tr(': Teşekkür ederim!') + gift + Tr(' (+15 XP) · Toplam ') + prog.hearts + Tr(' dilek.'), 'card', { i: '💛', t: Tr('Dilek yerine geldi'), s: nb.name, xp: 15, g: gift ? gift.replace(/^[^:]*: /, '').replace(/\.$/, '') : '' });
     addXp(15); jobEvent('wish', 0); keepProg(); checkQuests();
   }
   function nbTick(dt) {
@@ -10985,7 +11394,7 @@
     if (kidLocked(put) || from === put || from === AIR || target.y < 1) return;
     var todo = [[target.x, target.y, target.z]], seen = {}, n = 0, D6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
     seen[keyOf(target.x, target.y, target.z)] = 1;
-    editMany(function () { while (todo.length && n < 200) {
+    editMany(function () { while (todo.length && n < rankBucket()) {
       var c = todo.shift();
       editBlock(c[0], c[1], c[2], put); n++;
       for (var d = 0; d < 6; d++) {
@@ -10998,7 +11407,7 @@
     } });
     bump('placed', 1); armSwing(''); // one press, one block's worth
     burst(target.x + 0.5, target.y + 0.8, target.z + 0.5, 0x7ac850, 14, 3, 0.8);
-    if (!kid) flashName(n + Tr(' blok boyandı') + (n >= 200 ? Tr(' (en çok 200)') : ''));
+    if (!kid) flashName(n + Tr(' blok boyandı') + (n >= rankBucket() ? ' (max ' + rankBucket() + ')' : ''));
   }
   // The mirror: a line through where the player stands. What is put or broken on one side happens on the other.
   var mirror = null, mirrorBtn = document.getElementById('btn-mirror');
@@ -11059,7 +11468,7 @@
     if (!boxA || boxA.w !== world.id + ':' + seed) { if (inside(x, y, z) && blocks[idx(x, y, z)] === AIR) boxA = { x: x, y: y, z: z, w: world.id + ':' + seed, put: put }; return false; }
     put = boxA.put; // the first corner's block, whatever the hand holds now
     var x0 = Math.min(boxA.x, x), x1 = Math.max(boxA.x, x), y0 = Math.max(1, Math.min(boxA.y, y)), y1 = Math.min(H - 1, Math.max(boxA.y, y)), z0 = Math.min(boxA.z, z), z1 = Math.max(boxA.z, z);
-    if (x1 - x0 > 23 || y1 - y0 > 23 || z1 - z0 > 23 || (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 600) { if (kid) speak(Tr('Çok büyük. Köşeleri yakın koy.')); else flashName(Tr('Kutu çok büyük: köşeleri daha yakın koy')); boxA = null; return true; }
+    if (x1 - x0 > 23 || y1 - y0 > 23 || z1 - z0 > 23 || (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > rankBox()) { if (kid) speak(Tr('Çok büyük. Köşeleri yakın koy.')); else flashName(Tr('Kutu çok büyük: köşeleri daha yakın koy')); boxA = null; return true; }
     var n = 0;
     editMany(function () {
       for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) for (var zz = z0; zz <= z1; zz++) {
@@ -11147,7 +11556,7 @@
     lastNight = -1;
     sleepEl.style.opacity = '0';
     prog.sleeps++; keepProg();
-    if (mode === 'gather' && !kid) setHealth(10);
+    if (mode === 'gather' && !kid) setHealth(maxHp());
     if (music) music.sfx('goal');
     if (kid) speak(Tr('Günaydın!')); else say(Tr('☀️ Günaydın! Sabah oldu') + (mode === 'gather' ? Tr(', canın doldu.') : '.'));
   }
@@ -11227,9 +11636,8 @@
     var stars = bookStars();
     if (stars !== bookShown) { bookShown = stars; bookBtn.textContent = '📒 ' + stars; }
     if (!got) return;
-    keepProg(); fireworks();
-    if (music) music.sfx('levelup');
-    if (kid) speak(Tr('Yeni yıldız! ') + got.name + '.'); else say(Tr('⭐ Yeni yıldız: ') + got.icon + ' ' + got.name + ' ' + '★★★'.slice(0, prog.cards[got.id]) + Tr(' · Defterde ') + stars + '/' + CARDS.length * 3 + Tr(' yıldız (📒)'));
+    keepProg();
+    if (kid) speak(Tr('Yeni yıldız! ') + got.name + '.'); else say(Tr('⭐ Yeni yıldız: ') + got.icon + ' ' + got.name + ' ' + '★★★'.slice(0, prog.cards[got.id]) + Tr(' · Defterde ') + stars + '/' + CARDS.length * 3 + Tr(' yıldız (📒)'), 'card', { i: '⭐', t: Tr('Yeni yıldız'), s: got.icon + ' ' + got.name + ' ' + '★★★'.slice(0, prog.cards[got.id]), xp: 10 });
     addXp(10);
   }
 
@@ -11692,7 +12100,7 @@
       keepBag(); renderBag();
     }
     if (kid) { prog.stars++; speak(Tr('Hazine buldun! Bir yıldız kazandın.'), true); var sp0 = document.getElementById('star-pop'); sp0.classList.remove('on'); void sp0.offsetWidth; sp0.classList.add('on'); renderProgHud(); }
-    else say(Tr('🗝️ Hazine sandığını açtın (+25 XP)') + (loot ? ': ' + loot : '') + Tr('. Toplam ') + prog.chests + Tr(' hazine.'));
+    else say(Tr('🗝️ Hazine sandığını açtın (+25 XP)') + (loot ? ': ' + loot : '') + Tr('. Toplam ') + prog.chests + Tr(' hazine.'), 'card', { i: '🗝️', t: Tr('Hazine sandığı'), s: Tr('Toplam ') + prog.chests + Tr(' hazine'), xp: 25, g: loot || '' });
     addXp(25); keepProg(); checkQuests();
     return 'treasure';
   }
@@ -11851,7 +12259,7 @@
       return;
     }
     var b = blocks[idx(target.x, target.y, target.z)];
-    mine.p += dt / mineTime(b);
+    mine.p += dt * rankMine() / mineTime(b);
     mine.swing += dt;
     if (mine.swing > 0.28) { mine.swing = 0; armSwing('pick'); if (music) music.sfx('step'); }
     if (mine.p >= 1) { mineStop(); breakBlock(); return; }
@@ -12063,9 +12471,9 @@
       if (tools.pick >= 3) { inv[IRON] += 2; extra = ', 2 ' + BLOCKS[IRON].name; } // ore only after the player has reached it
       if (tools.pick >= 3 && nth % 3 === 0) { inv[GOLD] += 1; inv[CRYSTAL] += 1; extra += ', 1 ' + BLOCKS[GOLD].name + ', 1 ' + BLOCKS[CRYSTAL].name; }
       keepBag(); renderBag();
-      say(Tr('🎁 Sandık açıldı (') + prog.jobs + Tr(' iş): 2 ') + BLOCKS[COAL].name + Tr(', 2 Ekmek') + extra);
+      say(Tr('🎁 Sandık açıldı (') + prog.jobs + Tr(' iş): 2 ') + BLOCKS[COAL].name + Tr(', 2 Ekmek') + extra, 'card', { i: '🎁', t: Tr('Sandık açıldı'), s: prog.jobs + Tr(' iş'), g: '2 ' + BLOCKS[COAL].name + Tr(', 2 Ekmek') + extra });
     } else {
-      say('🎁 ' + prog.jobs + Tr(' iş bitti: +25 XP'));
+      say('🎁 ' + prog.jobs + Tr(' iş bitti: +25 XP'), 'card', { i: '🎁', t: Tr('Sandık açıldı'), s: prog.jobs + Tr(' iş'), xp: 25 });
       addXp(25);
     }
     if (playing) fireworks();
@@ -12074,7 +12482,7 @@
     var j = prog.board[i], text = jobText(j).replace(/ \d+\/\d+$/, '').replace(/^[↑↗→↘↓↙←↖] \d+ · /, '');
     prog.jobs++;
     var gift = jobReward();
-    say(Tr('✅ İş tamam: ') + text + ' (+' + j.xp + ' XP' + gift + ')');
+    say(Tr('✅ İş tamam: ') + text + ' (+' + j.xp + ' XP' + gift + ')', 'card', { i: '✅', t: Tr('İş tamam'), s: text, xp: j.xp, g: gift.replace(/^ · \+/, '') });
     if (music) music.sfx('goal'); else fanfare();
     if (playing) burst(player.x - Math.sin(player.yaw) * 3.5, player.y + 2.2, player.z - Math.cos(player.yaw) * 3.5, 0x7af0a0, 20, 5, 1.1);
     addXp(j.xp);
